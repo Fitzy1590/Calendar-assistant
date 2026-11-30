@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.14",
+    title: "Finance reads more bank PDFs and finds more",
+    points: [
+      "PDF statements with separate Withdrawal and Deposit columns now read in full, and the import tells you if the lines don't match the totals your bank printed.",
+      "Finance finds your regular paydays, bills and subscriptions to add in one tap, and keeps moves between your own accounts out of income and spending.",
+      "New tiles: balance over time, month by month, rent and shared costs by person, and overseas fees and repeat-charge checks. All on this PC only. Windows only.",
+    ],
+  },
+  {
     version: "0.3.13",
     title: "Finance sorts your spending for you",
     points: [

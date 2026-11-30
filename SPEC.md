@@ -222,11 +222,11 @@ Status: vote received (A); Phase 2 in progress. Card: `VOTING_CARD.html`, `.clau
 Real file: 18 pages, 2 Aug to 30 Nov 2026, newest first, Withdrawal/Deposit columns, running balance, wrapped descriptions. Old PDF reader saved 31 lines; the table reader reads 353 and the totals match the bank's.
 - [x] 1 Read the Westpac PDF properly (`lib/pdfTable.ts`, column-based; line reader stays as fallback)
 - [x] 2 Balance check on every import (`finance/statementCheck.ts`, shown in the import toast)
-- [ ] 3 Balance over time (needs `balance` kept on the vault row)
+- [x] 3 Balance over time (`balanceCents` kept on the row; re-importing an old file fills it in; `finance/balance.ts`)
 - [x] 4 Split income from your own transfers (`TFR` = own account; Osko in = income; `breakdown` reports own transfers apart)
 - [x] 5 Bills and subscriptions found for you (`finance/recurring.ts`, "Found in your statement" tile, one-tap Add; quarterly can't be scheduled yet)
-- [ ] 6 Foreign currency and fees
+- [x] 6 Foreign currency and fees (`finance/foreign.ts`, shown in Worth a look)
 - [x] 7 Smarter categories (Westpac types, new "Payments to people", foreign-fee text ignored, more shops)
-- [ ] 8 Rent and shared costs ledger
-- [ ] 9 Month by month
-- [ ] 10 Repeat-charge check
+- [x] 8 Rent and shared costs ledger (`finance/ledger.ts`, by person and month)
+- [x] 9 Month by month (`finance/monthly.ts`, biggest change vs the month before)
+- [x] 10 Repeat-charge check (`finance/repeats.ts`, flags only)

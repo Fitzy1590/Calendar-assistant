@@ -68,6 +68,7 @@ export interface TxnRow {
   date: string;
   cents: Cents;
   desc: string;
+  balanceCents?: Cents; // running balance after this line, when the statement has one
   envelopeId?: string;
   category?: string; // the person's own choice; otherwise guessed from `desc` (categorise.ts)
 }

@@ -18,7 +18,13 @@ export function toRows(txns: Txn[]): TxnRow[] {
     const base = `${t.date}|${cents}|${t.description}`;
     const n = (seen.get(base) ?? 0) + 1;
     seen.set(base, n);
-    return { id: `t-${fnv(base)}-${n}`, date: t.date, cents, desc: t.description };
+    return {
+      id: `t-${fnv(base)}-${n}`,
+      date: t.date,
+      cents,
+      desc: t.description,
+      ...(t.balance !== undefined ? { balanceCents: Math.round(t.balance * 100) } : {}),
+    };
   });
 }
 
@@ -53,4 +59,16 @@ export function unsortedMerchants(rows: TxnRow[]): Merchant[] {
     m.set(key, cur);
   }
   return [...m.values()].sort((a, b) => b.totalCents - a.totalCents);
+}
+
+/** New lines to add, plus saved lines that only lack the running balance (so re-importing an old file fills it in). */
+export function mergeImport(saved: TxnRow[], incoming: TxnRow[]): TxnRow[] {
+  const have = new Map(saved.map((r) => [r.id, r]));
+  const out: TxnRow[] = [];
+  for (const r of incoming) {
+    const old = have.get(r.id);
+    if (!old) out.push(r);
+    else if (r.balanceCents !== undefined && old.balanceCents === undefined) out.push({ ...old, balanceCents: r.balanceCents });
+  }
+  return out;
 }

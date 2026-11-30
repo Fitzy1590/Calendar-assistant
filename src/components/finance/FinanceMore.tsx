@@ -10,7 +10,7 @@ import { fromDetected } from "../../lib/finance/subscriptionTracker";
 import { goalPlan } from "../../lib/finance/budgetCalculator";
 import { fmtCents } from "../../lib/finance/money";
 import { breakdown, monthsOf, SPEND_CATEGORIES, withCategory, type Category } from "../../lib/finance/categorise";
-import { spentByEnvelope, toRows, unsortedMerchants } from "../../lib/finance/statementImport";
+import { mergeImport, spentByEnvelope, toRows, unsortedMerchants } from "../../lib/finance/statementImport";
 import { putRows } from "../../lib/finance/vault";
 import { fromYmd, todayYmd, uid } from "../../lib/util";
 import { toast } from "../../store";
@@ -86,9 +86,11 @@ export function TransactionsTile({ data }: { data: Data }) {
       const { txns, summary } = await readStatement(f);
       if (!txns.length)
         throw new Error("I couldn't read any transactions from that file. Try the CSV, OFX, QIF or PDF download from your bank.");
+      const rows = toRows(txns);
       const have = new Set(data.txns.map((t) => t.id));
-      const fresh = toRows(txns).filter((r) => !have.has(r.id));
-      if (fresh.length) await putRows("transactions", fresh);
+      const fresh = rows.filter((r) => !have.has(r.id));
+      const save = mergeImport(data.txns, rows);
+      if (save.length) await putRows("transactions", save);
       await data.reload();
       toast(
         `Read ${txns.length} lines, ${fresh.length} new. Saved encrypted on this PC only.${checkMessage(checkAgainstSummary(txns, summary))}`,

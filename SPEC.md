@@ -223,10 +223,10 @@ Real file: 18 pages, 2 Aug to 30 Nov 2026, newest first, Withdrawal/Deposit colu
 - [x] 1 Read the Westpac PDF properly (`lib/pdfTable.ts`, column-based; line reader stays as fallback)
 - [x] 2 Balance check on every import (`finance/statementCheck.ts`, shown in the import toast)
 - [ ] 3 Balance over time (needs `balance` kept on the vault row)
-- [ ] 4 Split income from your own transfers
-- [ ] 5 Bills and subscriptions found for you
+- [x] 4 Split income from your own transfers (`TFR` = own account; Osko in = income; `breakdown` reports own transfers apart)
+- [x] 5 Bills and subscriptions found for you (`finance/recurring.ts`, "Found in your statement" tile, one-tap Add; quarterly can't be scheduled yet)
 - [ ] 6 Foreign currency and fees
-- [ ] 7 Smarter categories
+- [x] 7 Smarter categories (Westpac types, new "Payments to people", foreign-fee text ignored, more shops)
 - [ ] 8 Rent and shared costs ledger
 - [ ] 9 Month by month
 - [ ] 10 Repeat-charge check

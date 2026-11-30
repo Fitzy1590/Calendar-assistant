@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.12",
+    title: "Import PDF bank statements",
+    points: [
+      "Finance and Subscriptions can now read a PDF statement from your bank, as well as CSV, OFX and QIF.",
+      "The PDF is read on this PC only and its lines are saved to the encrypted finance file, like any other statement. Scanned or password-protected PDFs are not supported.",
+      "Check the imported lines: PDF layouts vary between banks. Windows only.",
+    ],
+  },
+  {
     version: "0.3.11",
     title: "Finance: cash flow, subscriptions and budgets",
     points: [

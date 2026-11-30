@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { useRef, useState } from "react";
 import { toast, useStore } from "../store";
-import { parseStatement } from "../lib/bankStatement";
+import { readStatementFile, STATEMENT_ACCEPT } from "../lib/pdfStatement";
 import { openUrl } from "../lib/platform";
 import {
   byCategory,
@@ -42,9 +42,9 @@ export function Subscriptions() {
     setBusy(true);
     try {
       if (f.size > 20 * 1024 * 1024) throw new Error("That file is too big for a statement (over 20 MB).");
-      const txns = parseStatement(await f.text(), f.name);
+      const txns = await readStatementFile(f);
       if (!txns.length)
-        throw new Error("I couldn't read any transactions from that file. Try the CSV, OFX or QIF download from your bank's website.");
+        throw new Error("I couldn't read any transactions from that file. Try the CSV, OFX, QIF or PDF download from your bank's website.");
       const found = detectSubscriptions(txns);
       set((x) => {
         x.items = mergeDetected(x.items, found);
@@ -84,7 +84,7 @@ export function Subscriptions() {
         ref={file}
         type="file"
         hidden
-        accept=".csv,.ofx,.qfx,.qif,.txt"
+        accept={STATEMENT_ACCEPT}
         onChange={(e) => void load(e.target.files?.[0])}
         aria-label="Bank statement file"
       />
@@ -100,8 +100,8 @@ export function Subscriptions() {
         <div className="card stack">
           <b>Import a statement and I'll find the subscriptions</b>
           <div className="muted">
-            Download your last few months from your bank's website or app as <b>CSV</b>, <b>OFX/QFX</b> or <b>QIF</b>, then press Import.
-            Three months or more works best, so repeating charges can be spotted.
+            Download your last few months from your bank's website or app as <b>CSV</b>, <b>OFX/QFX</b>, <b>QIF</b> or <b>PDF</b>, then
+            press Import. Three months or more works best, so repeating charges can be spotted.
           </div>
           <div className="faint" style={{ fontSize: 12.5 }}>
             The file is read on this PC and never uploaded. Only the list of subscriptions found is kept; your transactions are not saved.

@@ -148,6 +148,58 @@ export function parseQif(text: string): Txn[] {
   return out;
 }
 
+const PDF_DATE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}[ -][A-Za-z]{3}[A-Za-z]*(?:[ -]\d{2,4})?)\s+/;
+const PDF_MONEY = /-?\(?\$?\s?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:CR|DR))?-?/gi;
+const PDF_SKIP = /opening balance|closing balance|brought forward|carried forward|balance b\/f|balance c\/f|total|statement period/i;
+const PDF_CREDIT = /\b(salary|wages|payroll|deposit|refund|interest|transfer in|credit|reversal)\b/i;
+
+/** Bank-statement PDF text, one string per visual line, into transactions. Pure. */
+export function parsePdfLines(lines: string[]): Txn[] {
+  const years = [...new Set([...lines.join("\n").matchAll(/\b(20\d{2})\b/g)].map((m) => +m[1]))].sort();
+  const yearFor = (month: number) => (years.length > 1 && month >= 6 ? years[0] : years[years.length - 1]) ?? new Date().getFullYear();
+  const out: Txn[] = [];
+  let prevBalance: number | null = null;
+  for (const raw of lines) {
+    const line = raw.replace(/\s+/g, " ").trim();
+    const dm = line.match(PDF_DATE);
+    if (!dm || PDF_SKIP.test(line)) {
+      const bal = /opening balance|brought forward|balance b\/f/i.test(line) ? line.match(PDF_MONEY) : null;
+      if (bal) prevBalance = parseAmount(bal[bal.length - 1]);
+      continue;
+    }
+    let dateText = dm[1];
+    if (!/\d{4}|[/.-]\d{2}$/.test(dateText.replace(/^\d{1,2}[ -][A-Za-z]+/, ""))) {
+      const mon = MONTHS.indexOf(
+        dateText
+          .replace(/^\d{1,2}[ -]/, "")
+          .slice(0, 3)
+          .toLowerCase(),
+      );
+      if (mon < 0) continue;
+      dateText = `${dateText} ${yearFor(mon + 1)}`;
+    }
+    const date = parseDate(dateText);
+    const rest = line.slice(dm[0].length);
+    const money = [...rest.matchAll(PDF_MONEY)];
+    if (!date || !money.length) continue;
+    const description = rest.slice(0, money[0].index).replace(/\s+/g, " ").trim();
+    if (!description) continue;
+    const first = parseAmount(money[0][0]);
+    if (first === null) continue;
+    const balance = money.length > 1 ? parseAmount(money[money.length - 1][0]) : null;
+    const explicit = /^\(|-|\bDR\b|\bCR\b/i.test(money[0][0]);
+    let amount: number;
+    if (balance !== null && prevBalance !== null && Math.abs(Math.abs(balance - prevBalance) - Math.abs(first)) < 0.005)
+      amount = balance < prevBalance ? -Math.abs(first) : Math.abs(first);
+    else if (/\bCR\b/i.test(money[0][0])) amount = Math.abs(first);
+    else if (explicit) amount = first;
+    else amount = PDF_CREDIT.test(description) ? Math.abs(first) : -Math.abs(first);
+    if (balance !== null) prevBalance = balance;
+    out.push({ date, amount, description });
+  }
+  return out;
+}
+
 /** Works out the format from the file's contents (the name is only a hint). */
 export function parseStatement(text: string, fileName = ""): Txn[] {
   if (/<OFX>|<STMTTRN>/i.test(text)) return parseOfx(text);

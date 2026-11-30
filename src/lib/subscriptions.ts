@@ -110,6 +110,10 @@ const NOISE =
 export function merchantKey(description: string): string {
   const cleaned = description
     .toLowerCase()
+    .replace(
+      /^(debit card purchase|eftpos debit|(withdrawal|deposit)[- ]osko payment|(withdrawal|deposit) (online|mobile)|withdrawal|deposit)\b[-\s]*/,
+      "",
+    )
     .replace(/\b(paypal|sq|sp|tst|pp)\s*\*/g, " ")
     .replace(/[0-9]{2}[/-][0-9]{2}([/-][0-9]{2,4})?/g, " ")
     .replace(/\b[a-z]*\d[a-z0-9]*\b/g, " ")

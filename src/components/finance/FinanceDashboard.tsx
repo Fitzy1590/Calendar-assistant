@@ -10,7 +10,8 @@ import { dueAlerts, fromDetected, hikePercent, isPriceHike, monthlyCents } from 
 import type { BudgetRow, FinAccount, ProjectedDay, Schedule } from "../../lib/finance/types";
 import { fromYmd, todayYmd, uid, ymd } from "../../lib/util";
 import { toast, useStore } from "../../store";
-import { GoalsTile, TransactionsTile } from "./FinanceMore";
+import { BalanceTile, ChecksTile, MonthsTile, PeopleTile } from "./FinanceInsights";
+import { FoundTile, GoalsTile, TransactionsTile } from "./FinanceMore";
 
 type Data = ReturnType<typeof useFinanceData>;
 type Form =
@@ -395,7 +396,12 @@ export function FinanceDashboard({ data }: { data: Data }) {
           })}
         </section>
         <GoalsTile data={data} />
+        <FoundTile data={data} />
         <TransactionsTile data={data} />
+        <BalanceTile data={data} />
+        <MonthsTile data={data} />
+        <PeopleTile data={data} />
+        <ChecksTile data={data} />
       </div>
 
       {form?.k === "account" && (

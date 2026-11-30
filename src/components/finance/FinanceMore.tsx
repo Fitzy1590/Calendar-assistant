@@ -1,15 +1,18 @@
 import { format } from "date-fns";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Menu } from "../ui";
 import { GoalForm } from "./FinanceForms";
 import type { useFinanceData } from "./useFinanceData";
-import { readStatementFile, STATEMENT_ACCEPT } from "../../lib/pdfStatement";
+import { readStatement, STATEMENT_ACCEPT } from "../../lib/pdfStatement";
+import { checkAgainstSummary, checkMessage } from "../../lib/finance/statementCheck";
+import { findRecurring, type Found } from "../../lib/finance/recurring";
+import { fromDetected } from "../../lib/finance/subscriptionTracker";
 import { goalPlan } from "../../lib/finance/budgetCalculator";
 import { fmtCents } from "../../lib/finance/money";
 import { breakdown, monthsOf, SPEND_CATEGORIES, withCategory, type Category } from "../../lib/finance/categorise";
-import { spentByEnvelope, toRows, unsortedMerchants } from "../../lib/finance/statementImport";
+import { mergeImport, spentByEnvelope, toRows, unsortedMerchants } from "../../lib/finance/statementImport";
 import { putRows } from "../../lib/finance/vault";
-import { fromYmd, todayYmd } from "../../lib/util";
+import { fromYmd, todayYmd, uid } from "../../lib/util";
 import { toast } from "../../store";
 import type { Goal } from "../../lib/finance/types";
 import { merchantKey } from "../../lib/subscriptions";
@@ -80,14 +83,18 @@ export function TransactionsTile({ data }: { data: Data }) {
     setBusy(true);
     try {
       if (f.size > 20 * 1024 * 1024) throw new Error("That file is too big for a statement (over 20 MB).");
-      const txns = await readStatementFile(f);
+      const { txns, summary } = await readStatement(f);
       if (!txns.length)
         throw new Error("I couldn't read any transactions from that file. Try the CSV, OFX, QIF or PDF download from your bank.");
+      const rows = toRows(txns);
       const have = new Set(data.txns.map((t) => t.id));
-      const fresh = toRows(txns).filter((r) => !have.has(r.id));
-      if (fresh.length) await putRows("transactions", fresh);
+      const fresh = rows.filter((r) => !have.has(r.id));
+      const save = mergeImport(data.txns, rows);
+      if (save.length) await putRows("transactions", save);
       await data.reload();
-      toast(`Read ${txns.length} lines, ${fresh.length} new. Saved encrypted on this PC only.`);
+      toast(
+        `Read ${txns.length} lines, ${fresh.length} new. Saved encrypted on this PC only.${checkMessage(checkAgainstSummary(txns, summary))}`,
+      );
     } catch (e) {
       toast(String(e instanceof Error ? e.message : e));
     } finally {
@@ -167,8 +174,15 @@ export function TransactionsTile({ data }: { data: Data }) {
             <>
               <div className="faint" style={{ fontSize: 12.5 }}>
                 Spent <span className="mono">{fmtCents(b.spentCents)}</span> · Money in{" "}
-                <span className="mono">{fmtCents(b.incomeCents)}</span> · Needs <span className="mono">{fmtCents(b.needsCents)}</span> ·
-                Wants <span className="mono">{fmtCents(b.wantsCents)}</span>
+                <span className="mono">{fmtCents(b.incomeCents)}</span>
+                {b.transfersInCents > 0 && (
+                  <>
+                    {" "}
+                    (plus <span className="mono">{fmtCents(b.transfersInCents)}</span> moved from your own accounts, not counted)
+                  </>
+                )}{" "}
+                · Needs <span className="mono">{fmtCents(b.needsCents)}</span> · Wants{" "}
+                <span className="mono">{fmtCents(b.wantsCents)}</span>
               </div>
               {b.spent.map((c) => {
                 const pct = Math.round((c.totalCents * 100) / b.spentCents);
@@ -249,6 +263,73 @@ export function TransactionsTile({ data }: { data: Data }) {
             </div>
           ))}
         </div>
+      )}
+    </section>
+  );
+}
+
+const norm = (n: string) => n.toLowerCase().replace(/[^a-z0-9]/g, "");
+const KIND = { income: "Payday", bill: "Bill", subscription: "Subscription" } as const;
+const EVERY_TEXT = {
+  weekly: "every week",
+  fortnightly: "every 2 weeks",
+  monthly: "every month",
+  quarterly: "every 3 months",
+  yearly: "every year",
+} as const;
+
+/** Paydays, bills and subscriptions spotted in the imported lines. Nothing is added until you press Add. */
+export function FoundTile({ data }: { data: Data }) {
+  const found = useMemo(() => findRecurring(data.txns), [data.txns]);
+  const have = new Set([...data.schedules.map((s) => s.name), ...data.subs.map((s) => s.name)].map(norm));
+  const list = found.filter((f) => !have.has(norm(f.name)));
+  const acct = data.accounts[0];
+
+  const add = async (f: Found) => {
+    try {
+      if (f.kind === "subscription" && f.sub) await data.save("subscriptions", fromDetected([f.sub])[0]);
+      else if (acct && f.every)
+        await data.save("schedules", {
+          id: uid(),
+          accountId: acct.id,
+          name: f.name,
+          kind: f.kind === "income" ? "income" : "bill",
+          cents: f.cents,
+          start: f.next,
+          every: f.every,
+        });
+    } catch (e) {
+      toast(String(e));
+    }
+  };
+  const blocked = (f: Found) =>
+    f.kind === "subscription" ? "" : !acct ? "Add an account first" : !f.every ? "Every 3 months isn't supported yet" : "";
+
+  if (!data.txns.length) return null;
+  return (
+    <section className="card fin-wide" aria-label="Found in your statement">
+      <div className="fin-head">
+        <h2>Found in your statement</h2>
+        <span className="faint">{list.length} to review</span>
+      </div>
+      {list.length === 0 ? (
+        <div className="muted">Nothing new. Regular paydays, bills and subscriptions show up here once a few months are imported.</div>
+      ) : (
+        list.map((f) => (
+          <div key={f.id} className="fin-row">
+            <span>
+              {f.name}
+              <br />
+              <span className="faint">
+                {KIND[f.kind]} · <span className="mono">{fmtCents(f.cents)}</span> {EVERY_TEXT[f.cadence]} · seen {f.count} times · next{" "}
+                {f.next}
+              </span>
+            </span>
+            <button className="btn sm fin-btn" disabled={!!blocked(f)} title={blocked(f)} onClick={() => void add(f)}>
+              Add
+            </button>
+          </div>
+        ))
       )}
     </section>
   );

@@ -4,6 +4,7 @@ export interface Txn {
   date: string; // yyyy-MM-dd
   amount: number; // negative = money out
   description: string;
+  balance?: number; // running balance after this line, when the file has one
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

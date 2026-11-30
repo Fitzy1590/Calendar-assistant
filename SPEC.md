@@ -217,3 +217,16 @@ Status: vote received (A); Phase 2 in progress. Card: `VOTING_CARD.html`, `.clau
 ## Vote (record here)
 - [x] 1 Option A: SQLCipher AES-256 + OS Keychain + zero egress + cash flow calendar + subscription auditor + Obsidian Bento UI (recommended)
 - [ ] 2 Option B: unencrypted local SQLite (no SQLCipher)
+
+## Statement import upgrade (voted 2026-11-30, all 10 Build; card from a Westpac Transactions report)
+Real file: 18 pages, 2 Aug to 30 Nov 2026, newest first, Withdrawal/Deposit columns, running balance, wrapped descriptions. Old PDF reader saved 31 lines; the table reader reads 353 and the totals match the bank's.
+- [x] 1 Read the Westpac PDF properly (`lib/pdfTable.ts`, column-based; line reader stays as fallback)
+- [x] 2 Balance check on every import (`finance/statementCheck.ts`, shown in the import toast)
+- [ ] 3 Balance over time (needs `balance` kept on the vault row)
+- [ ] 4 Split income from your own transfers
+- [ ] 5 Bills and subscriptions found for you
+- [ ] 6 Foreign currency and fees
+- [ ] 7 Smarter categories
+- [ ] 8 Rent and shared costs ledger
+- [ ] 9 Month by month
+- [ ] 10 Repeat-charge check

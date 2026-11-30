@@ -91,6 +91,7 @@ Open points in `SPEC.md` ("Conflicts to decide"): CSP would break existing servi
 | [x] | F4 `budgetCalculator.ts` (50/30/20, zero-based, rollover, pace) | `budgetCalculator.test.ts` (sums to income) |
 | [~] | F5 `Finance.tsx` + `FinanceDashboard.tsx` + `FinanceMore.tsx`: accounts, bills/paydays, chart, low/overdraft days, subscriptions, envelopes with pace (50/30/20 and zero-based views), savings goals with monthly amount, statement import into the vault with sort-into-envelope (assigning recomputes the envelope's spent for this month; a typed "spent so far" is overwritten by the next assignment), calendar month overlay ("Low cash" / "Overdrawn", flags only, no amounts). NOT DONE: transaction list/search, editing or splitting a sorted line | `statementImport.test.ts`, `budgetCalculator.test.ts` (goalPlan); Playwright 1280/412 px with a mocked vault (no scroll, no errors); real vault untested |
 | [~] | F6 no-egress guard DONE (`noEgress.test.ts`). CSP NOT DONE: needs a Windows `tauri dev` run to list real hosts without breaking the app | Vitest guard; `tauri dev` on Windows |
+| [~] | Statement import upgrade (vote 2026-11-30, `SPEC.md`): 1 column-based PDF table reader `pdfTable.ts` + 2 balance check `finance/statementCheck.ts` DONE (real 18-page Westpac report: 31 -> 353 lines, totals match). 3-10 NOT DONE | `pdfTable.test.ts` |
 
 ## 0b. Drive sync (approved vote; design in `docs/DRIVE_SYNC.md`)
 

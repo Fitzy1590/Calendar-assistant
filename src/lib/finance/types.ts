@@ -69,4 +69,5 @@ export interface TxnRow {
   cents: Cents;
   desc: string;
   envelopeId?: string;
+  category?: string; // the person's own choice; otherwise guessed from `desc` (categorise.ts)
 }

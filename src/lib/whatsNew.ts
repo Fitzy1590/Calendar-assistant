@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.13",
+    title: "Finance sorts your spending for you",
+    points: [
+      "Import a statement and each line is sorted into a type of spending (groceries, eating out, transport, bills, subscriptions and more), shown month by month with your needs and wants totals.",
+      "If a shop is in the wrong type, open it and pick the right one: every line from that shop moves and it is remembered.",
+      "It all happens on this PC and is kept only in the encrypted finance file. Windows only.",
+    ],
+  },
+  {
     version: "0.3.12",
     title: "Import PDF bank statements",
     points: [

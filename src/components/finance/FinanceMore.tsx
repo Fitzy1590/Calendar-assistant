@@ -6,6 +6,7 @@ import type { useFinanceData } from "./useFinanceData";
 import { readStatementFile, STATEMENT_ACCEPT } from "../../lib/pdfStatement";
 import { goalPlan } from "../../lib/finance/budgetCalculator";
 import { fmtCents } from "../../lib/finance/money";
+import { breakdown, monthsOf, SPEND_CATEGORIES, withCategory, type Category } from "../../lib/finance/categorise";
 import { spentByEnvelope, toRows, unsortedMerchants } from "../../lib/finance/statementImport";
 import { putRows } from "../../lib/finance/vault";
 import { fromYmd, todayYmd } from "../../lib/util";
@@ -69,6 +70,7 @@ export function GoalsTile({ data }: { data: Data }) {
 export function TransactionsTile({ data }: { data: Data }) {
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [sel, setSel] = useState("");
   const month = todayYmd().slice(0, 7);
   const envelopes = data.budgets.filter((b) => b.month === month);
   const merchants = unsortedMerchants(data.txns).slice(0, 6);
@@ -91,6 +93,20 @@ export function TransactionsTile({ data }: { data: Data }) {
     } finally {
       setBusy(false);
       if (file.current) file.current.value = "";
+    }
+  };
+
+  const months = monthsOf(data.txns);
+  const period = sel === "all" || months.includes(sel) ? sel : (months[0] ?? "all");
+  const b = breakdown(data.txns, period);
+
+  const recategorise = async (key: string, category: Category) => {
+    try {
+      const rows = withCategory(data.txns, key, category);
+      if (rows.length) await putRows("transactions", rows);
+      await data.reload();
+    } catch (e) {
+      toast(String(e));
     }
   };
 
@@ -130,11 +146,83 @@ export function TransactionsTile({ data }: { data: Data }) {
         The file is read on this PC and its lines are kept only in the encrypted finance file: not synced, not in backups, never sent
         anywhere.
       </div>
-      {merchants.length > 0 && envelopes.length === 0 && (
-        <div className="muted">Add an envelope in the budget to start sorting spending.</div>
+      {data.txns.length === 0 && <div className="muted">Import a statement and I'll sort where the money went into types of spending.</div>}
+      {data.txns.length > 0 && (
+        <section aria-label="Where your money went">
+          <div className="fin-head">
+            <h3 style={{ margin: 0, fontSize: 14 }}>Where your money went</h3>
+            <span className="spacer" />
+            <select className="input fin-spent" aria-label="Period" value={period} onChange={(e) => setSel(e.target.value)}>
+              {months.map((m) => (
+                <option key={m} value={m}>
+                  {format(fromYmd(`${m}-01`), "MMMM yyyy")}
+                </option>
+              ))}
+              <option value="all">All imported</option>
+            </select>
+          </div>
+          {b.spent.length === 0 ? (
+            <div className="muted">No spending in this period.</div>
+          ) : (
+            <>
+              <div className="faint" style={{ fontSize: 12.5 }}>
+                Spent <span className="mono">{fmtCents(b.spentCents)}</span> · Money in{" "}
+                <span className="mono">{fmtCents(b.incomeCents)}</span> · Needs <span className="mono">{fmtCents(b.needsCents)}</span> ·
+                Wants <span className="mono">{fmtCents(b.wantsCents)}</span>
+              </div>
+              {b.spent.map((c) => {
+                const pct = Math.round((c.totalCents * 100) / b.spentCents);
+                return (
+                  <details key={c.category} className="fin-env">
+                    <summary className="fin-row">
+                      <span>
+                        {c.category}
+                        <br />
+                        <span className="faint">
+                          {c.count} payment{c.count === 1 ? "" : "s"} · {pct}%
+                        </span>
+                      </span>
+                      <span className="mono">{fmtCents(c.totalCents)}</span>
+                    </summary>
+                    <div className="fin-gauge" role="img" aria-label={`${c.category}: ${pct}% of spending`}>
+                      <i style={{ width: `${Math.max(2, pct)}%` }} />
+                    </div>
+                    {c.merchants.map((m) => (
+                      <div key={m.key} className="fin-row">
+                        <span>
+                          {m.label}
+                          <br />
+                          <span className="faint">
+                            {m.count} payment{m.count === 1 ? "" : "s"} · <span className="mono">{fmtCents(m.totalCents)}</span>
+                          </span>
+                        </span>
+                        <select
+                          className="input fin-spent"
+                          aria-label={`Type for ${m.label}`}
+                          value={c.category}
+                          onChange={(e) => void recategorise(m.key, e.target.value as Category)}
+                        >
+                          {SPEND_CATEGORIES.map((x) => (
+                            <option key={x} value={x}>
+                              {x}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </details>
+                );
+              })}
+              <div className="faint" style={{ fontSize: 12.5 }}>
+                Sorted by what each line says. Open a type and change a shop's type if I got it wrong; I'll remember it. Transfers between
+                your own accounts are left out.
+              </div>
+            </>
+          )}
+        </section>
       )}
       {merchants.length > 0 && envelopes.length > 0 && (
-        <div role="group" aria-label="Spending to sort">
+        <div role="group" aria-label="Budget envelopes: spending to sort">
           {merchants.map((m) => (
             <div key={m.key} className="fin-row">
               <span>

@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { parseAmount, parseCsv, parseDate, parseOfx, parseQif, parseStatement, splitCsvLine } from "./bankStatement";
+import { parseAmount, parseCsv, parseDate, parseOfx, parsePdfLines, parseQif, parseStatement, splitCsvLine } from "./bankStatement";
+
+describe("PDF statement lines", () => {
+  it("reads dated lines, infers direction from the running balance and skips headers", () => {
+    const out = parsePdfLines([
+      "Statement period 1 Nov 2026 to 30 Nov 2026",
+      "Opening balance $1,000.00",
+      "03 Nov NETFLIX.COM 22.99 977.01",
+      "05 Nov SALARY ACME PTY LTD 2,000.00 2,977.01",
+      "Closing balance $2,977.01",
+    ]);
+    expect(out).toEqual([
+      { date: "2026-11-03", amount: -22.99, description: "NETFLIX.COM" },
+      { date: "2026-11-05", amount: 2000, description: "SALARY ACME PTY LTD" },
+    ]);
+  });
+  it("honours explicit signs, CR/DR and numeric dates", () => {
+    const out = parsePdfLines(["10/11/2026 COLES 45.20 DR", "11/11/2026 REFUND SHOP 9.99 CR", "12/11/2026 RENT -300.00"]);
+    expect(out.map((t) => t.amount)).toEqual([-45.2, 9.99, -300]);
+    expect(out[0].date).toBe("2026-11-10");
+  });
+  it("ignores lines without a date or an amount", () => {
+    expect(parsePdfLines(["Page 1 of 2", "03 Nov NO AMOUNT HERE"])).toEqual([]);
+  });
+});
 
 describe("bank statement parsing", () => {
   it("reads dates the way banks write them, day first", () => {

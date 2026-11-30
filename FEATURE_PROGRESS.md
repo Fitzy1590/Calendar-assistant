@@ -215,7 +215,7 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 | [~] | **AI drafts (Claude, Gemini), smart replies, thread summary** with local redaction (`thread.ts`), exact-payload confirmation, `[CHECK:]` blocking | `ai.test.ts` (10) with fake HTTP; real keys untested |
 | [x] | **Snooze, follow-up reminders, email to event/task** (local) | `followups.test.ts`, `ai.test.ts` (dates) |
 | [x] | **WebView2 check** no longer calls a working install damaged; the web view's own right-click menu is hidden in the Windows app | Rust standalone test |
-| [x] | **Subscriptions page**: statement parser (CSV/OFX/QIF), recurring-charge detection, categories, totals, price changes, cancel guides, charged-after-cancel warning | `bankStatement.test.ts` (8), `subscriptions.test.ts` (11); screenshots; real bank exports untested beyond the formats handled |
+| [x] | **Subscriptions page**: statement parser (CSV/OFX/QIF/PDF text, PDF read on-device via pdfjs; `parsePdfLines` heuristic, untested on real bank PDFs), recurring-charge detection, categories, totals, price changes, cancel guides, charged-after-cancel warning | `bankStatement.test.ts` (8), `subscriptions.test.ts` (11); screenshots; real bank exports untested beyond the formats handled |
 | [x] | **Unsubscribe** (List-Unsubscribe https page, or a mailto draft you send) in the right-click menu and reader | `unsubscribe.test.ts` (3) |
 | [x] | **Mail alert sound toggle (off by default)** and quick Not important / Mute sender / type on Home | `quick.test.ts` (2); the Windows toast sound itself is untested here |
 | [x] | **Shopping History tab** | `shoppingHistory.test.ts` (4) |

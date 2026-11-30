@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Menu } from "../ui";
 import { GoalForm } from "./FinanceForms";
 import type { useFinanceData } from "./useFinanceData";
-import { parseStatement } from "../../lib/bankStatement";
+import { readStatementFile, STATEMENT_ACCEPT } from "../../lib/pdfStatement";
 import { goalPlan } from "../../lib/finance/budgetCalculator";
 import { fmtCents } from "../../lib/finance/money";
 import { spentByEnvelope, toRows, unsortedMerchants } from "../../lib/finance/statementImport";
@@ -78,9 +78,9 @@ export function TransactionsTile({ data }: { data: Data }) {
     setBusy(true);
     try {
       if (f.size > 20 * 1024 * 1024) throw new Error("That file is too big for a statement (over 20 MB).");
-      const txns = parseStatement(await f.text(), f.name);
+      const txns = await readStatementFile(f);
       if (!txns.length)
-        throw new Error("I couldn't read any transactions from that file. Try the CSV, OFX or QIF download from your bank.");
+        throw new Error("I couldn't read any transactions from that file. Try the CSV, OFX, QIF or PDF download from your bank.");
       const have = new Set(data.txns.map((t) => t.id));
       const fresh = toRows(txns).filter((r) => !have.has(r.id));
       if (fresh.length) await putRows("transactions", fresh);
@@ -122,7 +122,7 @@ export function TransactionsTile({ data }: { data: Data }) {
         ref={file}
         type="file"
         hidden
-        accept=".csv,.ofx,.qfx,.qif,.txt"
+        accept={STATEMENT_ACCEPT}
         onChange={(e) => void load(e.target.files?.[0])}
         aria-label="Bank statement file"
       />

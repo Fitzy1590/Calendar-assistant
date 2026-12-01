@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS: Settings = {
   newsCategories: ["TOP", "NATION", "TECHNOLOGY"],
   newsKeywords: [],
   newsRegion: "AU:en",
+  newsQueue: [],
   sports: [],
   teams: [],
   sportsApiKey: "",

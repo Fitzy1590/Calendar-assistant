@@ -113,6 +113,10 @@ const KEEP_TAGS = [
   "code",
 ];
 
+/** The elements whose text is read aloud, in order (`Article.paragraphs[i]` is the text of element i). */
+export const speechBlockEls = (root: Element) =>
+  Array.from(root.querySelectorAll("p, h2, h3, h4, li, blockquote")).filter((n) => !n.querySelector("p, li") && !n.closest("figcaption"));
+
 /** Pure: page HTML in, cleaned article out (null when no article text was found). */
 export function extractArticle(html: string, url: string): Article | null {
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -135,8 +139,7 @@ export function extractArticle(html: string, url: string): Article | null {
     img.setAttribute("loading", "lazy");
     img.setAttribute("referrerpolicy", "no-referrer");
   });
-  const paragraphs = Array.from(box.querySelectorAll("p, h2, h3, h4, li, blockquote"))
-    .filter((n) => !n.querySelector("p, li") && !n.closest("figcaption"))
+  const paragraphs = speechBlockEls(box)
     .map((n) => (n.textContent ?? "").replace(/\s+/g, " ").trim())
     .filter((t) => t.length > 1);
   if (paragraphs.join(" ").length < 200) return null;
@@ -187,5 +190,29 @@ export function chunkForSpeech(blocks: string[], max = 240): string[] {
   return out;
 }
 
-/** What gets read aloud: the headline, then the article. */
-export const speechChunks = (a: Article, fallbackTitle: string) => chunkForSpeech([(a.title || fallbackTitle) + ".", ...a.paragraphs]);
+/** What gets read aloud: the headline (block 0), then the article (block i+1 = paragraphs[i]). */
+export const speechBlocks = (a: Article, fallbackTitle: string) => [(a.title || fallbackTitle) + ".", ...a.paragraphs];
+export const speechChunks = (a: Article, fallbackTitle: string) => chunkForSpeech(speechBlocks(a, fallbackTitle));
+
+export interface SpeechPiece {
+  text: string;
+  /** Index into the blocks passed in. */
+  block: number;
+  /** Where the piece starts inside that block. */
+  offset: number;
+}
+
+/** Like chunkForSpeech, but remembers where each piece sits so the reader can highlight it while it is spoken. */
+export function speechPieces(blocks: string[], max = 240): SpeechPiece[] {
+  const out: SpeechPiece[] = [];
+  blocks.forEach((block, i) => {
+    let from = 0;
+    for (const text of chunkForSpeech([block], max)) {
+      const at = block.indexOf(text, from);
+      const offset = at < 0 ? from : at;
+      out.push({ text, block: i, offset });
+      from = offset + text.length;
+    }
+  });
+  return out;
+}

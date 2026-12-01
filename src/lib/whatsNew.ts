@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.17",
+    title: "Follow along while news is read aloud",
+    points: [
+      "Tap the title in the player bar to jump back to the article being read. The sentence and word being spoken are highlighted.",
+      "The app now picks the best voice installed for your news language, with Natural voices first. Choose another from the Voice list in the reader.",
+      "Windows only. Word highlighting depends on your voice; some voices highlight the sentence only.",
+    ],
+  },
+  {
     version: "0.3.16",
     title: "Read and listen to news in the app",
     points: [

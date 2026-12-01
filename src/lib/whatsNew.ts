@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.16",
+    title: "Read and listen to news in the app",
+    points: [
+      "Tap a headline to read the article inside the app, with ads and page clutter removed.",
+      "Listen reads an article aloud. Tap + on any headline to add it to your playlist, then Play all to hear them in order, with pause, next and speed controls.",
+      "Windows only. If an article won't open, the Original button opens it in your browser.",
+    ],
+  },
+  {
     version: "0.3.15",
     title: "Finance overview",
     points: [

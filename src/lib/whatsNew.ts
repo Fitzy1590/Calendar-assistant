@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.15",
+    title: "Finance overview",
+    points: [
+      "The Finance page now opens with your current balance (from your latest imported statement), what goes out each month in bills and subscriptions, and what is due in the next 14 days.",
+      "It also shows what is left once those are paid, and where your money went this month, with the biggest spending types first.",
+      "A button copies the statement balance into your account so the projection starts from today. Windows only.",
+    ],
+  },
+  {
     version: "0.3.14",
     title: "Finance reads more bank PDFs and finds more",
     points: [

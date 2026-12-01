@@ -212,6 +212,12 @@ export interface HomeWidget {
   visible: boolean;
 }
 
+export interface NewsQueueItem {
+  url: string; // Google News link as listed
+  title: string;
+  source: string;
+}
+
 export interface Settings {
   onboarded: boolean;
   setupSkipped: string[]; // wizard steps skipped, offered again from Home
@@ -229,6 +235,7 @@ export interface Settings {
   newsCategories: string[];
   newsKeywords: string[];
   newsRegion: string; // e.g. "AU:en"
+  newsQueue: NewsQueueItem[]; // listen-later playlist, this device only
   sports: string[];
   teams: FavTeam[];
   sportsApiKey: string;

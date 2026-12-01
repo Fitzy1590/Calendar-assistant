@@ -309,3 +309,18 @@ export const IMore = (p: P) => (
     <circle cx="19" cy="12" r="1.2" fill="currentColor" />
   </S>
 );
+export const IPause = (p: P) => (
+  <S {...p}>
+    <path d="M8 5v14M16 5v14" />
+  </S>
+);
+export const ISkip = (p: P) => (
+  <S {...p}>
+    <path d="M6 5.5v13l9-6.5zM18 5v14" />
+  </S>
+);
+export const IHeadphones = (p: P) => (
+  <S {...p}>
+    <path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15a1 1 0 0 1 1-1h2v6H5a1 1 0 0 1-1-1zM20 15a1 1 0 0 0-1-1h-2v6h2a1 1 0 0 0 1-1z" />
+  </S>
+);

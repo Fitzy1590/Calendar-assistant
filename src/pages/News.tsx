@@ -4,8 +4,11 @@ import { useStore } from "../store";
 import { useAsync } from "../lib/hooks";
 import { getHeadlines, NEWS_REGIONS, NEWS_TOPICS, searchNews, type Headline } from "../lib/news";
 import { openUrl } from "../lib/platform";
-import { IExternal, ISearch } from "../components/Icons";
+import { ICheck, IExternal, IHeadphones, IPlay, IPlus, ISearch, ITrash } from "../components/Icons";
 import { PageHead, Seg } from "../components/ui";
+import { ArticleReader } from "../components/news/ArticleReader";
+import { addToQueue, moveInQueue, playQueue, removeFromQueue, usePlayer } from "../lib/newsPlayer";
+import type { NewsQueueItem } from "../types";
 
 export function News() {
   const s = useStore();
@@ -20,6 +23,10 @@ export function News() {
   const [search, setSearch] = useState("");
   const [custom, setCustom] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [reading, setReading] = useState<Headline | null>(null);
+  const [listOpen, setListOpen] = useState(false);
+  const queue = s.settings.newsQueue;
+  const playing = usePlayer((p) => p.status !== "idle");
   useEffect(() => {
     const h = (e: Event) => (setSearch((e as CustomEvent).detail), setQ((e as CustomEvent).detail), setSearchOpen(true));
     window.addEventListener("news-search", h);
@@ -32,14 +39,40 @@ export function News() {
   );
   const shown = (data.data ?? []).slice(0, 40);
   const meta = (h: Headline) => `${h.source} · ${formatDistanceToNowStrict(h.published)} ago`;
+  const asItem = (h: Headline): NewsQueueItem => ({ url: h.link, title: h.title, source: h.source });
+  const queued = (h: Headline) => queue.some((q) => q.url === h.link);
+  const actions = (h: Headline) => (
+    <span className="news-actions">
+      <button
+        className="btn ghost icon"
+        aria-pressed={queued(h)}
+        aria-label={queued(h) ? `Remove "${h.title}" from playlist` : `Add "${h.title}" to playlist`}
+        title={queued(h) ? "In playlist (tap to remove)" : "Add to playlist"}
+        onClick={() => (queued(h) ? removeFromQueue(h.link) : addToQueue(asItem(h)))}
+      >
+        {queued(h) ? <ICheck size={16} /> : <IPlus size={16} />}
+      </button>
+      <button
+        className="btn ghost icon"
+        aria-label={`Open "${h.title}" in the browser`}
+        title="Open original"
+        onClick={() => openUrl(h.link)}
+      >
+        <IExternal size={14} />
+      </button>
+    </span>
+  );
   const row = (h: Headline) => (
-    <div key={h.link} className="item">
-      <a href={h.link} onClick={(e) => (e.preventDefault(), openUrl(h.link))}>
-        {h.title} <IExternal size={12} />
-      </a>
-      <div className="faint" style={{ fontSize: 12.5 }}>
-        {meta(h)}
+    <div key={h.link} className="item news-row">
+      <div className="news-row-main">
+        <a href={h.link} onClick={(e) => (e.preventDefault(), setReading(h))}>
+          {h.title}
+        </a>
+        <div className="faint" style={{ fontSize: 12.5 }}>
+          {meta(h)}
+        </div>
       </div>
+      {actions(h)}
     </div>
   );
   const toggleCat = (id: string) =>
@@ -47,20 +80,32 @@ export function News() {
       st.newsCategories = st.newsCategories.includes(id) ? st.newsCategories.filter((c) => c !== id) : [...st.newsCategories, id];
     });
 
+  if (reading) return <ArticleReader item={asItem(reading)} meta={meta(reading)} onBack={() => setReading(null)} />;
+
   return (
     <>
       <PageHead
         title="News"
         sub="Today's headlines from Google News"
         actions={
-          <button
-            className="btn ghost icon"
-            aria-label="Search news"
-            aria-pressed={searchOpen || !!search}
-            onClick={() => setSearchOpen(!searchOpen)}
-          >
-            <ISearch />
-          </button>
+          <>
+            <button className="btn ghost" aria-pressed={listOpen} onClick={() => setListOpen(!listOpen)}>
+              <IHeadphones /> Playlist{queue.length ? ` (${queue.length})` : ""}
+            </button>
+            {queue.length > 0 && !playing && (
+              <button className="btn primary" onClick={playQueue}>
+                <IPlay /> Play all
+              </button>
+            )}
+            <button
+              className="btn ghost icon"
+              aria-label="Search news"
+              aria-pressed={searchOpen || !!search}
+              onClick={() => setSearchOpen(!searchOpen)}
+            >
+              <ISearch />
+            </button>
+          </>
         }
         open={custom}
         setOpen={setCustom}
@@ -114,6 +159,51 @@ export function News() {
           </div>
         }
       />
+      {listOpen && (
+        <div className="card news-playlist" style={{ marginBottom: 14 }}>
+          <div className="eyebrow">Playlist</div>
+          {queue.length === 0 ? (
+            <div className="faint">Nothing queued. Tap + on a headline to add it, then Play all reads them aloud in order.</div>
+          ) : (
+            queue.map((q, i) => (
+              <div key={q.url} className="news-row">
+                <div className="news-row-main">
+                  <button
+                    className="link-btn"
+                    onClick={() => setReading({ title: q.title, link: q.url, source: q.source, published: new Date(), topic: "" })}
+                  >
+                    {q.title}
+                  </button>
+                  <div className="faint" style={{ fontSize: 12.5 }}>
+                    {q.source}
+                  </div>
+                </div>
+                <span className="news-actions">
+                  <button
+                    className="btn ghost icon"
+                    aria-label={`Move "${q.title}" up`}
+                    disabled={i === 0}
+                    onClick={() => moveInQueue(q.url, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    className="btn ghost icon"
+                    aria-label={`Move "${q.title}" down`}
+                    disabled={i === queue.length - 1}
+                    onClick={() => moveInQueue(q.url, 1)}
+                  >
+                    ↓
+                  </button>
+                  <button className="btn ghost icon" aria-label={`Remove "${q.title}"`} onClick={() => removeFromQueue(q.url)}>
+                    <ITrash size={16} />
+                  </button>
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      )}
       {(searchOpen || search) && (
         <div className="row" style={{ marginBottom: 14 }}>
           <form className="command" style={{ maxWidth: 360 }} onSubmit={(e) => (e.preventDefault(), setSearch(q))}>
@@ -178,10 +268,15 @@ export function News() {
         <>
           {shown[0] && (
             <div className="news-lead card">
-              <a href={shown[0].link} onClick={(e) => (e.preventDefault(), openUrl(shown[0].link))}>
-                {shown[0].title} <IExternal size={14} />
-              </a>
-              <div className="faint">{meta(shown[0])}</div>
+              <div className="news-row">
+                <div className="news-row-main">
+                  <a href={shown[0].link} onClick={(e) => (e.preventDefault(), setReading(shown[0]))}>
+                    {shown[0].title}
+                  </a>
+                  <div className="faint">{meta(shown[0])}</div>
+                </div>
+                {actions(shown[0])}
+              </div>
             </div>
           )}
           {shown.length > 1 && <div className="news-list list card">{shown.slice(1).map(row)}</div>}

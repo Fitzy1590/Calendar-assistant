@@ -16,6 +16,7 @@ import { EmailImport } from "./components/EmailImport";
 import { UpdatePrompt } from "./components/Updates";
 import { useRecordNewInstallVersion, WhatsNew } from "./components/WhatsNew";
 import { ErrorAlert, ErrorBoundary, useFirstRunCheck } from "./components/Errors";
+import { NewsPlayerBar } from "./components/news/NewsPlayerBar";
 import { BrowserModeBanner } from "./components/BrowserModeBanner";
 import { IFullscreen, IIdea, IMail, IPlus } from "./components/Icons";
 import { Home } from "./pages/Home";
@@ -235,6 +236,7 @@ export default function App() {
       {s.feedbackOpen && <FeedbackModal />}
       {s.emailImportOpen && <EmailImport />}
       <CarryOver />
+      <NewsPlayerBar />
       <MailHost />
       <UpdatePrompt />
       <WhatsNew />

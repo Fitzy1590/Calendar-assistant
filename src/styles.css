@@ -1268,8 +1268,11 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 .reader-text figcaption { font-size: 13px; color: var(--muted); }
 .reader-text a { color: var(--accent-text); }
 .news-player { position: fixed; bottom: var(--sp-3); left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: var(--sp-2); width: min(560px, calc(100vw - 24px)); padding: var(--sp-2) var(--sp-3); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
-.news-player-title { flex: 1; min-width: 0; font-weight: 500; }
+.news-player-title { flex: 1; min-width: 0; font-weight: 500; text-align: left; background: none; border: 0; padding: 0; color: inherit; font-family: inherit; font-size: inherit; cursor: pointer; }
 .news-player-title > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .news-player-rate { width: 72px; }
+.reader-voice { max-width: 220px; }
+::highlight(read-sentence) { background-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+::highlight(read-word) { background-color: var(--accent); color: var(--accent-ink); }
 .news-player-error { flex: 1; }
 .news-list .item.news-row, .news-cards .item.news-row { display: flex; }

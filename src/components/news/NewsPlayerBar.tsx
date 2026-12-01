@@ -1,5 +1,5 @@
 import { IHeadphones, IPause, IPlay, ISkip, IX } from "../Icons";
-import { pauseResume, setRate, skip, SPEEDS, stop, usePlayer } from "../../lib/newsPlayer";
+import { openNowPlaying, pauseResume, setRate, skip, SPEEDS, stop, usePlayer } from "../../lib/newsPlayer";
 
 /** Floating "now reading" bar. Lives in the app shell so listening continues while you use other pages. */
 export function NewsPlayerBar() {
@@ -10,10 +10,10 @@ export function NewsPlayerBar() {
       {status !== "idle" && current && (
         <>
           <IHeadphones />
-          <div className="news-player-title">
+          <button className="news-player-title" aria-label={`Open "${current.title}" and follow along`} onClick={openNowPlaying}>
             <div>{current.title}</div>
-            <div className="faint">{status === "loading" ? "Loading article…" : current.source}</div>
-          </div>
+            <div className="faint">{status === "loading" ? "Loading article…" : `${current.source} · follow along`}</div>
+          </button>
           <button
             className="btn ghost icon"
             aria-label={status === "paused" ? "Resume" : "Pause"}

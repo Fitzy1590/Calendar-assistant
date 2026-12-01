@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { useStore } from "../store";
 import type { NewsQueueItem } from "../types";
-import { getArticle, speechChunks } from "./reader";
+import { getArticle, speechBlocks, speechPieces, type SpeechPiece } from "./reader";
 
 /**
  * Listen-later player: reads articles aloud with the system voice (speechSynthesis), one after another.
@@ -11,11 +11,58 @@ import { getArticle, speechChunks } from "./reader";
 
 export const SPEEDS = [0.8, 1, 1.25, 1.5, 2];
 
+/** What is being spoken: block 0 is the headline, block i is paragraph i-1. start/end = the sentence piece, ws/we = the word (-1 until the voice reports it). */
+export interface SpeechPos {
+  block: number;
+  start: number;
+  end: number;
+  ws: number;
+  we: number;
+}
+
 interface PlayerState {
   status: "idle" | "loading" | "playing" | "paused";
   current: NewsQueueItem | null;
   error: string;
   rate: number;
+  pos: SpeechPos | null;
+  /** Chosen voice name; "" = best available for the news language. */
+  voice: string;
+  /** Voice names for the news language, best first. */
+  voices: string[];
+  /** Bumped by openNowPlaying so the News page opens the article being read. */
+  openTick: number;
+}
+
+interface VoiceLike {
+  name: string;
+  lang: string;
+}
+
+const norm = (l: string) => l.toLowerCase().replace("_", "-");
+
+/** Pure: how good a voice is for `lang` (-1 = wrong language). Neural/"Natural" voices beat the old robotic ones. */
+export function voiceScore(v: VoiceLike, lang: string): number {
+  const a = norm(v.lang);
+  const b = norm(lang);
+  if (a.split("-")[0] !== b.split("-")[0]) return -1;
+  return (a === b ? 20 : 0) + (/natural|neural/i.test(v.name) ? 100 : 0) + (/online/i.test(v.name) ? 10 : 0);
+}
+
+/** Pure: the voices for `lang`, best first. */
+export const rankVoices = <T extends VoiceLike>(voices: T[], lang: string): T[] =>
+  voices
+    .map((v, i) => ({ v, i, sc: voiceScore(v, lang) }))
+    .filter((x) => x.sc >= 0)
+    .sort((x, y) => y.sc - x.sc || x.i - y.i)
+    .map((x) => x.v);
+
+function savedVoice() {
+  try {
+    return localStorage.getItem("news-voice") ?? "";
+  } catch {
+    return "";
+  }
 }
 
 function savedRate() {
@@ -27,7 +74,16 @@ function savedRate() {
   }
 }
 
-export const usePlayer = create<PlayerState>(() => ({ status: "idle", current: null, error: "", rate: savedRate() }));
+export const usePlayer = create<PlayerState>(() => ({
+  status: "idle",
+  current: null,
+  error: "",
+  rate: savedRate(),
+  pos: null,
+  voice: savedVoice(),
+  voices: [],
+  openTick: 0,
+}));
 const set = usePlayer.setState;
 
 let run = 0; // bumps to cancel a running loop
@@ -57,12 +113,55 @@ const lang = () => {
   return `${hl}-${gl}`;
 };
 
-/** Speak one piece; resolves when it ends, is cancelled or fails. */
-function say(text: string): Promise<void> {
+const hasTts = () => typeof window !== "undefined" && "speechSynthesis" in window;
+
+export function refreshVoices() {
+  if (hasTts()) set({ voices: rankVoices(speechSynthesis.getVoices(), lang()).map((v) => v.name) });
+}
+if (hasTts()) {
+  refreshVoices();
+  speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+}
+
+export function setVoice(voice: string) {
+  set({ voice });
+  try {
+    localStorage.setItem("news-voice", voice);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Open the article being read (News page, reader view with the read-along highlight). */
+let openPending = false;
+export function openNowPlaying() {
+  openPending = true;
+  useStore.getState().setPage("news");
+  set({ openTick: usePlayer.getState().openTick + 1 });
+}
+export function takeOpenRequest() {
+  const p = openPending;
+  openPending = false;
+  return p;
+}
+
+/** Speak one piece; resolves when it ends, is cancelled or fails. Reports the word being spoken when the voice supports it. */
+function say(piece: SpeechPiece): Promise<void> {
   return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(piece.text);
     u.lang = lang();
-    u.rate = usePlayer.getState().rate;
+    const { voice, rate } = usePlayer.getState();
+    const all = speechSynthesis.getVoices();
+    const v = (voice && all.find((x) => x.name === voice)) || rankVoices(all, u.lang)[0];
+    if (v) ((u.voice = v), (u.lang = v.lang));
+    u.rate = rate;
+    const base = { block: piece.block, start: piece.offset, end: piece.offset + piece.text.length };
+    u.onstart = () => set({ pos: { ...base, ws: -1, we: -1 } });
+    u.onboundary = (e) => {
+      if (e.name && e.name !== "word") return;
+      const stop = piece.text.indexOf(" ", e.charIndex);
+      set({ pos: { ...base, ws: piece.offset + e.charIndex, we: piece.offset + (stop < 0 ? piece.text.length : stop) } });
+    };
     u.onend = () => resolve();
     u.onerror = () => resolve();
     speechSynthesis.speak(u);
@@ -75,9 +174,9 @@ async function loop(my: number, items: () => NewsQueueItem[], consume: boolean) 
     const item = items().find((q) => !skipped.has(q.url));
     if (!item) break;
     set({ current: item, status: "loading", error: "" });
-    let chunks: string[];
+    let chunks: SpeechPiece[];
     try {
-      chunks = speechChunks(await getArticle(item.url), item.title);
+      chunks = speechPieces(speechBlocks(await getArticle(item.url), item.title));
     } catch (e) {
       if (my !== run) return;
       set({ error: `Skipped "${item.title}": ${String((e as Error)?.message ?? e)}` });
@@ -92,15 +191,16 @@ async function loop(my: number, items: () => NewsQueueItem[], consume: boolean) 
       await say(c);
     }
     if (my !== run) return;
+    set({ pos: null });
     if (skipRequested) skipped.add(item.url);
     else if (consume) removeFromQueue(item.url);
     skipRequested = false;
   }
-  if (my === run) set({ status: "idle", current: null });
+  if (my === run) set({ status: "idle", current: null, pos: null });
 }
 
 function begin(items: () => NewsQueueItem[], consume: boolean) {
-  if (!("speechSynthesis" in window)) {
+  if (!hasTts()) {
     set({ error: "This device has no text-to-speech voice." });
     return;
   }
@@ -117,8 +217,8 @@ export const playOne = (item: NewsQueueItem) => begin(() => [item], false);
 export function stop() {
   run++;
   skipRequested = false;
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
-  set({ status: "idle", current: null });
+  if (hasTts()) speechSynthesis.cancel();
+  set({ status: "idle", current: null, pos: null });
 }
 export function pauseResume() {
   const { status } = usePlayer.getState();

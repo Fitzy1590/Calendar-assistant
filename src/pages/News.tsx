@@ -7,7 +7,7 @@ import { openUrl } from "../lib/platform";
 import { ICheck, IExternal, IHeadphones, IPlay, IPlus, ISearch, ITrash } from "../components/Icons";
 import { PageHead, Seg } from "../components/ui";
 import { ArticleReader } from "../components/news/ArticleReader";
-import { addToQueue, moveInQueue, playQueue, removeFromQueue, usePlayer } from "../lib/newsPlayer";
+import { addToQueue, moveInQueue, playQueue, removeFromQueue, takeOpenRequest, usePlayer } from "../lib/newsPlayer";
 import type { NewsQueueItem } from "../types";
 
 export function News() {
@@ -27,6 +27,15 @@ export function News() {
   const [listOpen, setListOpen] = useState(false);
   const queue = s.settings.newsQueue;
   const playing = usePlayer((p) => p.status !== "idle");
+  const nowItem = usePlayer((p) => p.current);
+  const openTick = usePlayer((p) => p.openTick);
+  const [following, setFollowing] = useState(false);
+  useEffect(() => {
+    if (takeOpenRequest() && usePlayer.getState().current) (setReading(null), setFollowing(true));
+  }, [openTick]);
+  useEffect(() => {
+    if (following && !nowItem) setFollowing(false);
+  }, [following, nowItem]);
   useEffect(() => {
     const h = (e: Event) => (setSearch((e as CustomEvent).detail), setQ((e as CustomEvent).detail), setSearchOpen(true));
     window.addEventListener("news-search", h);
@@ -80,6 +89,7 @@ export function News() {
       st.newsCategories = st.newsCategories.includes(id) ? st.newsCategories.filter((c) => c !== id) : [...st.newsCategories, id];
     });
 
+  if (following && nowItem) return <ArticleReader item={nowItem} meta={nowItem.source} onBack={() => setFollowing(false)} />;
   if (reading) return <ArticleReader item={asItem(reading)} meta={meta(reading)} onBack={() => setReading(null)} />;
 
   return (

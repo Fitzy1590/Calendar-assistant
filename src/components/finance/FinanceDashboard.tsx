@@ -10,6 +10,7 @@ import { dueAlerts, fromDetected, hikePercent, isPriceHike, monthlyCents } from 
 import type { BudgetRow, FinAccount, ProjectedDay, Schedule } from "../../lib/finance/types";
 import { fromYmd, todayYmd, uid, ymd } from "../../lib/util";
 import { toast, useStore } from "../../store";
+import { OverviewTile } from "./FinanceOverview";
 import { BalanceTile, ChecksTile, MonthsTile, PeopleTile } from "./FinanceInsights";
 import { FoundTile, GoalsTile, TransactionsTile } from "./FinanceMore";
 
@@ -126,6 +127,7 @@ export function FinanceDashboard({ data }: { data: Data }) {
         </div>
       )}
       <div className="fin-grid">
+        <OverviewTile data={data} />
         <section className="card fin-wide" aria-label="Projected balance">
           <div className="fin-head">
             <h2>Projected balance</h2>

@@ -1211,6 +1211,11 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 .fin-head h2 { margin: 0; font-size: 16px; flex: 1; }
 .fin-head .spacer { flex: 1; }
 .fin-big { font-size: 30px; font-weight: 700; }
+.fin-full { grid-column: 1 / -1; }
+.fin-stats { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.fin-stat { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); min-width: 0; }
+.fin-stat b { font-size: 24px; line-height: 1.2; }
+.fin-two { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 .fin-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 44px; padding: var(--sp-1) 0; border-bottom: 1px solid var(--line); }
 .fin-row:last-child { border-bottom: 0; }
 .fin-btn { min-height: 44px; min-width: 44px; }

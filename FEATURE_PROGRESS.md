@@ -75,9 +75,23 @@ Backlog, not voted: IMAP/SMTP (needs native Rust), push notifications (needs a s
 ## Weather: humidity per day (Nov 2026, ships as 0.3.5)
 - Done: average daily humidity (from Open-Meteo's hourly `relative_humidity_2m`) shown next to the temperature in the month cells, the week/day column headers, the Home forecast strip and today line, the day panel and the assistant's weather reply. Phone sizes stack it under the temperature. Checked in the real app with a synthetic forecast (the sandbox can't reach Open-Meteo): not seen with the live service.
 
+## 0d. Calendar toolbar: Sync Google + Add iCal (vote pending; design in `SPEC.md`)
+
+Phase 1 done 2026-12-02, no code yet. Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Audit: two-way Google sync with `syncToken` already exists (`googleSync.ts`); only the toolbar button is missing. `.ics` import exists but skips RRULE/TZID; no URL feeds.
+- [ ] 1 Option A: Sync Google button + token to secure store + ical.js parser + .ics upload + live iCal URL feeds (recommended)
+- [ ] 2 Option B: .ics file upload only
+
+| | Stage (after vote) | Verification |
+|---|---|---|
+| [ ] | G1 Sync Google toolbar button (relative time, spinner, error + Retry) | Playwright 1280/412 px; button disabled while running |
+| [ ] | G2 Google refresh token → `secureStore` (one-time migration) | migration unit test; not verifiable against real Credential Manager here |
+| [ ] | I1 `lib/ical.ts` (ical.js): TZ, all-day, RRULE/EXDATE/RECURRENCE-ID | `ical.test.ts` with fixture feeds |
+| [ ] | I2 `AddIcal.tsx` dialog (Upload / Subscribe tabs) | Playwright 1280/412 px; keyboard + Esc |
+| [ ] | I3 `lib/icalFeeds.ts` refresh, dedupe by UID, tombstones; never pushed to Google | `icalFeeds.test.ts`, new `googleSync.test.ts` case |
+
 ## 0c. Finance module "Broke-Assistant" (vote pending; design in `SPEC.md`, rules in `.claude/rules/finance-engine.md`)
 
-Phase 1 done. **Voted Option A (2026-11-27); Phase 2 in progress.** Card: `.claude/VOTING_CARD.md`.
+Phase 1 done. **Voted Option A (2026-11-27); Phase 2 in progress.** Card: `docs/voting-cards/finance-module.md`.
 - [x] 1 Option A: SQLCipher AES-256 + OS Keychain + zero egress + cash flow calendar + subscription auditor + Obsidian Bento UI (recommended)
 - [ ] 2 Option B: unencrypted local SQLite (no SQLCipher)
 

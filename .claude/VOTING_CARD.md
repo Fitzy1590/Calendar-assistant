@@ -1,21 +1,22 @@
-# Voting card: Secure Calendar Finance & Budget Module
+# Voting card: Calendar toolbar, Sync Google + Add iCal
 
-Visual version: `VOTING_CARD.html` (sample data). Reply 1 for Option A, 2 for Option B, or type a tweak. Earlier card (20 themes) moved to `docs/voting-cards/`.
+Visual version: `VOTING_CARD.html` (sample data). Reply 1 for Option A, 2 for Option B, or type a tweak. Earlier cards are in `docs/voting-cards/` (finance card moved there 2026-12-02).
 
-- [x] **1 Option A [RECOMMENDED PRIVACY SUITE]**: SQLCipher AES-256 local encryption + OS keychain storage + zero-egress network isolation + predictive cash flow calendar + subscription auditor + Obsidian Bento UI
-  - Justification: complete Rocket Money style budgeting and calendar cash flow projections with 100% on-device data and zero external sharing.
-- [ ] **2 Option B**: unencrypted local SQLite database (no SQLCipher). Breaks the "never store plain SQLite with financial records" rule.
+- [ ] **1 Option A [RECOMMENDED FULL SYNC SUITE]**: Sync Google toolbar button on the existing two-way `syncToken` engine + Google refresh token moved to Windows Credential Manager + `ical.js` parser (time zones, RRULE, EXDATE, moved occurrences) + 1-tap .ics upload + live iCal URL subscriptions (no duplicates, read-only, never copied into Google)
+  - Justification: full Google and iCal coverage while keeping the existing store, so sync between devices, backups, recurrence and the assistant keep working offline.
+- [ ] **2 Option B**: .ics file upload only (no Sync Google button, no token move, no URL subscriptions)
 
-## Differences from the brief (details in `SPEC.md` "Conflicts to decide")
+## Differences from the brief (details in `SPEC.md` "Calendar toolbar … Conflicts to decide")
 | Brief | Finding | Plan |
 |---|---|---|
-| CSP `connect-src 'self' ws://127.0.0.1:*` | Blocks every existing service; text contains "[suspicious link removed]" | Allowlist hosts the app uses; isolation enforced in code + test |
-| `tauri-plugin-sql` + SQLCipher | [UNCERTAIN] plugin supports `PRAGMA key` | Own Rust vault on `rusqlite` + SQLCipher; fallback AES-256-GCM blob |
-| PBKDF2 64,000 iterations | Random 256-bit key needs no KDF | Raw key in Credential Manager; optional passphrase mode |
-| Yjs, Tailwind | Not in repo; finance never syncs | Skipped |
-| Palette hex, JetBrains Mono | Obsidian = Glass theme; one font family since 2026-11-27 | Theme tokens, `--font-num` |
-| Store transactions | CLAUDE.md: "Statement rows are never stored" | Option A changes that rule in Phase 2 |
-| macOS/Linux keychains | Windows only | Windows Credential Manager |
+| New `gcalSyncEngine.ts` | Two-way `syncToken` sync already exists (`googleSync.ts`, tested) | Reuse; add the button + status |
+| SQLite `events` table (`tauri-plugin-sql`) | Events live in the synced store; plugin not installed | Keep the store |
+| Redirect `localhost:1420/callback/gcal` | 1420 = dev server only | Keep random loopback port + PKCE |
+| Encrypted token storage | Google refresh token is in localStorage today | Move to `secureStore` |
+| `node-ical` | Node-only | `ical.js` 2.2.1 (MPL-2.0) |
+| `src/lib/sync/`, `CalendarToolbar.tsx` | Flat `src/lib`, toolbar is `PageHead` | `lib/ical.ts`, `lib/icalFeeds.ts`, `components/AddIcal.tsx` |
+| Emoji labels, `#0B0E14` hex, JetBrains Mono | UI rules: SVG icons, theme tokens, one font family | Tokens + `ISync`/`ICal` icons |
+| Model routing (opusplan / haiku) | Local CLI setting | Not in repo |
 
 ## Vote (record here)
-Voted 2026-11-27: Option A. No tweaks; plan defaults from SPEC "Conflicts to decide" apply.
+Pending.

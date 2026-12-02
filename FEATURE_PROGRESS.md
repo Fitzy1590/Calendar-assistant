@@ -77,8 +77,9 @@ Backlog, not voted: IMAP/SMTP (needs native Rust), push notifications (needs a s
 
 ## 0d. Calendar toolbar: Sync Google + Add iCal (voted Option A 2026-12-02; design in `SPEC.md`)
 
-Phase 1 done 2026-12-02. **Voted Option A (2026-12-02); built 2026-12-02, not yet released.** Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Audit: two-way Google sync with `syncToken` already exists (`googleSync.ts`); only the toolbar button is missing. `.ics` import exists but skips RRULE/TZID; no URL feeds.
+Phase 1 done 2026-12-02. **Voted Option A (2026-12-02); built 2026-12-02, not yet released.** Card: `docs/voting-cards/calendar-sync.{html,md}`. Audit: two-way Google sync with `syncToken` already exists (`googleSync.ts`); only the toolbar button is missing. `.ics` import exists but skips RRULE/TZID; no URL feeds.
 - [x] 1 Option A: Sync Google button + token to secure store + ical.js parser + .ics upload + live iCal URL feeds (recommended)
+- Follow-up card (6 votes: storage, redirect, look, feed edits, feed colour, PR): `VOTING_CARD.html`, `.claude/VOTING_CARD.md`; vote pending.
 - [ ] 2 Option B: .ics file upload only
 
 | | Stage (after vote) | Verification |

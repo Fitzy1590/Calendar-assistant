@@ -131,7 +131,7 @@ Pure modules (`thread.ts`, `classify.ts`, `actions.ts` parsing, theme contrast, 
 
 ## 10. UI/UX redesign: "unslop" upgrade (vote pending, no code yet)
 
-Status: vote received (A); Phase 2 in progress. Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Windows first; shared code stays Android-safe.
+Status: vote received (A); Phase 2 in progress. Card: `docs/voting-cards/calendar-sync.{html,md}`. Windows first; shared code stays Android-safe.
 
 **Vote** (chosen option gets `[x]` once you reply):
 - [x] A: Material Glass HUD + Bento (recommended) (voted)
@@ -233,7 +233,7 @@ Real file: 18 pages, 2 Aug to 30 Nov 2026, newest first, Withdrawal/Deposit colu
 
 # Calendar toolbar: Sync Google + Add iCal (Windows): spec, vote A received
 
-Status: **voted Option A (2026-12-02)**; Phase 2 in progress. Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Windows first; iCal parts stay Android-safe.
+Status: **voted Option A (2026-12-02)**; Phase 2 in progress. Card: `docs/voting-cards/calendar-sync.{html,md}`. Windows first; iCal parts stay Android-safe.
 
 ## Audit (2026-12-02, branch `ccr-0587e951-92mnwz`)
 - **Google two-way sync already exists**: `lib/googleSync.ts` (`syncToken` delta pull, 410 → full resync, POST/PATCH/DELETE push, newest edit wins via `etag` + `updated` vs `updatedAt`, recurring exceptions), `lib/googleMap.ts` (RRULE ↔ `Recurrence`), `lib/googleAuto.ts` (on open, on focus, every `settings.google.syncEveryMins`). Status (`lastCalendarSyncAt`, `lastCalendarSyncError`) shows only in Settings (`SetupParts.tsx`). The Calendar page has no sync button.

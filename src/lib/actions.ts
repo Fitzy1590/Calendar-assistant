@@ -142,11 +142,26 @@ const lastDay = (e: CalEvent) => {
   const last = ymd(new Date(fromYmd(e.end).getTime() - 1));
   return last < first ? first : last;
 };
-const touches = (e: CalEvent, from?: string, to?: string) => (!from || lastDay(e) >= from) && (!to || e.start.slice(0, 10) <= to);
+/** Last day a repeating event can show: its "until", or open-ended. */
+const seriesEnd = (e: CalEvent) => (e.recurrence ? (e.recurrence.until ?? "9999-12-31") : lastDay(e));
+const touches = (e: CalEvent, from?: string, to?: string) => (!from || seriesEnd(e) >= from) && (!to || e.start.slice(0, 10) <= to);
 
+/** Lower case, no quotes, single spaces: so 'Just add an annual leave day event' finds that title. */
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/["“”'‘’`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Titles containing the words as typed; failing that, titles containing every word in any order. */
 function matchEvents(q: string, from?: string, to?: string) {
-  const s = q.toLowerCase();
-  return live(st().events).filter((e) => e.title.toLowerCase().includes(s) && touches(e, from, to));
+  const s = norm(q);
+  const inDates = live(st().events).filter((e) => touches(e, from, to));
+  const exact = inDates.filter((e) => norm(e.title).includes(s));
+  if (exact.length || !s) return exact;
+  const words = s.split(" ");
+  return inDates.filter((e) => words.every((w) => norm(e.title).split(" ").includes(w)));
 }
 
 /** Delete every event matching the words (and, if given, touching the dates). Undoable from the chat. */
@@ -154,7 +169,7 @@ export function deleteEvents(query: string, from?: string, to?: string): ActionR
   if (/^(events?|everything|appointments?|all)$/i.test(query.trim()))
     return { text: 'Tell me which events, e.g. "delete all dentist events".' };
   const evs = matchEvents(query, from, to);
-  if (!evs.length) return { text: `No event matching "${query}".` };
+  if (!evs.length) return { text: `No event matching "${norm(query)}"${from ? " in those dates" : ""}.` };
   for (const e of evs) st().remove("events", e.id);
   return { text: `Deleted ${evs.length} event${evs.length > 1 ? "s" : ""} matching "${query}". Say "undo" to bring them back.` };
 }
@@ -178,7 +193,7 @@ export function cleanUpEvents(query?: string, from?: string, to?: string): Actio
   let dupes = 0;
   let joined = 0;
 
-  for (const e of live(st().events)) if (!e.recurrence && e.source === "assistant" && looksLikeCommand(e.title)) (drop(e), junk++);
+  for (const e of live(st().events)) if ((e.source === "assistant" || !e.source) && looksLikeCommand(e.title)) (drop(e), junk++);
   const seen = new Set<string>();
   for (const e of live(st().events).filter(inScope)) {
     if (q && !e.title.toLowerCase().includes(q)) continue;

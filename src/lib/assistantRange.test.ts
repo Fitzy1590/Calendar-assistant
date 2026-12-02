@@ -172,3 +172,43 @@ describe("assistant: undo", () => {
     expect(live()[0]).toMatchObject({ id: before.id, title: "Dentist", start: before.start });
   });
 });
+
+describe("assistant: clean up repeating junk (as seen in 0.3.19)", () => {
+  const seed = () => {
+    const { upsert } = useStore.getState();
+    const daily = { freq: "daily" as const, interval: 1 };
+    upsert("events", {
+      title: "Just add an annual leave day event",
+      start: "2026-12-02T00:00",
+      end: "2026-12-03T00:00",
+      allDay: true,
+      recurrence: daily,
+      source: "assistant",
+    });
+    upsert("events", {
+      title: "Update the calendar to show annual leave",
+      start: "2026-12-21T00:00",
+      end: "2026-12-22T00:00",
+      allDay: true,
+      recurrence: daily,
+    });
+    upsert("events", { title: "Adelaide 36ers v X", start: "2026-12-02T19:00", end: "2026-12-02T21:00", allDay: false, source: "sports" });
+  };
+  it("'remove the duplicate annual leave events' removes repeating sentence events too", async () => {
+    seed();
+    await runLocal("remove the duplicate annual leave events");
+    expect(live().map((e) => e.title)).toEqual(["Adelaide 36ers v X"]);
+  });
+  it("matches a quoted title", async () => {
+    seed();
+    const r = await runLocal("remove all 'Just add an annual leave day event' events");
+    expect(r.text).toMatch(/Deleted 1 event/);
+  });
+  it("reads 'for december and jan' and drops the filler words", async () => {
+    seed();
+    await runLocal("add annual leave from 19 Dec to 3 Jan 2027");
+    const r = await runLocal("remove any annual leave events for december and jan");
+    expect(r.text).toMatch(/Deleted 3 events/);
+    expect(live().map((e) => e.title)).toEqual(["Adelaide 36ers v X"]);
+  });
+});

@@ -1276,3 +1276,14 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 ::highlight(read-word) { background-color: var(--accent); color: var(--accent-ink); }
 .news-player-error { flex: 1; }
 .news-list .item.news-row, .news-cards .item.news-row { display: flex; }
+/* Calendar toolbar: Sync Google + Add iCal */
+.btn .btn-meta { font: 500 12px var(--font-num); color: var(--muted); }
+.btn.btn-warn { border-color: var(--warn); }
+.btn.btn-warn .btn-meta { color: var(--warn); }
+.ical-drop { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); padding: var(--sp-4); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+.ical-drop.over { border-color: var(--accent); }
+.ical-item, .ical-feed { min-height: 44px; align-items: center; flex-wrap: nowrap; cursor: pointer; }
+.ical-feed { cursor: default; }
+.ical-err { color: var(--bad); }
+.tag.warn { color: var(--warn); border-color: var(--warn); }
+div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }

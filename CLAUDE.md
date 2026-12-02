@@ -47,6 +47,7 @@ server/             sync-server.mjs: WebSocket relay, RSVP pages, CORS/price pro
 scripts/ docs/ .github/workflows/build.yml   versioning, setup guides, CI + releases
 src/lib/subscriptions.ts + bankStatement.ts   bank statement scan; pages/Subscriptions.tsx
 src/lib/finance/ + components/finance/ + pages/Finance.tsx   cash flow, subscriptions, budgets; Rust vault_core.rs/vault.rs (SQLCipher)
+src/lib/ical.ts + icalFeeds.ts + components/AddIcal.tsx   .ics import + iCal links (rules: .claude/rules/ical-parser.md)
 ```
 
 ## Architecture

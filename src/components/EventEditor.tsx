@@ -35,6 +35,7 @@ export function EventEditor({
   const set = (p: Partial<CalEvent>) => setEv((e) => ({ ...e, ...p }));
   const conflicts = useMemo(() => (ev.start && ev.end ? conflictsForEvent(ev as CalEvent) : []), [ev.start, ev.end, ev.allDay]);
   const r = ev.recurrence;
+  const feedName = s.settings.icalFeeds.find((f) => f.id === ev.feedId)?.name;
   const startDate = fromYmd(ev.start!);
 
   /** Save without closing; keeps guests' latest replies (they can arrive while this is open). */
@@ -103,6 +104,12 @@ export function EventEditor({
         </>
       }
     >
+      {ev.source === "ical" && (
+        <div className="alert">
+          From your calendar link "{feedName ?? "iCal"}". Edits here are replaced when the link refreshes; deleting keeps it off your
+          calendar.
+        </div>
+      )}
       <input
         className="input"
         autoFocus

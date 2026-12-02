@@ -14,6 +14,8 @@ import {
 } from "date-fns";
 import { calendarEvents, isBirthdayEvent } from "../lib/birthdays";
 import { BirthdaySync } from "../components/BirthdaySync";
+import { AddIcal } from "../components/AddIcal";
+import { GoogleSyncButton } from "../components/GoogleSyncButton";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CalEvent, Task } from "../types";
 import { live, useStore } from "../store";
@@ -23,7 +25,7 @@ import { cx, fmtTime, localIso, ymd } from "../lib/util";
 import { skyOf } from "../lib/weather";
 import { EventEditor } from "../components/EventEditor";
 import { MiniCalendar } from "../components/MiniCalendar";
-import { ICake, IDrop, ILeft, IMail, IPlus, IRight, WeatherIcon } from "../components/Icons";
+import { ICake, ICal, IDrop, ILeft, IMail, IPlus, IRight, WeatherIcon } from "../components/Icons";
 import { PageHead, Seg, Toggle } from "../components/ui";
 import { useCashflowFlags } from "../components/finance/useCashflowFlags";
 
@@ -88,6 +90,7 @@ export function Calendar() {
     setEdit({ ev: o.event, occ: ymd(o.start) });
   };
   const [bdays, setBdays] = useState(false);
+  const [ical, setIcal] = useState(false);
 
   return (
     <>
@@ -95,6 +98,15 @@ export function Calendar() {
         title="Calendar"
         actions={
           <>
+            <GoogleSyncButton />
+            <button
+              className="btn"
+              onClick={() => setIcal(true)}
+              title="Import a .ics file or subscribe to a calendar link"
+              aria-label="Add iCal"
+            >
+              <ICal size={16} aria-hidden="true" /> <span className="btn-label">Add iCal</span>
+            </button>
             <button
               className="btn"
               onClick={() => setBdays(true)}
@@ -215,6 +227,7 @@ export function Calendar() {
       )}
       {edit && <EventEditor initial={edit.ev} occurrenceDate={edit.occ} onClose={() => setEdit(null)} />}
       {bdays && <BirthdaySync onClose={() => setBdays(false)} />}
+      {ical && <AddIcal onClose={() => setIcal(false)} />}
     </>
   );
 }

@@ -37,6 +37,7 @@ export function makeBackup(): Backup {
       assistant: { ...s.settings.assistant, apiKey: "", geminiKey: "" },
       voice: { ...s.settings.voice, picovoiceKey: "" },
       email: { ...s.settings.email, googleDesktopClientSecret: "", googleDeviceClientSecret: "" },
+      icalFeeds: [], // subscribed links are often private (iCloud, Outlook): they stay on this device
     },
     data: Object.fromEntries(COLLECTIONS.map((c) => [c, Object.values(s[c])])) as Backup["data"],
   };
@@ -69,6 +70,7 @@ export function restoreBackup(json: string, opts: { settings: boolean }): string
         googleDeviceClientSecret: keep.email.googleDeviceClientSecret,
       },
       sync: { ...b.settings.sync, deviceName: keep.sync.deviceName },
+      icalFeeds: keep.icalFeeds,
     }));
   }
   return `Restored ${changes.length} record${changes.length === 1 ? "" : "s"} from ${format(new Date(b.createdAt), "d MMM yyyy, h:mm a")}.`;

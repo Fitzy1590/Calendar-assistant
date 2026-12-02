@@ -146,7 +146,8 @@ async function runSync(api: GoogleApi): Promise<string> {
   const now = new Date();
   const base = `${CAL}/${encodeURIComponent(calendarId)}/events`;
   for (const e of Object.values(useStore.getState().events)) {
-    if (touched.has(e.id) || (e.source === "google" && !e.googleId)) continue;
+    // subscribed iCal feed events are read-only copies of someone else's calendar: never copy them into Google
+    if (touched.has(e.id) || (e.source === "google" && !e.googleId) || e.source === "ical") continue;
     try {
       if (e.deleted) {
         if (e.googleId && e.updatedAt > lastCalendarSync) {

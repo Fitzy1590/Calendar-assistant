@@ -231,9 +231,9 @@ Real file: 18 pages, 2 Aug to 30 Nov 2026, newest first, Withdrawal/Deposit colu
 - [x] 9 Month by month (`finance/monthly.ts`, biggest change vs the month before)
 - [x] 10 Repeat-charge check (`finance/repeats.ts`, flags only)
 
-# Calendar toolbar: Sync Google + Add iCal (Windows): spec, awaiting vote
+# Calendar toolbar: Sync Google + Add iCal (Windows): spec, vote A received
 
-Status: Phase 1 done (2026-12-02), **no code yet**. Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Windows first; iCal parts stay Android-safe.
+Status: **voted Option A (2026-12-02)**; Phase 2 in progress. Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Windows first; iCal parts stay Android-safe.
 
 ## Audit (2026-12-02, branch `ccr-0587e951-92mnwz`)
 - **Google two-way sync already exists**: `lib/googleSync.ts` (`syncToken` delta pull, 410 → full resync, POST/PATCH/DELETE push, newest edit wins via `etag` + `updated` vs `updatedAt`, recurring exceptions), `lib/googleMap.ts` (RRULE ↔ `Recurrence`), `lib/googleAuto.ts` (on open, on focus, every `settings.google.syncEveryMins`). Status (`lastCalendarSyncAt`, `lastCalendarSyncError`) shows only in Settings (`SetupParts.tsx`). The Calendar page has no sync button.
@@ -263,6 +263,8 @@ Status: Phase 1 done (2026-12-02), **no code yet**. Card: `VOTING_CARD.html`, `.
 **I3 Feeds** `lib/icalFeeds.ts`: `settings.icalFeeds[]` `{ id, name, url, everyHours, lastFetchAt, lastError, etag }` (per device; **not** in `SHARED_KEYS`; URL blanked in backups: private iCloud/Outlook links are passwords). Fetch via `lib/http.ts` with `If-None-Match`. Ids `ical:<feedId>:<UID>[:<RECURRENCE-ID>]` → upsert = no duplicates; UID gone from feed → `remove` (tombstone). Feed events are read-only (`source: "ical"`, editor shows "From <feed>"), and **excluded from the Google push** (else `googleSync` would copy them into Google). Started from `App.tsx` beside `startGoogleAutoSync`.
 **Types**: `CalEvent.source` += `"ical"`, `CalEvent.feedId?`; `DEFAULT_SETTINGS.icalFeeds = []`.
 
+**Built (2026-12-02), differences from the design above**: no per-feed colour (the dialog has name, link, refresh); feed events can be edited or deleted, a deleted one stays deleted and edits are replaced at the next refresh that differs (note shown in the event editor); uploads use ids `icsfile:<UID>` and `source: "manual"`, so they push to Google like any event you made. Rules for this code: `.claude/rules/ical-parser.md`.
+
 ## Option B
 I1 parser (upload only) + I2 Upload tab. No Sync Google button, no token move, no subscriptions.
 
@@ -270,5 +272,5 @@ I1 parser (upload only) + I2 Upload tab. No Sync Google button, no token move, n
 `ical.test.ts` (TZ, all-day, RRULE map + expand fallback, EXDATE, RECURRENCE-ID, folded lines, escapes); `icalFeeds.test.ts` (fake fetch: re-fetch no duplicates, removed UID → tombstone, 304, bad URL); `googleSync.test.ts` case: `source: "ical"` never pushed; secureStore migration test; Playwright 1280/412 px of toolbar + dialog; tsc, vitest, build, Prettier.
 
 ## Vote (record here)
-- [ ] 1 Option A (recommended)
+- [x] 1 Option A (recommended), voted 2026-12-02, no tweaks: plan defaults in "Conflicts to decide" apply
 - [ ] 2 Option B

@@ -133,7 +133,7 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 | [x] | `sync.ts` + `server/sync-server.mjs`: LWW relay, offline queue, force sync, heartbeat, shared prefs, RSVP pages | `node --check server/sync-server.mjs`; manual: two devices, change appears on the other |
 | [x] | `updates.ts`: Tauri updater (Windows) / GitHub Releases (Android) | `npx vitest run src/lib/updates.test.ts` (1) |
 | [x] | `assistant.ts` / `actions.ts`: local intent parser + Claude tool use | nlp tests (routing cases in `nlp.test.ts`) |
-| [x] | Assistant chat: date ranges ("annual leave from 19 Dec to 3 Jan" = one event per day), rename "those days", "delete all X", and "undo the last N actions" (`journal.ts`, in-memory, records only) | `assistantRange.test.ts`; not checked in the running app or in Claude/Gemini mode |
+| [x] | Assistant chat: "annual leave from 19 Dec to 3 Jan" adds ONE multi-day all-day event (timed spans stay one per day); rename "those days"; "delete all X"; clean-up commands ("remove the duplicate annual leave events", "make annual leave one event" joins single days, "remove all non-birthday and sporting events for December"); "undo the last N actions" (`journal.ts`, in-memory, records only). Old leftover sentence-titled events are removed by clean-up | `assistantRange.test.ts`; not checked in the running app or in Claude/Gemini mode |
 
 ### UI components
 | | Item | Verification |

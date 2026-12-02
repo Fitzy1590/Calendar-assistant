@@ -207,6 +207,16 @@ export function parseDateRange(input: string, now = new Date()): DateRange | und
   return undefined;
 }
 
+/** "in December", "for january 2027": the whole month. Without a year, a month already past means next year. */
+export function parseMonthSpan(input: string, now = new Date()): { from: Date; to: Date; rest: string } | undefined {
+  const m = input.match(new RegExp(`\\b(?:in|for|during|throughout)\\s+(?:the month of\\s+)?${MON_RE}(?:\\s+(\\d{4}))?\\b`, "i"));
+  if (!m || m.index === undefined) return undefined;
+  const mi = monthIdx(m[1].toLowerCase());
+  const y = m[2] ? +m[2] : now.getFullYear() + (mi < now.getMonth() ? 1 : 0);
+  const rest = (input.slice(0, m.index) + " " + input.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+  return { from: new Date(y, mi, 1), to: new Date(y, mi + 1, 0), rest };
+}
+
 /** "every day", "every 2 weeks", "every monday and thursday", "weekdays", "monthly", "every year" */
 export function parseRecurrence(input: string): { recurrence?: Recurrence; rest: string } {
   let s = " " + input.toLowerCase() + " ";

@@ -1,4 +1,4 @@
-import { addDays, addMinutes, format, startOfDay } from "date-fns";
+import { addDays, addMinutes, differenceInCalendarDays, format, startOfDay } from "date-fns";
 import { calendarEvents } from "./birthdays";
 import type { CalEvent, PageId, Priority, Recurrence, ThemeName } from "../types";
 import { findContact, live, useStore } from "../store";
@@ -66,9 +66,13 @@ let lastBatch: string[] = [];
 /** The dates the user last talked about, so "just write annual leave on each day" can follow on. */
 export const rememberRange = (from: Date, to: Date) => void (lastRange = { from: ymd(from), to: ymd(to) });
 export const recentRange = () => (lastRange ? { from: fromYmd(lastRange.from), to: fromYmd(lastRange.to) } : undefined);
+export const forgetRange = () => ((lastRange = undefined), (lastBatch = []));
 export const hasRecentBatch = () => lastBatch.some((id) => st().events[id] && !st().events[id].deleted);
 
-/** One event per day, so each day shows on the calendar. `to` is inclusive. */
+/**
+ * A span of days. All-day with no weekday filter = ONE multi-day event (the calendar draws it on every day it covers).
+ * A time of day or "weekdays only" can't be one event, so those get one event per day. `to` is inclusive.
+ */
 export function addEventRange(a: {
   title: string;
   from: string; // yyyy-mm-dd
@@ -80,6 +84,25 @@ export function addEventRange(a: {
   const first = fromYmd(a.from);
   const last = fromYmd(a.to);
   if (last < first) return { text: "The end date is before the start date. Which dates did you mean?" };
+  const span = `${format(first, "EEE d MMM")} to ${format(last, "EEE d MMM yyyy")}`;
+  const reminderMins = [st().settings.reminders.defaultEventMins];
+  if (!a.time && !a.weekdaysOnly) {
+    const n = differenceInCalendarDays(last, first) + 1;
+    if (n > MAX_RANGE_DAYS) return { text: `That's more than ${MAX_RANGE_DAYS} days. Try a shorter range.` };
+    const ev = st().upsert("events", {
+      title: a.title,
+      start: localIso(first),
+      end: localIso(addDays(last, 1)),
+      allDay: true,
+      reminderMins,
+      source: "assistant",
+    } as Partial<CalEvent>);
+    lastBatch = [ev.id];
+    lastRange = { from: a.from, to: a.to };
+    return {
+      text: n === 1 ? `Added "${a.title}" on ${format(first, "EEEE d MMMM")}.` : `Added "${a.title}" as one event, ${span} (${n} days).`,
+    };
+  }
   const days: Date[] = [];
   for (let d = first; d <= last && days.length <= MAX_RANGE_DAYS; d = addDays(d, 1))
     if (!a.weekdaysOnly || (d.getDay() > 0 && d.getDay() < 6)) days.push(d);
@@ -94,13 +117,12 @@ export function addEventRange(a: {
       start: localIso(start),
       end: localIso(end),
       allDay,
-      reminderMins: [st().settings.reminders.defaultEventMins],
+      reminderMins,
       source: "assistant",
     } as Partial<CalEvent>).id;
   });
   lastBatch = ids;
   lastRange = { from: a.from, to: a.to };
-  const span = `${format(first, "EEE d MMM")} to ${format(last, "EEE d MMM yyyy")}`;
   return { text: `Added "${a.title}" on ${days.length === 1 ? format(first, "EEEE d MMMM") : `each of ${days.length} days, ${span}`}.` };
 }
 
@@ -114,14 +136,20 @@ export function renameEvents(title: string, query?: string, from?: string, to?: 
   return { text: `Renamed ${evs.length} event${evs.length > 1 ? "s" : ""} to "${title}".` };
 }
 
+/** Last calendar day an event covers (an all-day event's end is the next midnight). */
+const lastDay = (e: CalEvent) => {
+  const first = e.start.slice(0, 10);
+  const last = ymd(new Date(fromYmd(e.end).getTime() - 1));
+  return last < first ? first : last;
+};
+const touches = (e: CalEvent, from?: string, to?: string) => (!from || lastDay(e) >= from) && (!to || e.start.slice(0, 10) <= to);
+
 function matchEvents(q: string, from?: string, to?: string) {
   const s = q.toLowerCase();
-  return live(st().events).filter(
-    (e) => e.title.toLowerCase().includes(s) && (!from || e.start.slice(0, 10) >= from) && (!to || e.start.slice(0, 10) <= to),
-  );
+  return live(st().events).filter((e) => e.title.toLowerCase().includes(s) && touches(e, from, to));
 }
 
-/** Delete every event matching the words (and, if given, starting inside the dates). Undoable from the chat. */
+/** Delete every event matching the words (and, if given, touching the dates). Undoable from the chat. */
 export function deleteEvents(query: string, from?: string, to?: string): ActionResult {
   if (/^(events?|everything|appointments?|all)$/i.test(query.trim()))
     return { text: 'Tell me which events, e.g. "delete all dentist events".' };
@@ -129,6 +157,90 @@ export function deleteEvents(query: string, from?: string, to?: string): ActionR
   if (!evs.length) return { text: `No event matching "${query}".` };
   for (const e of evs) st().remove("events", e.id);
   return { text: `Deleted ${evs.length} event${evs.length > 1 ? "s" : ""} matching "${query}". Say "undo" to bring them back.` };
+}
+
+/** A title that is really a sentence typed at the assistant ("Update the calendar to show…"), left by older versions. */
+export const looksLikeCommand = (title: string) =>
+  /^(?:just |please |can you |could you )*(?:add|update|change|remove|delete|show|make|set|put|write|rename|fix|clean|merge|combine)\b/i.test(
+    title.trim(),
+  );
+
+/**
+ * Tidy the calendar: drop exact duplicates, drop events the assistant made out of a typed sentence, then join runs of
+ * consecutive single days with the same title (`query`, e.g. "annual leave") into one multi-day event.
+ */
+export function cleanUpEvents(query?: string, from?: string, to?: string): ActionResult {
+  const q = query?.toLowerCase().trim();
+  const inScope = (e: CalEvent) => touches(e, from, to) && !e.recurrence && e.source !== "google" && e.source !== "sports";
+  const gone = new Set<string>();
+  const drop = (e: CalEvent) => (st().remove("events", e.id), gone.add(e.id));
+  let junk = 0;
+  let dupes = 0;
+  let joined = 0;
+
+  for (const e of live(st().events)) if (!e.recurrence && e.source === "assistant" && looksLikeCommand(e.title)) (drop(e), junk++);
+  const seen = new Set<string>();
+  for (const e of live(st().events).filter(inScope)) {
+    if (q && !e.title.toLowerCase().includes(q)) continue;
+    const k = `${e.title.toLowerCase()}|${e.start}|${e.end}`;
+    if (seen.has(k)) (drop(e), dupes++);
+    else seen.add(k);
+  }
+  if (q) {
+    const days = live(st().events)
+      .filter((e) => inScope(e) && e.allDay && e.title.toLowerCase().includes(q) && lastDay(e) === e.start.slice(0, 10))
+      .sort((a, b) => a.start.localeCompare(b.start));
+    const byTitle = new Map<string, CalEvent[]>();
+    for (const e of days) byTitle.set(e.title.toLowerCase(), [...(byTitle.get(e.title.toLowerCase()) ?? []), e]);
+    for (const list of byTitle.values()) {
+      let run: CalEvent[] = [];
+      const flush = () => {
+        if (run.length > 1) {
+          st().upsert("events", { id: run[0].id, end: localIso(addDays(fromYmd(run[run.length - 1].start), 1)) });
+          for (const e of run.slice(1)) drop(e);
+          joined++;
+        }
+        run = [];
+      };
+      for (const e of list) {
+        const prev = run[run.length - 1];
+        if (prev && differenceInCalendarDays(fromYmd(e.start), fromYmd(prev.start)) !== 1) flush();
+        run.push(e);
+      }
+      flush();
+    }
+  }
+  if (!gone.size && !joined) return { text: "Nothing to clean up: no duplicates, no leftover sentences and no days to join." };
+  const parts = [
+    junk && `${junk} leftover command${junk > 1 ? "s" : ""} removed`,
+    dupes && `${dupes} duplicate${dupes > 1 ? "s" : ""} removed`,
+    joined && `${joined} run${joined > 1 ? "s" : ""} of days joined into one event`,
+  ].filter(Boolean);
+  return { text: `Cleaned up: ${parts.join(", ")}. Say "undo" to put it back.` };
+}
+
+/**
+ * Delete everything in a span of dates except what the user names ("all non-birthday and sporting events for December").
+ * Birthdays are never stored, repeating events and Google events are left alone.
+ */
+export function deleteEventsExcept(from: string, to: string, keep: string[]): ActionResult {
+  const words = keep.map((k) => k.toLowerCase());
+  const keepSports = words.some((w) => /^sport/.test(w));
+  const keepWords = words.filter((w) => !/^(?:sport|birthday)/.test(w));
+  const all = live(st().events).filter((e) => touches(e, from, to));
+  const kept = all.filter(
+    (e) =>
+      e.recurrence ||
+      e.source === "google" ||
+      (keepSports && e.source === "sports") ||
+      keepWords.some((w) => e.title.toLowerCase().includes(w)),
+  );
+  const del = all.filter((e) => !kept.includes(e));
+  if (!del.length) return { text: "Nothing to remove in those dates." };
+  for (const e of del) st().remove("events", e.id);
+  return {
+    text: `Deleted ${del.length} event${del.length > 1 ? "s" : ""}. Kept ${kept.length} (repeating and Google events are never touched). Say "undo" to bring them back.`,
+  };
 }
 
 export function addTask(a: { title: string; due?: string; time?: string; priority?: Priority; notes?: string }): ActionResult {

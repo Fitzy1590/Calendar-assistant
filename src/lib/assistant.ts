@@ -4,7 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { addDays, format, startOfDay } from "date-fns";
 import { live, useStore } from "../store";
 import * as A from "./actions";
-import { cleanTitle, parseDateRange, parseRecurrence, parseWhen } from "./nlp";
+import { cleanTitle, parseDateRange, parseMonthSpan, parseRecurrence, parseWhen } from "./nlp";
 import { parseUndo, tracked, undoActions } from "./journal";
 import { todayYmd, ymd } from "./util";
 
@@ -43,8 +43,43 @@ function rangeTitle(rest: string) {
   const r = rest.replace(/[?.!]+\s*$/, "");
   const m =
     r.match(/\b(?:each|every|all)(?: of the| the)? days?(?: (?:is|are|as|to be|should be|be|to say|says?))*(?: an?)? (.+)$/i) ||
-    r.match(/\b(?:as|called|named|titled|saying|labell?ed)(?: an?)? (.+)$/i);
+    r.match(/\b(?:as|called|named|titled|saying|labell?ed)(?: an?)? (.+)$/i) ||
+    r.match(/\b(?:to|just) (?:show|say|read|display)(?: that)?(?: an?)? (.+)$/i); // "change the events just to show annual leave"
   return tidyTitle(m ? m[1] : cleanTitle(r));
+}
+
+const EXCEPT =
+  /\b(?:non-?|(?:except|other than|apart from|besides|but not)(?: for)?\s+)(.+?)(?:\s+events?)?(?=\s+(?:in|for|during|on|from|between)\s|$)/;
+const TIDY_WORDS =
+  /\b(?:duplicates?|duplicated|clean ?up|tidy|merge|combine|join|(?:into|as) (?:one|a single)|(?:one|a single) (?:long |multi-?day )*event)\b/;
+const FILLER =
+  /\b(?:remove|delete|clear|get rid of|clean ?up|tidy(?: up)?|merge|combine|join|fix|make|turn|duplicates?|duplicated|related|events?|appointments?|days?|all|every|the|my|these|those|them|it|on|in|for|during|into|as|one|a|an|single|long|multi-?day|calendar|and|of|to|from|between)\b/g;
+
+/** "remove the duplicate annual leave events", "make annual leave one event", "remove all non-birthday events for December". */
+function tidyCommand(text: string): A.ActionResult | undefined {
+  const low = text.toLowerCase();
+  const month = parseMonthSpan(text);
+  const dates = parseDateRange(month?.rest ?? text);
+  const these = /\b(?:these|those|that)\s+days?\b/.test(low) ? A.recentRange() : undefined;
+  const scope = dates ?? month ?? these;
+  const from = scope && ymd(scope.from);
+  const to = scope && ymd(scope.to);
+  const ex = low.match(EXCEPT);
+  if (ex && /\b(?:all|every|everything|events)\b/.test(low)) {
+    if (!scope || !from || !to) return { text: 'Which dates? For example "remove all non-birthday events for December".' };
+    return A.deleteEventsExcept(
+      from,
+      to,
+      ex[1]
+        .split(/,|\band\b|\bor\b|&/)
+        .map((x) => x.trim())
+        .filter(Boolean),
+    );
+  }
+  const topic = (dates?.rest ?? month?.rest ?? text).toLowerCase().replace(FILLER, " ").replace(/\s+/g, " ").trim();
+  if (TIDY_WORDS.test(low)) return A.cleanUpEvents(topic || undefined, from, to);
+  if (month && topic) return A.deleteEvents(topic, from, to);
+  return undefined;
 }
 
 /** Rule-based intent parser: instant, offline, and good for the common commands. */
@@ -74,6 +109,13 @@ export async function runLocal(input: string): Promise<A.ActionResult> {
     ))
   )
     return A.renameEvents(tidyTitle(m[1]));
+
+  if (
+    /^(?:remove|delete|clear|get rid of|clean ?up|tidy|merge|combine|join|fix)\b|^(?:make|turn)\b(?=.*\b(?:one|a single)\b)/i.test(text)
+  ) {
+    const r = tidyCommand(text);
+    if (r) return r;
+  }
 
   if (
     (m = text.match(/^(?:take|make|add|write|jot down)(?: a| me a)? note(?: that| saying| about|:)?\s+(.+)$/i)) ||
@@ -219,6 +261,10 @@ export async function runLocal(input: string): Promise<A.ActionResult> {
   const title = cleanTitle(w.rest.replace(/\b(urgent|important|asap|high priority)\b/gi, "").trim());
   if (!title) return { text: "What should I call it?" };
 
+  if (!isTask && /^(?:update|change|fix|clean|merge|combine|rename|remove|delete)\b/i.test(text))
+    return {
+      text: 'I didn\'t understand that, so I changed nothing. Try "remove the duplicate annual leave events", "make annual leave one event" or "delete all dentist events".',
+    };
   if (isTask) return A.addTask({ title, due: w.date ? ymd(w.date) : undefined, time: hm(w.hour, w.minute), priority });
   if (w.date || recurrence || /^(add|schedule|book|create|new)\b/i.test(text)) {
     let date = w.date ? ymd(w.date) : todayYmd();
@@ -271,7 +317,7 @@ const TOOLS: Anthropic.Tool[] = [
   ),
   tool(
     "add_events_range",
-    "Put the same event on EACH day from one date to another (e.g. annual leave 19 Dec to 3 Jan). Use this instead of one repeating event.",
+    "Add an event that covers a span of days (e.g. annual leave 19 Dec to 3 Jan). All-day = ONE multi-day event that shows on every day; with a time, one event per day.",
     {
       title: { type: "string" },
       from: { type: "string", description: "yyyy-mm-dd" },
@@ -293,6 +339,12 @@ const TOOLS: Anthropic.Tool[] = [
     "Delete ALL events whose title contains the query, optionally only those starting between two dates.",
     { query: { type: "string" }, from: { type: "string" }, to: { type: "string" } },
     ["query"],
+  ),
+  tool(
+    "clean_up_events",
+    "Remove exact duplicates and leftover events whose titles are sentences typed at the assistant, then join runs of single days with the query title into one multi-day event.",
+    { query: { type: "string", description: 'e.g. "annual leave"' }, from: { type: "string" }, to: { type: "string" } },
+    [],
   ),
   tool("undo_last", "Undo the last N changes made through this chat.", { count: { type: "integer" } }, []),
   tool(
@@ -431,6 +483,8 @@ async function runTool(name: string, i: any): Promise<A.ActionResult> {
       return A.renameEvents(i.title, i.query, i.from, i.to);
     case "delete_events":
       return A.deleteEvents(i.query, i.from, i.to);
+    case "clean_up_events":
+      return A.cleanUpEvents(i.query, i.from, i.to);
     case "undo_last":
       return undoActions(Math.max(1, i.count ?? 1));
     case "add_task":
@@ -481,7 +535,7 @@ async function runTool(name: string, i: any): Promise<A.ActionResult> {
 }
 
 const SYSTEM = `You are the assistant inside a personal planner app (calendar, tasks, notes, shopping list, invites, contacts, reminders, weather, news, sports).
-Act on requests with the tools. For a span of days (leave, a trip, a course) use add_events_range so every day shows, never one repeating event. Ask one short question only when a required detail is genuinely missing.
+Act on requests with the tools. For a span of days (leave, a trip, a course) use add_events_range, never one repeating event. To tidy up duplicates or leftover junk events use clean_up_events. Ask one short question only when a required detail is genuinely missing.
 Reply in one or two plain sentences: the user may be listening via text-to-speech. Use the user's local dates and times.`;
 
 let history: Anthropic.MessageParam[] = [];

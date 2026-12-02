@@ -13,11 +13,20 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.19",
+    title: "Annual leave as one event",
+    points: [
+      'Say "Annual leave from 19 Dec to 3 Jan" and you get one event spanning those days, not one per day.',
+      'Tidy old events: "remove the duplicate annual leave events", "make annual leave one event", or "remove all non-birthday and sporting events for December". Say "undo" to put them back.',
+      "Windows only. Leftover events made from typed sentences are removed by the clean-up command.",
+    ],
+  },
+  {
     version: "0.3.18",
     title: "A smarter assistant chat",
     points: [
-      'Say "Annual leave from 19 Dec to 3 Jan" and you get one event spanning those days. "Change events on those days to Holiday" renames it.',
-      'Tidy old events: "remove the duplicate annual leave events" or "make annual leave one event". "Undo the last 2 actions" puts changes back.',
+      'Say "Annual leave from 19 Dec to 3 Jan" and each day gets its own event. Then "change events on those days to Holiday" renames them.',
+      'Say "undo the last 2 actions" to put events, tasks and notes back as they were. "Delete all dentist" removes every match.',
       "Windows only. Undo covers changes made in the chat since the app opened.",
     ],
   },

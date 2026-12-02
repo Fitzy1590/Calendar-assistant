@@ -10,7 +10,7 @@ import { InvitePanel } from "./InvitePanel";
 import { openUrl } from "../lib/platform";
 import { navigateUrl } from "../lib/shopping";
 
-const COLORS = ["", "#2f5d8a", "#4f6b3a", "#b8860b", "#8a3a55", "#50606e"];
+export const COLORS = ["", "#2f5d8a", "#4f6b3a", "#b8860b", "#8a3a55", "#50606e"];
 
 export function EventEditor({
   initial,
@@ -78,6 +78,44 @@ export function EventEditor({
     onClose();
   };
 
+  // events from a subscribed link are read-only: hiding one keeps it off the calendar across refreshes
+  if (ev.source === "ical")
+    return (
+      <Modal
+        title="Calendar link event"
+        onClose={onClose}
+        footer={
+          <>
+            <button
+              className="btn danger"
+              onClick={() => {
+                s.remove("events", ev.id!);
+                toast("Event hidden");
+                onClose();
+              }}
+            >
+              Hide this event
+            </button>
+            <span style={{ flex: 1 }} />
+            <button className="btn primary" onClick={onClose}>
+              Close
+            </button>
+          </>
+        }
+      >
+        <h3 style={{ margin: 0 }}>{ev.title}</h3>
+        <div className="muted">
+          {ev.allDay ? format(startDate, "EEEE d MMMM yyyy") + " · all day" : format(startDate, "EEEE d MMMM yyyy, h:mm a")}
+          {r ? ` · ${describeRecurrence(r)}` : ""}
+        </div>
+        {ev.location && <div>{ev.location}</div>}
+        {ev.notes && <div style={{ whiteSpace: "pre-wrap" }}>{ev.notes}</div>}
+        <div className="faint" style={{ fontSize: 12.5 }}>
+          From your calendar link "{feedName ?? "iCal"}". It changes only in the original calendar. Hide keeps it off this calendar.
+        </div>
+      </Modal>
+    );
+
   return (
     <Modal
       title={ev.id ? "Edit event" : "New event"}
@@ -104,12 +142,6 @@ export function EventEditor({
         </>
       }
     >
-      {ev.source === "ical" && (
-        <div className="alert">
-          From your calendar link "{feedName ?? "iCal"}". Edits here are replaced when the link refreshes; deleting keeps it off your
-          calendar.
-        </div>
-      )}
       <input
         className="input"
         autoFocus

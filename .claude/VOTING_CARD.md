@@ -12,4 +12,4 @@ Visual version: `VOTING_CARD.html` (real-app screenshots in `docs/voting-cards/i
 | 6 | PR #46 | [ ] **6A apply votes, you test on Windows, then merge on your word** · [ ] 6B merge now · [ ] 6C merge and release |
 
 ## Vote (record here)
-Pending.
+Voted 2026-12-02: all recommended (1A 2A 3A 4A 5A 6A). 4A and 5A built; 6A: waiting for your Windows test before any merge.

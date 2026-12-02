@@ -2,10 +2,11 @@ import { format, formatDistanceToNowStrict } from "date-fns";
 import { useState } from "react";
 import { toast, useStore } from "../store";
 import { parseIcal, type IcalItem } from "../lib/ical";
-import { previewFeed, refreshFeed, subscribeFeed, unsubscribeFeed } from "../lib/icalFeeds";
+import { previewFeed, refreshFeed, setFeedColor, subscribeFeed, unsubscribeFeed } from "../lib/icalFeeds";
 import { conflictsFor } from "../lib/planner";
 import { describeRecurrence } from "../lib/recurrence";
 import { cx, fmtTime, fromYmd } from "../lib/util";
+import { COLORS } from "./EventEditor";
 import { Field, Modal, Seg } from "./ui";
 
 type Tab = "file" | "url";
@@ -147,11 +148,30 @@ const EVERY = [
   { value: "24", label: "24 h" },
 ];
 
+/** The event colour choices as round buttons ("" = theme accent). */
+function Swatches({ value, onChange, label }: { value: string; onChange: (c: string) => void; label: string }) {
+  return (
+    <div className="row" role="group" aria-label={label}>
+      {COLORS.map((c) => (
+        <button
+          key={c}
+          className="accent-dot"
+          style={{ background: c || "var(--accent)", width: 22, height: 22 }}
+          aria-pressed={value === c}
+          onClick={() => onChange(c)}
+          aria-label={c || "default colour"}
+        />
+      ))}
+    </div>
+  );
+}
+
 function SubscribeTab() {
   const feeds = useStore((s) => s.settings.icalFeeds);
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
   const [every, setEvery] = useState("6");
+  const [color, setColor] = useState("");
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [preview, setPreview] = useState<Awaited<ReturnType<typeof previewFeed>> | null>(null);
@@ -177,7 +197,7 @@ function SubscribeTab() {
     });
   const subscribe = () =>
     run("Subscribing…", async () => {
-      const r = await subscribeFeed({ ...preview!, name, everyHours: Number(every) });
+      const r = await subscribeFeed({ ...preview!, name, everyHours: Number(every), color: color || undefined });
       toast(`Subscribed to ${name || "the calendar"}: ${r.added} events added`);
       setUrl("");
       setName("");
@@ -204,6 +224,10 @@ function SubscribeTab() {
         <div className="field">
           <span>Refresh every</span>
           <Seg value={every} onChange={setEvery} options={EVERY} />
+        </div>
+        <div className="field">
+          <span>Colour</span>
+          <Swatches value={color} onChange={setColor} label="Colour for this calendar link" />
         </div>
       </div>
       {preview && (
@@ -252,6 +276,7 @@ function SubscribeTab() {
                         ? `${f.count ?? 0} events · updated ${formatDistanceToNowStrict(f.lastFetchAt)} ago · every ${f.everyHours} h`
                         : "Not fetched yet"}
                   </div>
+                  <Swatches value={f.color ?? ""} onChange={(c) => setFeedColor(f.id, c || undefined)} label={`Colour for ${f.name}`} />
                 </span>
                 <button
                   className="btn sm"

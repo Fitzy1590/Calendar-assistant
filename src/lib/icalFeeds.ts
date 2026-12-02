@@ -37,7 +37,7 @@ const FIELDS = ["title", "start", "end", "allDay", "location", "notes", "recurre
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /** Events to write and ids to remove for one refresh of one feed. Pure. */
-export function planFeed(feedId: string, items: IcalItem[], events: Record<string, CalEvent>) {
+export function planFeed(feedId: string, items: IcalItem[], events: Record<string, CalEvent>, color?: string) {
   const upserts: (Partial<CalEvent> & { id: string })[] = [];
   const seen = new Set<string>();
   for (const it of items) {
@@ -46,9 +46,9 @@ export function planFeed(feedId: string, items: IcalItem[], events: Record<strin
     seen.add(id);
     const have = events[id];
     if (have?.deleted) continue;
-    if (have && FIELDS.every((k) => same(have[k], it[k]))) continue;
+    if (have && have.color === color && FIELDS.every((k) => same(have[k], it[k]))) continue;
     const { key: _key, ...fields } = it;
-    upserts.push({ id, ...fields, recurrence: it.recurrence, exceptions: it.exceptions, source: "ical", feedId });
+    upserts.push({ id, ...fields, recurrence: it.recurrence, exceptions: it.exceptions, source: "ical", feedId, color });
   }
   const removes = Object.values(events)
     .filter((e) => e.feedId === feedId && !e.deleted && !seen.has(e.id))
@@ -63,7 +63,8 @@ const patchFeed = (id: string, patch: Partial<IcalFeed>) =>
   });
 
 function apply(feedId: string, items: IcalItem[]) {
-  const { upserts, removes } = planFeed(feedId, items, useStore.getState().events);
+  const color = useStore.getState().settings.icalFeeds.find((f) => f.id === feedId)?.color;
+  const { upserts, removes } = planFeed(feedId, items, useStore.getState().events, color);
   for (const u of upserts) useStore.getState().upsert("events", u);
   for (const id of removes) useStore.getState().remove("events", id);
   return { added: upserts.length, removed: removes.length };
@@ -77,7 +78,14 @@ export async function previewFeed(raw: string, fetcher: FeedFetch = defaultFetch
 }
 
 /** Save a previewed feed and add its events. */
-export async function subscribeFeed(p: { url: string; name: string; everyHours: number; items: IcalItem[]; etag?: string }) {
+export async function subscribeFeed(p: {
+  url: string;
+  name: string;
+  everyHours: number;
+  color?: string;
+  items: IcalItem[];
+  etag?: string;
+}) {
   const id = await feedIdFor(p.url);
   if (useStore.getState().settings.icalFeeds.some((f) => f.id === id)) throw new Error("You already subscribe to that link.");
   const feed: IcalFeed = {
@@ -85,12 +93,20 @@ export async function subscribeFeed(p: { url: string; name: string; everyHours: 
     name: p.name.trim() || "iCal feed",
     url: p.url,
     everyHours: p.everyHours,
+    color: p.color,
     lastFetchAt: Date.now(),
     etag: p.etag,
     count: p.items.length,
   };
   useStore.getState().updateSettings((s) => void s.icalFeeds.push(feed));
   return apply(id, p.items);
+}
+
+/** Change a feed's colour and recolour its events straight away. */
+export function setFeedColor(id: string, color?: string) {
+  patchFeed(id, { color });
+  for (const e of Object.values(useStore.getState().events))
+    if (e.feedId === id && !e.deleted && e.color !== color) useStore.getState().upsert("events", { id: e.id, color });
 }
 
 /** Stop a subscription and take its events off this calendar (and, through sync, your other devices). */

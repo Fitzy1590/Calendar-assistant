@@ -7,6 +7,7 @@ import {
   planFeed,
   previewFeed,
   refreshFeed,
+  setFeedColor,
   subscribeFeed,
   unsubscribeFeed,
   type FeedFetch,
@@ -117,6 +118,30 @@ describe("feeds in the store", () => {
     const { id } = await subscribe(ics(["h1", "Christmas Day", "20261225"]));
     unsubscribeFeed(id);
     expect(useStore.getState().settings.icalFeeds).toEqual([]);
+    expect(live()).toEqual([]);
+  });
+});
+
+describe("feed colour and hiding", () => {
+  it("gives feed events the feed's colour and recolours them when it changes", async () => {
+    const { s, fetcher } = server(ics(["h1", "Christmas Day", "20261225"]));
+    const p = await previewFeed(URL1, fetcher);
+    await subscribeFeed({ ...p, name: "Holidays", everyHours: 6, color: "#4f6b3a" });
+    const id = await feedIdFor(URL1);
+    expect(live()[0].color).toBe("#4f6b3a");
+    setFeedColor(id, "#8a3a55");
+    expect(useStore.getState().settings.icalFeeds[0].color).toBe("#8a3a55");
+    expect(live()[0].color).toBe("#8a3a55");
+    s.etag = '"v2"'; // a refresh keeps the colour
+    await refreshFeed(id, fetcher);
+    expect(live()[0].color).toBe("#8a3a55");
+  });
+
+  it("a hidden event stays hidden across refreshes", async () => {
+    const { s, fetcher, id } = await subscribe(ics(["h1", "Christmas Day", "20261225"]));
+    useStore.getState().remove("events", feedEventId(id, "h1"));
+    s.etag = '"v2"';
+    await refreshFeed(id, fetcher);
     expect(live()).toEqual([]);
   });
 });

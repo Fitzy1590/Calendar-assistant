@@ -64,6 +64,7 @@ export interface IcalFeed {
   name: string;
   url: string; // https:// (webcal:// is stored as https://)
   everyHours: number; // refresh interval
+  color?: string; // event colour for this feed (one of the event colour choices); undefined = theme accent
   lastFetchAt?: number;
   lastError?: string;
   etag?: string;

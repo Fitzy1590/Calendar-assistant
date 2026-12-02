@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.20",
+    title: "Clean-up that catches everything",
+    points: [
+      '"Remove the duplicate annual leave events" now also removes repeating events made from typed sentences.',
+      'Quoted titles work ("remove all \'Just add an annual leave day event\' events"), and so does "for December and Jan".',
+      "Windows only.",
+    ],
+  },
+  {
     version: "0.3.19",
     title: "Annual leave as one event",
     points: [

@@ -53,7 +53,7 @@ const EXCEPT =
 const TIDY_WORDS =
   /\b(?:duplicates?|duplicated|clean ?up|tidy|merge|combine|join|(?:into|as) (?:one|a single)|(?:one|a single) (?:long |multi-?day )*event)\b/;
 const FILLER =
-  /\b(?:remove|delete|clear|get rid of|clean ?up|tidy(?: up)?|merge|combine|join|fix|make|turn|duplicates?|duplicated|related|events?|appointments?|days?|all|every|the|my|these|those|them|it|on|in|for|during|into|as|one|a|an|single|long|multi-?day|calendar|and|of|to|from|between)\b/g;
+  /\b(?:remove|delete|clear|get rid of|clean ?up|tidy(?: up)?|merge|combine|join|fix|make|turn|duplicates?|duplicated|related|events?|appointments?|days?|all|every|the|my|these|those|them|it|on|in|for|during|into|as|one|a|an|single|long|multi-?day|calendar|and|of|to|from|between|any|some|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december)\b/g;
 
 /** "remove the duplicate annual leave events", "make annual leave one event", "remove all non-birthday events for December". */
 function tidyCommand(text: string): A.ActionResult | undefined {

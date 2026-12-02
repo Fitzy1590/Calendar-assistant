@@ -209,12 +209,24 @@ export function parseDateRange(input: string, now = new Date()): DateRange | und
 
 /** "in December", "for january 2027": the whole month. Without a year, a month already past means next year. */
 export function parseMonthSpan(input: string, now = new Date()): { from: Date; to: Date; rest: string } | undefined {
-  const m = input.match(new RegExp(`\\b(?:in|for|during|throughout)\\s+(?:the month of\\s+)?${MON_RE}(?:\\s+(\\d{4}))?\\b`, "i"));
+  // "for december", "in december and jan", "for dec to feb 2027"
+  const one = `${MON_RE}(?:\\s+(\\d{4}))?`; // groups: month, year
+  const re = new RegExp(
+    `\\b(?:in|for|during|throughout)\\s+(?:the months? of\\s+)?${one}(?:\\s+(?:and|to|through|until|-)\\s+${one})?\\b`,
+    "i",
+  );
+  const m = input.match(re);
   if (!m || m.index === undefined) return undefined;
   const mi = monthIdx(m[1].toLowerCase());
   const y = m[2] ? +m[2] : now.getFullYear() + (mi < now.getMonth() ? 1 : 0);
+  let end = new Date(y, mi + 1, 0);
+  if (m[3]) {
+    const mj = monthIdx(m[3].toLowerCase());
+    const yj = m[4] ? +m[4] : y + (mj < mi ? 1 : 0);
+    end = new Date(yj, mj + 1, 0);
+  }
   const rest = (input.slice(0, m.index) + " " + input.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
-  return { from: new Date(y, mi, 1), to: new Date(y, mi + 1, 0), rest };
+  return { from: new Date(y, mi, 1), to: end, rest };
 }
 
 /** "every day", "every 2 weeks", "every monday and thursday", "weekdays", "monthly", "every year" */

@@ -152,6 +152,61 @@ function mkDate(day: number, month: number, year: string | undefined, today: Dat
   return d;
 }
 
+export interface DateRange {
+  from: Date;
+  to: Date; // inclusive
+  hour?: number;
+  minute?: number;
+  durationMins?: number;
+  rest: string; // input with both dates (and "from"/"between") removed
+}
+
+const DATE_WORD = new RegExp(
+  `\\b(?:today|tomorrow|tmrw|${WEEKDAYS.join("|")}|${MONTHS.join("|")}|sept|january|february|march|april|june|july|august|september|october|november|december)\\b|\\d{1,2}/\\d{1,2}|\\d{4}-\\d{2}-\\d{2}`,
+  "i",
+);
+
+/**
+ * "from 19th of December to 3rd of Jan 2027", "between 1 and 5 March", "Mon to Fri".
+ * Needs a real date on both sides of the connector. A missing year is borrowed from the other end.
+ */
+export function parseDateRange(input: string, now = new Date()): DateRange | undefined {
+  const joiner = /\s+(?:to|until|till|through|thru|and|-|–|—)\s+/gi;
+  for (const j of input.matchAll(joiner)) {
+    const left = input.slice(0, j.index);
+    const right = input.slice((j.index ?? 0) + j[0].length);
+    if (!DATE_WORD.test(left) || !DATE_WORD.test(right)) continue;
+    const a = parseWhen(left, now);
+    const b = parseWhen(right, now);
+    if (!a.date || !b.date) continue;
+    let from = a.date;
+    let to = b.date;
+    const yr = /\b\d{4}\b/;
+    if (yr.test(right) && !yr.test(left)) {
+      from = new Date(to.getFullYear(), from.getMonth(), from.getDate());
+      if (from > to) from = new Date(from.getFullYear() - 1, from.getMonth(), from.getDate());
+    } else if (to < from) {
+      to = new Date(to);
+      if (/\d/.test(right)) to.setFullYear(to.getFullYear() + 1);
+      else while (to < from) to.setDate(to.getDate() + 7); // "friday to monday"
+    }
+    if (to < from) continue;
+    const rest = `${a.rest} ${b.rest}`
+      .replace(/\b(from|between)\s*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return {
+      from,
+      to,
+      hour: a.hour ?? b.hour,
+      minute: a.hour !== undefined ? a.minute : b.minute,
+      durationMins: a.durationMins ?? b.durationMins,
+      rest,
+    };
+  }
+  return undefined;
+}
+
 /** "every day", "every 2 weeks", "every monday and thursday", "weekdays", "monthly", "every year" */
 export function parseRecurrence(input: string): { recurrence?: Recurrence; rest: string } {
   let s = " " + input.toLowerCase() + " ";

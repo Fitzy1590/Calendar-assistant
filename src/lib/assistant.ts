@@ -4,7 +4,8 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { addDays, format, startOfDay } from "date-fns";
 import { live, useStore } from "../store";
 import * as A from "./actions";
-import { cleanTitle, parseRecurrence, parseWhen } from "./nlp";
+import { cleanTitle, parseDateRange, parseRecurrence, parseWhen } from "./nlp";
+import { parseUndo, tracked, undoActions } from "./journal";
 import { todayYmd, ymd } from "./util";
 
 export type ChatTurn = { role: "user" | "assistant"; text: string; items?: string[] };
@@ -26,13 +27,53 @@ export const EXAMPLES = [
   "Plan my week",
   "Mark buy milk as done",
   "Show the month view",
+  "Annual leave from 19 Dec to 3 Jan",
+  "Undo the last action",
 ];
+
+/** Clean a title taken from a sentence: "annual leave days" -> "Annual leave". */
+function tidyTitle(raw: string) {
+  let t = raw.replace(/^["“'\s]+|["”'\s]+$/g, "").replace(/^(?:an?|the)\s+/i, "");
+  t = t.replace(/\s+events?$/i, "").replace(/\b(leave|holiday|vacation|off)\s+days?$/i, "$1");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** The label for a span of days from what is left after the dates are cut out. */
+function rangeTitle(rest: string) {
+  const r = rest.replace(/[?.!]+\s*$/, "");
+  const m =
+    r.match(/\b(?:each|every|all)(?: of the| the)? days?(?: (?:is|are|as|to be|should be|be|to say|says?))*(?: an?)? (.+)$/i) ||
+    r.match(/\b(?:as|called|named|titled|saying|labell?ed)(?: an?)? (.+)$/i);
+  return tidyTitle(m ? m[1] : cleanTitle(r));
+}
 
 /** Rule-based intent parser: instant, offline, and good for the common commands. */
 export async function runLocal(input: string): Promise<A.ActionResult> {
-  const text = input.trim().replace(/[?.!]+$/, "");
+  const text = input
+    .trim()
+    .replace(/^(?:(?:please|can you|could you|hey|ok|just)\s+)+/i, "")
+    .replace(/[?.!]\s+(?:not (?:just|only)|don'?t|but|rather than)\b.*$/i, "") // "...? Not just on the first day"
+    .replace(/[?.!]+$/, "");
   const low = text.toLowerCase();
   let m: RegExpMatchArray | null;
+
+  // follow-ups about the days just added: "just write annual leave on each of the days", "change events on those days to X"
+  if (
+    (m = text.match(
+      /^(?:write|put|label|call|name|title|show|add|mark|set)(?: an?)? (.+?)(?: days?)?(?: events?)? (?:on|for|in|to) (?:each|every|all)(?: of)?(?: the| those| these)?(?: days?| events?)(?: in the calendar| on the calendar)?$/i,
+    ))
+  ) {
+    const rng = A.recentRange();
+    const title = tidyTitle(m[1]);
+    if (A.hasRecentBatch()) return A.renameEvents(title);
+    if (rng && title) return A.addEventRange({ title, from: ymd(rng.from), to: ymd(rng.to) });
+  }
+  if (
+    (m = text.match(
+      /^(?:change|rename|update|set|make)(?: all| the)?(?: those| these)? (?:events?|them|it)(?: on (?:those|these|the) days?)? (?:to|as|into|say) ["“']?(.+?)["”']?$/i,
+    ))
+  )
+    return A.renameEvents(tidyTitle(m[1]));
 
   if (
     (m = text.match(/^(?:take|make|add|write|jot down)(?: a| me a)? note(?: that| saying| about|:)?\s+(.+)$/i)) ||
@@ -75,6 +116,46 @@ export async function runLocal(input: string): Promise<A.ActionResult> {
   }
 
   if (/^(plan|organi[sz]e) (my|the) week/.test(low)) return A.planMyWeek(true);
+
+  // a span of days: "annual leave from 19th of December to 3rd of Jan 2027" -> one event on each day
+  const rng = parseDateRange(text);
+  if (rng) {
+    A.rememberRange(rng.from, rng.to);
+    if (/^(?:what|show me|do i|am i|agenda|schedule|when|any)\b/.test(low)) return A.agenda(rng.from, addDays(rng.to, 1));
+    // "gym every monday from 1 Dec to 31 Jan" repeats; a plain "each day is X" is one event per day
+    const parsed = parseRecurrence(rng.rest);
+    const rec = parsed.recurrence && (parsed.recurrence.freq !== "daily" || parsed.recurrence.interval > 1) ? parsed : { rest: rng.rest };
+    const rest = rec.rest;
+    if (/^(?:delete|remove|cancel|clear)\b/.test(low)) {
+      const q = cleanTitle(rest.replace(/^(?:delete|remove|cancel|clear)\s+(?:all |every |the |my )*/i, "")).replace(/\s+events?$/i, "");
+      return A.deleteEvents(q, ymd(rng.from), ymd(rng.to));
+    }
+    const title = rangeTitle(rest);
+    const time = hm(rng.hour, rng.minute);
+    if (!title) return { text: 'What should I call those days? For example "Annual leave".' };
+    if ("recurrence" in rec && rec.recurrence) {
+      // "gym every monday from 1 Dec to 31 Jan": one repeating event that stops on the end date
+      const d = new Date(rng.from);
+      while (rec.recurrence.byWeekday?.length && !rec.recurrence.byWeekday.includes(d.getDay())) d.setDate(d.getDate() + 1);
+      return A.addEvent({
+        title,
+        date: ymd(d),
+        time,
+        durationMins: rng.durationMins,
+        recurrence: { ...rec.recurrence, until: ymd(rng.to) },
+      });
+    }
+    return A.addEventRange({
+      title,
+      from: ymd(rng.from),
+      to: ymd(rng.to),
+      time,
+      durationMins: rng.durationMins,
+      weekdaysOnly: /\b(?:weekdays|working days|business days)\b/i.test(text),
+    });
+  }
+  if ((m = text.match(/^(?:delete|remove|cancel|clear)(?: all| every)(?: of)?(?: the| my)? (.+?)(?: events?| appointments?)?$/i)))
+    return A.deleteEvents(m[1]);
 
   if ((m = low.match(/^(?:mark|tick off|complete|finish|done with|check off) (.+?)(?: as)?(?: done| complete| completed| finished)?$/)))
     return A.completeTask(m[1]);
@@ -188,6 +269,32 @@ const TOOLS: Anthropic.Tool[] = [
     },
     ["title", "date"],
   ),
+  tool(
+    "add_events_range",
+    "Put the same event on EACH day from one date to another (e.g. annual leave 19 Dec to 3 Jan). Use this instead of one repeating event.",
+    {
+      title: { type: "string" },
+      from: { type: "string", description: "yyyy-mm-dd" },
+      to: { type: "string", description: "yyyy-mm-dd, inclusive" },
+      time: { type: "string", description: "HH:mm 24h; omit for all-day" },
+      durationMins: { type: "integer" },
+      weekdaysOnly: { type: "boolean" },
+    },
+    ["title", "from", "to"],
+  ),
+  tool(
+    "rename_events",
+    "Rename events. With no query/dates, renames the events added by the last add_events_range.",
+    { title: { type: "string" }, query: { type: "string" }, from: { type: "string" }, to: { type: "string" } },
+    ["title"],
+  ),
+  tool(
+    "delete_events",
+    "Delete ALL events whose title contains the query, optionally only those starting between two dates.",
+    { query: { type: "string" }, from: { type: "string" }, to: { type: "string" } },
+    ["query"],
+  ),
+  tool("undo_last", "Undo the last N changes made through this chat.", { count: { type: "integer" } }, []),
   tool(
     "add_task",
     "Add a task to the task list, optionally due on a day.",
@@ -318,6 +425,14 @@ async function runTool(name: string, i: any): Promise<A.ActionResult> {
   switch (name) {
     case "add_event":
       return A.addEvent(i);
+    case "add_events_range":
+      return A.addEventRange(i);
+    case "rename_events":
+      return A.renameEvents(i.title, i.query, i.from, i.to);
+    case "delete_events":
+      return A.deleteEvents(i.query, i.from, i.to);
+    case "undo_last":
+      return undoActions(Math.max(1, i.count ?? 1));
     case "add_task":
       return A.addTask(i);
     case "complete_task":
@@ -366,7 +481,7 @@ async function runTool(name: string, i: any): Promise<A.ActionResult> {
 }
 
 const SYSTEM = `You are the assistant inside a personal planner app (calendar, tasks, notes, shopping list, invites, contacts, reminders, weather, news, sports).
-Act on requests with the tools; ask one short question only when a required detail is genuinely missing.
+Act on requests with the tools. For a span of days (leave, a trip, a course) use add_events_range so every day shows, never one repeating event. Ask one short question only when a required detail is genuinely missing.
 Reply in one or two plain sentences: the user may be listening via text-to-speech. Use the user's local dates and times.`;
 
 let history: Anthropic.MessageParam[] = [];
@@ -483,6 +598,12 @@ export async function runGemini(input: string, post: Post = realPost): Promise<A
 }
 
 export async function runAssistant(input: string): Promise<A.ActionResult> {
+  const n = parseUndo(input);
+  if (n) return undoActions(n);
+  return tracked(() => dispatch(input));
+}
+
+async function dispatch(input: string): Promise<A.ActionResult> {
   const s = useStore.getState().settings.assistant;
   if (s.provider === "claude" && s.apiKey) {
     try {

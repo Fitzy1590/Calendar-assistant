@@ -57,6 +57,80 @@ export function addEvent(a: {
   return { text };
 }
 
+/* ---- several days at once ("annual leave from 19 Dec to 3 Jan") ---- */
+
+const MAX_RANGE_DAYS = 366;
+let lastRange: { from: string; to: string } | undefined;
+let lastBatch: string[] = [];
+
+/** The dates the user last talked about, so "just write annual leave on each day" can follow on. */
+export const rememberRange = (from: Date, to: Date) => void (lastRange = { from: ymd(from), to: ymd(to) });
+export const recentRange = () => (lastRange ? { from: fromYmd(lastRange.from), to: fromYmd(lastRange.to) } : undefined);
+export const hasRecentBatch = () => lastBatch.some((id) => st().events[id] && !st().events[id].deleted);
+
+/** One event per day, so each day shows on the calendar. `to` is inclusive. */
+export function addEventRange(a: {
+  title: string;
+  from: string; // yyyy-mm-dd
+  to: string; // yyyy-mm-dd, inclusive
+  time?: string;
+  durationMins?: number;
+  weekdaysOnly?: boolean;
+}): ActionResult {
+  const first = fromYmd(a.from);
+  const last = fromYmd(a.to);
+  if (last < first) return { text: "The end date is before the start date. Which dates did you mean?" };
+  const days: Date[] = [];
+  for (let d = first; d <= last && days.length <= MAX_RANGE_DAYS; d = addDays(d, 1))
+    if (!a.weekdaysOnly || (d.getDay() > 0 && d.getDay() < 6)) days.push(d);
+  if (days.length > MAX_RANGE_DAYS) return { text: `That's more than ${MAX_RANGE_DAYS} days. Try a shorter range.` };
+  if (!days.length) return { text: "There are no weekdays in that range." };
+  const ids = days.map((d) => {
+    const allDay = !a.time;
+    const start = allDay ? d : fromYmd(`${ymd(d)}T${a.time}`);
+    const end = allDay ? addDays(d, 1) : addMinutes(start, a.durationMins ?? 60);
+    return st().upsert("events", {
+      title: a.title,
+      start: localIso(start),
+      end: localIso(end),
+      allDay,
+      reminderMins: [st().settings.reminders.defaultEventMins],
+      source: "assistant",
+    } as Partial<CalEvent>).id;
+  });
+  lastBatch = ids;
+  lastRange = { from: a.from, to: a.to };
+  const span = `${format(first, "EEE d MMM")} to ${format(last, "EEE d MMM yyyy")}`;
+  return { text: `Added "${a.title}" on ${days.length === 1 ? format(first, "EEEE d MMMM") : `each of ${days.length} days, ${span}`}.` };
+}
+
+/** Rename the events the last range command made (or those matching `query`, optionally within dates). */
+export function renameEvents(title: string, query?: string, from?: string, to?: string): ActionResult {
+  const q = query?.toLowerCase();
+  const evs = q || from ? matchEvents(q ?? "", from, to) : lastBatch.map((id) => st().events[id]).filter((e) => e && !e.deleted);
+  if (!evs.length)
+    return { text: q ? `No event matching "${query}".` : 'Which events? Give me the dates, e.g. "Annual leave from 19 Dec to 3 Jan".' };
+  for (const e of evs) st().upsert("events", { id: e.id, title });
+  return { text: `Renamed ${evs.length} event${evs.length > 1 ? "s" : ""} to "${title}".` };
+}
+
+function matchEvents(q: string, from?: string, to?: string) {
+  const s = q.toLowerCase();
+  return live(st().events).filter(
+    (e) => e.title.toLowerCase().includes(s) && (!from || e.start.slice(0, 10) >= from) && (!to || e.start.slice(0, 10) <= to),
+  );
+}
+
+/** Delete every event matching the words (and, if given, starting inside the dates). Undoable from the chat. */
+export function deleteEvents(query: string, from?: string, to?: string): ActionResult {
+  if (/^(events?|everything|appointments?|all)$/i.test(query.trim()))
+    return { text: 'Tell me which events, e.g. "delete all dentist events".' };
+  const evs = matchEvents(query, from, to);
+  if (!evs.length) return { text: `No event matching "${query}".` };
+  for (const e of evs) st().remove("events", e.id);
+  return { text: `Deleted ${evs.length} event${evs.length > 1 ? "s" : ""} matching "${query}". Say "undo" to bring them back.` };
+}
+
 export function addTask(a: { title: string; due?: string; time?: string; priority?: Priority; notes?: string }): ActionResult {
   const task = st().upsert("tasks", {
     title: a.title,

@@ -4,7 +4,7 @@ import { useStore } from "../store";
 import { EXAMPLES, resetClaude, resetGemini, runAssistant, type ChatTurn } from "../lib/assistant";
 import { speak } from "../lib/voice";
 import { dictate, stopDictation, unsupportedMessage, useVoice, voiceReady } from "../lib/wake";
-import { IChat, IMic, ISend, IX } from "./Icons";
+import { IChat, IMic, ISearch, ISend, IX } from "./Icons";
 
 const useChat = create<{ turns: ChatTurn[]; busy: boolean; push: (t: ChatTurn) => void; setBusy: (b: boolean) => void; clear: () => void }>(
   (set) => ({
@@ -72,19 +72,46 @@ export function CommandBar() {
     ask(t);
   };
   const mic = useMic(run);
+  const [open, setOpen] = useState(false); // starts as a small button; opens to the full bar
+  const wasOpened = useRef(false);
   useEffect(() => {
-    // Ctrl/Cmd+K focuses the bar from anywhere
+    // Ctrl/Cmd+K opens and focuses the bar from anywhere
     const k = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        document.getElementById("command-input")?.focus();
+        setOpen(true);
+        wasOpened.current = true;
+        requestAnimationFrame(() => document.getElementById("command-input")?.focus());
       }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
+  useEffect(() => {
+    if (open && wasOpened.current) document.getElementById("command-input")?.focus();
+  }, [open]);
+  const expanded = open || mic.on || text !== "";
+  if (!expanded)
+    return (
+      <button
+        type="button"
+        className="btn ghost icon"
+        onClick={() => (setOpen(true), (wasOpened.current = true))}
+        aria-label="Ask the assistant"
+        title='Ask the assistant (Ctrl+K), or say "Hey Planner"'
+      >
+        <ISearch />
+      </button>
+    );
   return (
-    <form className="command" onSubmit={(e) => (e.preventDefault(), run(text))}>
+    <form
+      className="command"
+      onSubmit={(e) => (e.preventDefault(), run(text))}
+      onBlur={(e) => {
+        // focus left the whole bar with nothing typed: shrink back to the button
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null) && !text && !mic.on) setOpen(false);
+      }}
+    >
       <input
         id="command-input"
         value={mic.on ? mic.interim || "Listening…" : text}

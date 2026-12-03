@@ -22,6 +22,9 @@ import { Diagnostics } from "../components/Errors";
 import { ILeft, IRight, ISearch } from "../components/Icons";
 import { Field, PageHead, Toggle } from "../components/ui";
 import { EmailSetup } from "../components/mail/EmailSetup";
+import { applyPageOrder, barItems } from "../lib/topBar";
+import { availableTools } from "../components/BarTools";
+import { SyncPill } from "../components/SyncPill";
 import { DriveSyncSetup } from "../components/DriveSync";
 
 interface Item {
@@ -280,7 +283,7 @@ export function Settings() {
 
   return (
     <>
-      <PageHead title="Settings" sub="Changes save automatically and sync to your other devices' data." />
+      <PageHead title="Settings" sub="Changes save automatically and sync to your other devices' data." actions={<SyncPill />} />
       <div className="command" style={{ maxWidth: 520, marginBottom: 20 }}>
         <ISearch />
         <input
@@ -380,7 +383,13 @@ function NavEditor() {
     s.updateSettings((st) => {
       const j = i + d;
       if (j < 0 || j >= st.sidebar.length) return;
+      const before = barItems(st.barOrder, st.sidebar, availableTools()).map((id) => ({ id }));
       [st.sidebar[i], st.sidebar[j]] = [st.sidebar[j], st.sidebar[i]];
+      // the top row follows: pages take the new order, tools keep their places
+      st.barOrder = applyPageOrder(
+        before,
+        st.sidebar.map((x) => x.id),
+      ).map((x) => x.id);
     });
   return (
     <div className="list" style={{ maxWidth: 420 }}>

@@ -2,13 +2,12 @@ import { useEffect, useRef } from "react";
 import { isFullscreen, setFullscreen, toggleFullscreen } from "./lib/fullscreen";
 import { isTyping, pageForKey } from "./lib/shortcuts";
 import { MailHost } from "./components/mail/OutboxBar";
-import { isAndroid, isTauri } from "./lib/platform";
+import { isTauri } from "./lib/platform";
 import { useStore } from "./store";
-import { Sidebar } from "./components/Sidebar";
-import { SyncPill } from "./components/SyncPill";
-import { ThemeSwitcher } from "./components/ThemeSwitcher";
-import { format } from "date-fns";
-import { AssistantDrawer, CommandBar } from "./components/Assistant";
+import { Sidebar, useNarrow } from "./components/Sidebar";
+import { BarTool, availableTools } from "./components/BarTools";
+import { barItems } from "./lib/topBar";
+import { AssistantDrawer } from "./components/Assistant";
 import { DayPanel } from "./components/DayPanel";
 import { FeedbackModal } from "./components/Feedback";
 import { CarryOver } from "./components/CarryOver";
@@ -18,7 +17,6 @@ import { useRecordNewInstallVersion, WhatsNew } from "./components/WhatsNew";
 import { ErrorAlert, ErrorBoundary, useFirstRunCheck } from "./components/Errors";
 import { NewsPlayerBar } from "./components/news/NewsPlayerBar";
 import { BrowserModeBanner } from "./components/BrowserModeBanner";
-import { IFullscreen, IIdea, IMail, IPlus } from "./components/Icons";
 import { Home } from "./pages/Home";
 import { Calendar } from "./pages/Calendar";
 import { Email } from "./pages/Email";
@@ -209,6 +207,7 @@ function useMouseNav() {
 
 export default function App() {
   const s = useStore();
+  const narrow = useNarrow();
   useMouseNav();
   useKeyboardShortcuts();
   useNoBrowserMenu();
@@ -223,43 +222,13 @@ export default function App() {
     <div className="app">
       <Sidebar />
       <main className="main">
-        <div className="topbar">
-          <CommandBar />
-          <span style={{ flex: 1 }} />
-          <span className="topbar-date mono hide-sm">{format(new Date(), "EEE d MMM")}</span>
-          {(s.page === "home" || s.page === "settings") && (
-            <>
-              <SyncPill />
-              <ThemeSwitcher />
-              <button
-                className="btn ghost"
-                onClick={() => s.setUi({ emailImportOpen: true })}
-                title="Import events from email or Google Calendar"
-              >
-                <IMail /> <span className="hide-sm">Import</span>
-              </button>
-            </>
-          )}
-          {isTauri() && !isAndroid() && (
-            <button className="btn ghost" onClick={() => toggleFullscreen().catch(() => {})} title="Full screen (F11). Esc to leave.">
-              <IFullscreen /> <span className="hide-sm">Full screen</span>
-            </button>
-          )}
-          <button className="btn ghost" onClick={() => s.setUi({ feedbackOpen: true })} title="Suggestions & feedback">
-            <IIdea /> <span className="hide-sm">Feedback</span>
-          </button>
-          <button
-            className="btn primary quick-add"
-            aria-label="New event"
-            title="New event"
-            onClick={() => {
-              s.setPage("calendar");
-              s.setUi({ quickAdd: true });
-            }}
-          >
-            <IPlus />
-          </button>
-        </div>
+        {narrow && (
+          <div className="topbar">
+            {barItems(s.settings.barOrder, s.settings.sidebar, availableTools())
+              .filter((id) => id.startsWith("tool:"))
+              .map((id) => (id === "tool:spacer" ? <span key={id} style={{ flex: 1 }} /> : <BarTool key={id} id={id} />))}
+          </div>
+        )}
         <BrowserModeBanner />
         <StaleBanner />
         <div className="content">

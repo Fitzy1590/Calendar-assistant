@@ -474,13 +474,17 @@ a { color: inherit; }
 .nav-num { display: none; }
 .nav-sub { display: flex; align-items: stretch; margin: 0; padding-left: 4px; }
 .nav-sub button { font-size: 13px; }
-.side-foot { margin-left: auto; display: flex; align-items: stretch; gap: 2px; padding-left: 12px; }
-@media (max-width: 1560px) { .side-foot .nav-label-text { display: none; } .side-foot .nav-item { padding: 0 10px; } }
+/* tools share the row with the pages; any item can be dragged to a new place */
+.side > div > .btn, .side > div > .command, .side > div > .topbar-date, .side > div > .sync-pill { align-self: center; }
+.side .bar-gap { flex: 1 1 12px; min-width: 12px; }
+.side .command { flex: none; width: 260px; max-width: 30vw; }
+.side .topbar-date { padding: 0 6px; }
+.bar-spacer { display: block; flex: 1; }
 @media (max-width: 1400px) { .side .nav-item:not([aria-current="page"]) .nav-label-text { display: none; } .nav-item { padding: 0 11px; } }
 
 .main { display: flex; flex-direction: column; min-width: 0; height: 100%; }
 .topbar {
-  display: flex; align-items: center; gap: 10px;
+  display: flex; /* phone widths only: the tools; on wide screens they sit in the .side row */ align-items: center; gap: 10px;
   padding: 12px var(--pad) 12px calc(var(--pad) + 8px);
   border-bottom: 1px solid var(--line); background: var(--bg);
 }

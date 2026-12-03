@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.22",
+    title: "Email contacts and tab order",
+    points: [
+      'Email has a "Contacts" tab with mail from people saved in your Contacts.',
+      "Drag the Email tabs into any order you like; the others move along. Alt+Left or Alt+Right works too.",
+      "Writing an email suggests your Contacts as you type, and you can save a new address with one press. Windows only.",
+    ],
+  },
+  {
     version: "0.3.21",
     title: "Sync Google and Add iCal",
     points: [

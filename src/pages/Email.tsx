@@ -17,15 +17,17 @@ import { MailContextMenu } from "../components/mail/MailContextMenu";
 import { BUCKET_LABEL } from "../lib/mail/classify";
 import { dismissMail, needsAttention, refreshMail, syncMail, unpaidBills, useMail } from "../lib/mail/engine";
 import { getMessage, putMessages } from "../lib/mail/cache";
+import { moveTab, orderTabs } from "../lib/mail/tabs";
 import { providerFor } from "../lib/mail/providers";
 import type { MailMessage } from "../lib/mail/types";
 
 type View = string; // a built-in view id, or `folder:<id>`
-const VIEWS: { id: View; label: string; match: (m: MailMessage) => boolean }[] = [
+const VIEWS: { id: View; label: string; match: (m: MailMessage, contacts: Set<string>) => boolean }[] = [
   { id: "important", label: "Important", match: (m) => m.important },
   { id: "inbox", label: "Inbox", match: (m) => m.bucket !== "spam" && m.bucket !== "subscriptions" },
   { id: "action", label: "Action required", match: (m) => m.bucket === "action" || m.bucket === "urgent" },
   { id: "financial", label: "Financial", match: (m) => m.bucket === "financial" },
+  { id: "contacts", label: "Contacts", match: (m, c) => c.has(m.from.address.toLowerCase()) && m.bucket !== "spam" },
   { id: "social", label: "Social", match: (m) => m.bucket === "social" },
   { id: "subscriptions", label: "Subscriptions", match: (m) => m.bucket === "subscriptions" },
   { id: "spam", label: "Junk", match: (m) => m.bucket === "spam" },
@@ -61,12 +63,18 @@ export function Email() {
   const [showPics, setShowPics] = useState<string | null>(null); // a message you chose to show pictures for, once
   const listRef = useRef<HTMLDivElement>(null);
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [dragTab, setDragTab] = useState<string | null>(null);
+  const [overTab, setOverTab] = useState<string | null>(null);
   const accounts = s.settings.mail.accounts;
 
   useEffect(() => {
     refreshMail().catch(() => {});
   }, []);
 
+  const contactSet = useMemo(
+    () => new Set(Object.values(s.contacts).flatMap((c) => (!c.deleted && c.email ? [c.email.toLowerCase()] : []))),
+    [s.contacts],
+  );
   const folders = s.settings.mail.folders;
   const folderIds = folders.map((f) => f.id);
   // mail filed in a folder leaves the other views; a folder that was deleted no longer holds any
@@ -79,9 +87,11 @@ export function Email() {
         ? messages.filter((m) => m.folderId === view.slice(7))
         : view === "snoozed"
           ? messages.filter((m) => isSnoozed(m))
-          : messages.filter((VIEWS.find((v) => v.id === view) ?? VIEWS[0]).match).filter((m) => !filed(m) && !isSnoozed(m)),
+          : messages
+              .filter((m) => (VIEWS.find((v) => v.id === view) ?? VIEWS[0]).match(m, contactSet))
+              .filter((m) => !filed(m) && !isSnoozed(m)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [messages, view, folderIds.join(",")],
+    [messages, view, folderIds.join(","), contactSet],
   );
   // unread-only: opening a message marks it seen (dismissed), so it drops out of this list
   const visible = useMemo(() => (unreadOnly ? rows.filter((m) => !m.isRead && !m.dismissed) : rows), [rows, unreadOnly]);
@@ -89,12 +99,14 @@ export function Email() {
   const groups = useMemo(() => groupRows(searchMail(visible, query)), [visible, query]);
   const counts = useMemo<Record<string, number>>(
     () => ({
-      ...Object.fromEntries(VIEWS.map((v) => [v.id, messages.filter((m) => v.match(m) && !m.isRead && !filed(m) && !isSnoozed(m)).length])),
+      ...Object.fromEntries(
+        VIEWS.map((v) => [v.id, messages.filter((m) => v.match(m, contactSet) && !m.isRead && !filed(m) && !isSnoozed(m)).length]),
+      ),
       snoozed: messages.filter((m) => isSnoozed(m)).length,
       ...Object.fromEntries(folders.map((f) => [`folder:${f.id}`, messages.filter((m) => m.folderId === f.id && !m.isRead).length])),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [messages, folderIds.join(",")],
+    [messages, folderIds.join(","), contactSet],
   );
   const selected = messages.find((m) => m.id === selectedId);
 
@@ -203,37 +215,87 @@ export function Email() {
     </div>
   );
   const goView = (v: View) => (useMail.setState({ tab: "mail" }), setView(v));
+  // the tab row: every tab is data so the order can be yours; drag one onto another to move it there
+  const tabDefs: Record<string, { label: string; k: string; count: number; pressed: boolean; go: () => void }> = {};
+  for (const v of VIEWS)
+    if (v.id !== "spam" || messages.some((m) => m.bucket === "spam"))
+      tabDefs[v.id] = {
+        label: v.label,
+        k: kOf(v.id),
+        count: counts[v.id],
+        pressed: tab === "mail" && view === v.id,
+        go: () => goView(v.id),
+      };
+  if (counts.snoozed > 0)
+    tabDefs.snoozed = {
+      label: "Snoozed",
+      k: "k-folder",
+      count: counts.snoozed,
+      pressed: tab === "mail" && view === "snoozed",
+      go: () => goView("snoozed"),
+    };
+  for (const f of folders) {
+    const id = `folder:${f.id}`;
+    tabDefs[id] = { label: f.name, k: "k-folder", count: counts[id], pressed: tab === "mail" && view === id, go: () => goView(id) };
+  }
+  tabDefs.bills = {
+    label: "Bills",
+    k: "k-bills",
+    count: billCount,
+    pressed: tab === "bills",
+    go: () => useMail.setState({ tab: "bills" }),
+  };
+  const tabOrder = orderTabs(Object.keys(tabDefs), s.settings.mail.tabOrder);
+  const moveTabTo = (id: string, targetId: string) => {
+    const next = moveTab(tabOrder, id, targetId);
+    s.updateSettings((x) => void (x.mail.tabOrder = next));
+  };
   const folderNav = (
-    <nav className="mail-folders chips-row" aria-label="Mail folders">
-      {VIEWS.filter((v) => v.id !== "spam" || messages.some((m) => m.bucket === "spam")).map((v) => (
-        <button key={v.id} className={"chip " + kOf(v.id)} aria-pressed={tab === "mail" && view === v.id} onClick={() => goView(v.id)}>
-          <i className="kdot" aria-hidden="true" />
-          {v.label}
-          {counts[v.id] ? <span className="mono faint"> {counts[v.id]}</span> : null}
-        </button>
-      ))}
-      {counts.snoozed > 0 && (
-        <button className="chip k-folder" aria-pressed={tab === "mail" && view === "snoozed"} onClick={() => goView("snoozed")}>
-          <i className="kdot" aria-hidden="true" />
-          Snoozed <span className="mono faint">{counts.snoozed}</span>
-        </button>
-      )}
-      {folders.map((f) => (
-        <button
-          key={f.id}
-          className="chip k-folder"
-          aria-pressed={tab === "mail" && view === `folder:${f.id}`}
-          onClick={() => goView(`folder:${f.id}`)}
-        >
-          <i className="kdot" aria-hidden="true" />
-          {f.name}
-          {counts[`folder:${f.id}`] ? <span className="mono faint"> {counts[`folder:${f.id}`]}</span> : null}
-        </button>
-      ))}
-      <button className="chip k-bills" aria-pressed={tab === "bills"} onClick={() => useMail.setState({ tab: "bills" })}>
-        <i className="kdot" aria-hidden="true" />
-        Bills{billCount ? <span className="mono faint"> {billCount}</span> : null}
-      </button>
+    <nav className="mail-folders chips-row" aria-label="Mail folders (drag to reorder, or Alt+Left / Alt+Right)">
+      {tabOrder.map((id) => {
+        const d = tabDefs[id];
+        return (
+          <button
+            key={id}
+            id={`mailtab-${id}`}
+            className={
+              "chip " + d.k + (dragTab === id ? " dragging" : "") + (overTab === id && dragTab && dragTab !== id ? " nav-drop" : "")
+            }
+            aria-pressed={d.pressed}
+            draggable
+            onClick={d.go}
+            onDragStart={(e) => {
+              e.dataTransfer.setData("text/mailtab", id);
+              e.dataTransfer.effectAllowed = "move";
+              setDragTab(id);
+            }}
+            onDragOver={(e) => {
+              if (!dragTab) return;
+              e.preventDefault();
+              setOverTab(id);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (dragTab && dragTab !== id) moveTabTo(dragTab, id);
+              setDragTab(null);
+              setOverTab(null);
+            }}
+            onDragEnd={() => (setDragTab(null), setOverTab(null))}
+            onKeyDown={(e) => {
+              if (!e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+              e.preventDefault();
+              const target = tabOrder[tabOrder.indexOf(id) + (e.key === "ArrowLeft" ? -1 : 1)];
+              if (!target) return;
+              moveTabTo(id, target);
+              requestAnimationFrame(() => document.getElementById(`mailtab-${id}`)?.focus());
+            }}
+          >
+            <i className="kdot" aria-hidden="true" />
+            {d.label}
+            {d.count ? <span className="mono faint"> {d.count}</span> : null}
+          </button>
+        );
+      })}
     </nav>
   );
   const newButton = (

@@ -124,6 +124,7 @@ export interface MailSettings {
   folders: MailFolder[];
   /** The right-click menu: the order of its items and the ones you hid. */
   menu: { order: string[]; hidden: string[] };
+  tabOrder: string[]; // the order of the tabs across the top (view ids, `folder:<id>`, "bills"); new tabs go last
   layout: "tabs" | "classic"; // folders as tabs across the top, or down the left
   templates: MailTemplate[];
   followUps: FollowUp[];
@@ -149,6 +150,7 @@ export const DEFAULT_MAIL_SETTINGS: MailSettings = {
   rules: [],
   folders: [],
   menu: { order: [], hidden: [] },
+  tabOrder: [],
   layout: "tabs",
   templates: [],
   followUps: [],

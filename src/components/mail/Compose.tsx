@@ -13,6 +13,7 @@ import {
   ownText,
   parseRecipients,
   recipientsText,
+  validAddress,
   withDraft,
   type OutgoingMail,
 } from "../../lib/mail/compose";
@@ -62,6 +63,20 @@ export function Compose({ draft, onClose, autoDraft }: { draft: OutgoingMail; on
   const dirty = d.body !== draft.body || to !== recipientsText(draft.to) || d.subject !== draft.subject || d.attachments.length > 0;
   const close = () => (dirty ? setAskDiscard(true) : onClose());
   const contacts = useMemo(() => new Set(Object.values(s.contacts).flatMap((c) => (c.email ? [c.email.toLowerCase()] : []))), [s.contacts]);
+  // your Contacts: suggested as you type in To, and unknown recipients can be saved for next time
+  const token = to.split(/[,;]/).pop()!.trim().toLowerCase();
+  const typed = new Set(parseRecipients(to).map((a) => a.address.toLowerCase()));
+  const suggestions = token
+    ? Object.values(s.contacts)
+        .filter((c) => !c.deleted && c.email && !typed.has(c.email.toLowerCase()) && `${c.name} ${c.email}`.toLowerCase().includes(token))
+        .slice(0, 5)
+    : [];
+  const pickContact = (c: { name: string; email?: string }) => setTo((x) => `${x.replace(/[^,;]*$/, "")}${c.name} <${c.email}>, `);
+  const unsaved = parseRecipients(to).filter((a) => validAddress(a.address) && !contacts.has(a.address.toLowerCase()));
+  const saveContact = (a: { name?: string; address: string }) => {
+    s.upsert("contacts", { name: a.name || a.address.split("@")[0], email: a.address });
+    toast(`${a.address} saved to Contacts.`);
+  };
   const current = (): OutgoingMail => ({ ...d, to: parseRecipients(to), cc: parseRecipients(cc), bcc: parseRecipients(bcc) });
   const checks = checkBeforeSend(current(), contacts);
   const hasKey = (w: AiProvider) => !!(w === "claude" ? keys.claude : keys.gemini);
@@ -208,6 +223,24 @@ export function Compose({ draft, onClose, autoDraft }: { draft: OutgoingMail; on
               placeholder="name@example.com, …"
               autoFocus={d.mode === "new" || d.mode === "forward"}
             />
+            {suggestions.length > 0 && (
+              <div className="chips-row" role="list" aria-label="Contacts that match">
+                {suggestions.map((c) => (
+                  <button key={c.id} role="listitem" className="chip" onClick={() => pickContact(c)}>
+                    {c.name} <span className="faint">{c.email}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {unsaved.length > 0 && (
+              <div className="chips-row">
+                {unsaved.map((a) => (
+                  <button key={a.address} className="btn sm ghost" onClick={() => saveContact(a)}>
+                    Save {a.address} to Contacts
+                  </button>
+                ))}
+              </div>
+            )}
           </Field>
           {!showCc && (
             <button className="btn sm ghost" style={{ alignSelf: "flex-start" }} onClick={() => setShowCc(true)}>

@@ -264,3 +264,10 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 - Dates, times, counts and scores moved from `--font-mono` to `--font-num` (UI family + tabular figures). Real code (`.input.mono`, `pre.mono`, `.mono.code`) stays monospace.
 - Side effect: with the default font, Arcade's pixel headings and Glass/Tokyo's Outfit are overridden; "Match theme" restores them.
 - Not verified: WebView2, fonts offline (Google Fonts link, falls back to system fonts), every page at phone width.
+
+## Single top row (0.3.24)
+- The old second bar is gone on wide screens: pages and tools (`tool:*`: command, assistant, date, updates, theme, import, full screen, feedback, +, gap) are one list in `settings.barOrder`, built by `lib/topBar.ts` `barItems`. Drag any item, or Alt+Up/Down. Pages keep `settings.sidebar` in step (number shortcuts, Settings editor).
+- "Hey Planner" bar starts as a search button; opens on click or Ctrl+K, shrinks back when empty and unfocused.
+- Check for updates is an icon (Tauri only) with a toast result; sync pill moved to the Settings header; Home update button removed.
+- Phone width: pages stay in the bottom bar, tools sit in a bar on top (same order).
+- Verified: `tsc`, `npm test`, build, Playwright at 1280 px and 412 px, drag via synthetic events. Not verified: real mouse drag in WebView2, the update icon inside the Windows app (hidden in the browser).

@@ -67,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   google: { calendarSync: false, calendarId: "primary", driveBackup: false, syncEveryMins: 15 },
   icalFeeds: [],
   backup: { autoLocal: true },
+  barOrder: [],
   sidebar: (
     [
       "home",

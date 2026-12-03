@@ -11,7 +11,7 @@ export function ThemeSwitcher() {
   return (
     <>
       <button
-        className="btn ghost"
+        className="btn ghost icon"
         onClick={() => setOpen(true)}
         title={`Theme: ${name}. Change theme`}
         aria-label={`Theme: ${name}. Change theme`}
@@ -32,7 +32,6 @@ export function ThemeSwitcher() {
           <circle cx="11" cy="7" r="1" />
           <circle cx="16" cy="8" r="1" />
         </svg>
-        <span className="hide-sm">Theme</span>
       </button>
       {open && (
         <Modal title="Theme" onClose={() => setOpen(false)} wide>

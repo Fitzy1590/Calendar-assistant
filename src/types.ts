@@ -350,6 +350,8 @@ export interface Settings {
     lastLocal?: number;
   };
   sidebar: { id: PageId; visible: boolean }[];
+  /** top row order: page ids and "tool:*" ids mixed; empty = default (see lib/topBar.ts) */
+  barOrder: string[];
   pages: {
     home: { widgets: HomeWidget[] };
     calendar: { view: "day" | "week" | "month" | "year"; showTasks: boolean; showBirthdays: boolean; dayStartHour: number };

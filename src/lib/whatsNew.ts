@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.24",
+    title: "One top row",
+    points: [
+      "The menu and the tools (assistant, date, theme, import, full screen, feedback, +) now share one row. Drag any of them into a new order, or press Alt+Up or Alt+Down.",
+      'The "Hey Planner" bar starts as a small search button and opens when you click it or press Ctrl+K.',
+      "Check for updates is now an icon at the end of the row. Sync status moved to Settings. Windows only.",
+    ],
+  },
+  {
     version: "0.3.23",
     title: "Mouse back and forward",
     points: [

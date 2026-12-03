@@ -1,5 +1,5 @@
 import { useStore } from "../store";
-import { googleConnected, googleSignInAvailable, quietly, SCOPES, syncGoogleCalendar } from "./google";
+import { googleConnected, googleReady, googleSignInAvailable, quietly, SCOPES, syncGoogleCalendar } from "./google";
 import { syncDue } from "./googleMap";
 
 /**
@@ -20,7 +20,7 @@ export function startGoogleAutoSync(): () => void {
   };
   const onFocus = () => check(true);
   const onVisible = () => document.visibilityState === "visible" && check(true);
-  check(true);
+  void googleReady.then(() => check(true)); // the saved sign-in is read from the secure store first
   const timer = setInterval(() => check(), 60_000);
   window.addEventListener("focus", onFocus);
   document.addEventListener("visibilitychange", onVisible);

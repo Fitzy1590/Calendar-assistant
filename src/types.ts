@@ -48,13 +48,27 @@ export interface CalEvent extends Synced {
   recurrence?: Recurrence;
   exceptions?: string[]; // yyyy-mm-dd dates skipped in a series
   reminderMins?: number[];
-  source?: "manual" | "email" | "assistant" | "sports" | "google";
+  source?: "manual" | "email" | "assistant" | "sports" | "google" | "ical"; // "ical" = from a subscribed feed: read-only, never pushed to Google
   attendees?: Attendee[];
   inviteMessage?: string; // per-event message; falls back to the template in Settings
   tz?: string; // organiser's time zone, shown on the RSVP page
   host?: string; // organiser's name, shown on the RSVP page
   googleId?: string; // id of the linked Google Calendar event (two-way sync)
   googleEtag?: string;
+  feedId?: string; // IcalFeed.id of the subscribed feed this event came from
+}
+
+/** A subscribed iCal (.ics) link. Per device: the link is often private (iCloud, Outlook), so it is never synced or backed up. */
+export interface IcalFeed {
+  id: string; // stable hash of the link, so the same feed on two devices makes the same event ids
+  name: string;
+  url: string; // https:// (webcal:// is stored as https://)
+  everyHours: number; // refresh interval
+  color?: string; // event colour for this feed (one of the event colour choices); undefined = theme accent
+  lastFetchAt?: number;
+  lastError?: string;
+  etag?: string;
+  count?: number; // events in the feed at the last refresh
 }
 
 export type Priority = "low" | "med" | "high";
@@ -330,6 +344,7 @@ export interface Settings {
     driveBackup: boolean; // daily backup of data + settings to Google Drive (hidden app folder)
     lastDriveBackup?: number;
   };
+  icalFeeds: IcalFeed[];
   backup: {
     autoLocal: boolean; // rolling daily snapshots on this device
     lastLocal?: number;

@@ -38,6 +38,7 @@ import { notify } from "./lib/platform";
 import { dailyBackups } from "./lib/backup";
 import { startGoogleAutoSync } from "./lib/googleAuto";
 import { startDriveSync } from "./lib/driveSyncApp";
+import { startIcalFeeds } from "./lib/icalFeeds";
 import { startSportsCalendar } from "./lib/sportsCalendar";
 import { StaleBanner } from "./components/DriveSync";
 import { startMailPolling } from "./lib/mail/engine";
@@ -116,7 +117,8 @@ function useBackground() {
     const stopMail = startMailPolling();
     const stopDrive = startDriveSync();
     const stopSports = startSportsCalendar();
-    return () => (clearInterval(a), clearInterval(b), stopGoogle(), stopMail(), stopDrive(), stopSports());
+    const stopIcal = startIcalFeeds();
+    return () => (clearInterval(a), clearInterval(b), stopGoogle(), stopMail(), stopDrive(), stopSports(), stopIcal());
   }, []);
 }
 

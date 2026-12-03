@@ -131,7 +131,7 @@ Pure modules (`thread.ts`, `classify.ts`, `actions.ts` parsing, theme contrast, 
 
 ## 10. UI/UX redesign: "unslop" upgrade (vote pending, no code yet)
 
-Status: vote received (A); Phase 2 in progress. Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Windows first; shared code stays Android-safe.
+Status: vote received (A); Phase 2 in progress. Card: `docs/voting-cards/calendar-sync.{html,md}`. Windows first; shared code stays Android-safe.
 
 **Vote** (chosen option gets `[x]` once you reply):
 - [x] A: Material Glass HUD + Bento (recommended) (voted)
@@ -188,7 +188,7 @@ Voted 2026-11-27: 1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 15, 16, 19, 20. Not built: 3
 
 # Finance module "Broke-Assistant" (Windows): spec, vote A received
 
-Status: vote received (A); Phase 2 in progress. Card: `VOTING_CARD.html`, `.claude/VOTING_CARD.md`. Rules: `.claude/rules/finance-engine.md`. Windows only (browser mode shows a notice); shared code stays Android-safe.
+Status: vote received (A); Phase 2 in progress. Card: `docs/voting-cards/finance-module.{html,md}`. Rules: `.claude/rules/finance-engine.md`. Windows only (browser mode shows a notice); shared code stays Android-safe.
 
 ## Audit (2026-11-27)
 - Already in the repo: `lib/bankStatement.ts` (CSV/OFX/QIF parse) and `lib/subscriptions.ts` (detection, cadence, `priceChange`, cancel guides) with `pages/Subscriptions.tsx`; only the detected list is kept in `settings.subscriptions`, never statement rows. Rust `secure_store.rs` already uses the `keyring` crate (Windows Credential Manager). `lib/recurrence.ts` expands recurring items. Glass theme already is Obsidian `#0B0E14` + cyan `#00F2FE`.
@@ -230,3 +230,47 @@ Real file: 18 pages, 2 Aug to 30 Nov 2026, newest first, Withdrawal/Deposit colu
 - [x] 8 Rent and shared costs ledger (`finance/ledger.ts`, by person and month)
 - [x] 9 Month by month (`finance/monthly.ts`, biggest change vs the month before)
 - [x] 10 Repeat-charge check (`finance/repeats.ts`, flags only)
+
+# Calendar toolbar: Sync Google + Add iCal (Windows): spec, vote A received
+
+Status: **voted Option A (2026-12-02)**; Phase 2 in progress. Card: `docs/voting-cards/calendar-sync.{html,md}`. Windows first; iCal parts stay Android-safe.
+
+## Audit (2026-12-02, branch `ccr-0587e951-92mnwz`)
+- **Google two-way sync already exists**: `lib/googleSync.ts` (`syncToken` delta pull, 410 → full resync, POST/PATCH/DELETE push, newest edit wins via `etag` + `updated` vs `updatedAt`, recurring exceptions), `lib/googleMap.ts` (RRULE ↔ `Recurrence`), `lib/googleAuto.ts` (on open, on focus, every `settings.google.syncEveryMins`). Status (`lastCalendarSyncAt`, `lastCalendarSyncError`) shows only in Settings (`SetupParts.tsx`). The Calendar page has no sync button.
+- **OAuth**: auth code + PKCE over a loopback port from `tauri-plugin-oauth` (`127.0.0.1:<random>`), `google.ts loopbackSignIn`. Refresh token in **localStorage** (`google-refresh`), not the OS secure store that mail uses (`lib/secureStore.ts`).
+- **.ics today**: `email.ts parseIcs` (regex): one-off import from `EmailImport.tsx` and Gmail attachments. Ignores `RRULE`, `EXDATE`, `TZID`/`VTIMEZONE`, `RECURRENCE-ID`. No URL subscriptions anywhere (`grep webcal|feedUrl` = 0).
+- **Storage**: events are the Zustand `events` collection (persisted, relay + Drive sync, backups). No `tauri-plugin-sql` in `package.json`/`Cargo.toml`; the only SQLite is the finance vault (SQLCipher, own Rust).
+- **Toolbar**: `pages/Calendar.tsx` `PageHead actions` already holds Sync birthdays, Scan email, New event. Icons in `components/Icons.tsx` (`ISync`, `ICal`, `IRepeat`…).
+
+## Conflicts to decide when voting (plan default in bold)
+| Brief | Finding | Plan |
+|---|---|---|
+| New `src/lib/sync/gcalSyncEngine.ts` | Engine exists and is tested (`googleSync.test.ts`) | **Reuse; add only the toolbar button + status** |
+| SQLite `events` table via `tauri-plugin-sql` | Would split events from sync, backups, recurrence and the assistant | **Keep the store; no SQL migration** |
+| Redirect `http://localhost:1420/callback/gcal` | 1420 is the Vite dev port; the installed app serves nothing there | **Keep the random loopback port + PKCE** |
+| Encrypted refresh token | Today in localStorage | **Move to `secureStore` (Credential Manager), migrate once, delete the old key** |
+| `node-ical` | Node-only (fs/network deps) [PLAUSIBLE: from its package design; verify] | **`ical.js` 2.2.1 (MPL-2.0, browser-safe)** |
+| Paths `src/lib/sync/`, `components/calendar/CalendarToolbar.tsx` | Repo is flat `src/lib`; toolbar is `PageHead` | **`lib/icalFeeds.ts`, `components/AddIcal.tsx`, buttons in `Calendar.tsx`** |
+| Emoji labels, `#0B0E14` palette, JetBrains Mono | `calendar-ui.md`: no emoji icons, no new hex; one font family (`--font-num`) | **SVG icons + theme tokens; snap transitions already on Glass/suite themes** |
+| Rules files `gcal-sync.md`, `ui-hud.md` | Covered by `calendar-api` skill and `calendar-ui.md` | **Add only `.claude/rules/ical-parser.md`** |
+| Model routing (`opusplan`, `CLAUDE_CODE_SUBAGENT_MODEL`) | CLI settings on your machine; this cloud session can't switch them | **Your call; not in repo** |
+
+## Design (Option A)
+**G1 Sync Google button** (`Calendar.tsx`): `ISync` + "Synced 2m ago" (`formatDistanceToNowStrict(lastCalendarSyncAt)`, re-render every 30 s), spinner + `aria-busy` while `syncGoogleCalendar()` runs, error text in `role="alert"` with Retry. Not connected → opens the Google setup. Hidden on Android (`googleToken` throws there; phone gets events via sync).
+**G2 Token to secure store**: `google.ts saved()`/write via `secureStore` key `google-refresh`; one-time migrate from localStorage; never logged; `googleDisconnect` deletes it.
+**I1 Parser** `lib/ical.ts` (ical.js): VEVENT → `CalEvent` patch. `TZID`/`VTIMEZONE` → local wall-clock `localIso`; all-day stays midnight→midnight. `RRULE` → `Recurrence` when it fits (freq/interval/byWeekday/until/count, reuse `googleMap.parseRecurrence`); `EXDATE` → `exceptions`; `RECURRENCE-ID` overrides → own event + master exception (same as Google). Rules that don't fit (e.g. BYSETPOS "2nd Tue") → expanded to single events for 12 months. Pure, tested with fixture `.ics` (Outlook, iCloud, Google, holiday feed).
+**I2 Add iCal dialog** (`components/AddIcal.tsx`, `Modal`): two tabs. *Upload*: drop zone + file picker (`.ics,text/calendar`), preview list with clash flags, Import selected. *Subscribe*: URL field (`webcal://` → `https://`), name, colour, refresh every 1/6/24 h, preview before saving.
+**I3 Feeds** `lib/icalFeeds.ts`: `settings.icalFeeds[]` `{ id, name, url, everyHours, lastFetchAt, lastError, etag }` (per device; **not** in `SHARED_KEYS`; URL blanked in backups: private iCloud/Outlook links are passwords). Fetch via `lib/http.ts` with `If-None-Match`. Ids `ical:<feedId>:<UID>[:<RECURRENCE-ID>]` → upsert = no duplicates; UID gone from feed → `remove` (tombstone). Feed events are read-only (`source: "ical"`, editor shows "From <feed>"), and **excluded from the Google push** (else `googleSync` would copy them into Google). Started from `App.tsx` beside `startGoogleAutoSync`.
+**Types**: `CalEvent.source` += `"ical"`, `CalEvent.feedId?`; `DEFAULT_SETTINGS.icalFeeds = []`.
+
+**Built (2026-12-02), follow-up vote "all recommended"**: each feed has a colour (`IcalFeed.color`, the event colour choices; changing it recolours its events); feed events are read-only in the editor with a "Hide this event" button (a hidden event stays hidden across refreshes; hiding is the whole series, not one occurrence); uploads use ids `icsfile:<UID>` and `source: "manual"`, so they push to Google like any event you made. Rules for this code: `.claude/rules/ical-parser.md`.
+
+## Option B
+I1 parser (upload only) + I2 Upload tab. No Sync Google button, no token move, no subscriptions.
+
+## Checks
+`ical.test.ts` (TZ, all-day, RRULE map + expand fallback, EXDATE, RECURRENCE-ID, folded lines, escapes); `icalFeeds.test.ts` (fake fetch: re-fetch no duplicates, removed UID → tombstone, 304, bad URL); `googleSync.test.ts` case: `source: "ical"` never pushed; secureStore migration test; Playwright 1280/412 px of toolbar + dialog; tsc, vitest, build, Prettier.
+
+## Vote (record here)
+- [x] 1 Option A (recommended), voted 2026-12-02, no tweaks: plan defaults in "Conflicts to decide" apply
+- [ ] 2 Option B

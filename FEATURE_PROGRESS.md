@@ -75,9 +75,24 @@ Backlog, not voted: IMAP/SMTP (needs native Rust), push notifications (needs a s
 ## Weather: humidity per day (Nov 2026, ships as 0.3.5)
 - Done: average daily humidity (from Open-Meteo's hourly `relative_humidity_2m`) shown next to the temperature in the month cells, the week/day column headers, the Home forecast strip and today line, the day panel and the assistant's weather reply. Phone sizes stack it under the temperature. Checked in the real app with a synthetic forecast (the sandbox can't reach Open-Meteo): not seen with the live service.
 
+## 0d. Calendar toolbar: Sync Google + Add iCal (voted Option A 2026-12-02; design in `SPEC.md`)
+
+Phase 1 done 2026-12-02. **Voted Option A (2026-12-02); built 2026-12-02, not yet released.** Card: `docs/voting-cards/calendar-sync.{html,md}`. Audit: two-way Google sync with `syncToken` already exists (`googleSync.ts`); only the toolbar button is missing. `.ics` import exists but skips RRULE/TZID; no URL feeds.
+- [x] 1 Option A: Sync Google button + token to secure store + ical.js parser + .ics upload + live iCal URL feeds (recommended)
+- Follow-up card (6 votes: storage, redirect, look, feed edits, feed colour, PR): `VOTING_CARD.html`, `.claude/VOTING_CARD.md`; **voted all recommended (1A 2A 3A 4A 5A 6A)**; 4A read-only + "Hide this event" and 5A colour per link built, tests 635 passing; merge waits for your Windows test.
+- [ ] 2 Option B: .ics file upload only
+
+| | Stage (after vote) | Verification |
+|---|---|---|
+| [x] | G1 Sync Google toolbar button (`GoogleSyncButton.tsx`: "Sync Google 2 minutes ago", spinner, "stopped · retry" with the reason on hover; "Connect Google" when sync is off; hidden on the phone) | Playwright 1280/412 px light + Midnight (no errors, no sideways scroll). Real Google sync not run here |
+| [x] | G2 Google refresh token → `secureStore` (`google.ts googleReady`: one-time move out of localStorage, deleted on disconnect) | `googleToken.test.ts` (2). NOT verified in the Windows app against the real Credential Manager |
+| [x] | I1 `lib/ical.ts` (ical.js 2.2.1): VTIMEZONE + IANA + UTC + floating times, all-day, RRULE kept or expanded, EXDATE, RECURRENCE-ID, cancelled | `ical.test.ts` (13). Not yet run on real iCloud/Outlook/Google feeds |
+| [x] | I2 `AddIcal.tsx` dialog: Upload (drop or choose, preview, clash tags, Import) and Subscribe (Check link → preview → Subscribe; your links with Refresh/Remove and errors) | Playwright 1280/412 px light + Midnight; Import added 3 events. Keyboard/Esc via shared `Modal`/`Seg` (not separately tested) |
+| [x] | I3 `lib/icalFeeds.ts`: refresh on open + every 15 min when due (1/6/24 h), ETag 304, stable ids, removed UIDs tombstoned; never pushed to Google; links out of backups | `icalFeeds.test.ts` (9), `googleSync.test.ts` "never pushes…" |
+
 ## 0c. Finance module "Broke-Assistant" (vote pending; design in `SPEC.md`, rules in `.claude/rules/finance-engine.md`)
 
-Phase 1 done. **Voted Option A (2026-11-27); Phase 2 in progress.** Card: `.claude/VOTING_CARD.md`.
+Phase 1 done. **Voted Option A (2026-11-27); Phase 2 in progress.** Card: `docs/voting-cards/finance-module.md`.
 - [x] 1 Option A: SQLCipher AES-256 + OS Keychain + zero egress + cash flow calendar + subscription auditor + Obsidian Bento UI (recommended)
 - [ ] 2 Option B: unencrypted local SQLite (no SQLCipher)
 

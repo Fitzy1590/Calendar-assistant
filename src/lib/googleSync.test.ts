@@ -89,6 +89,22 @@ describe("Google Calendar sync", () => {
     expect(g.calls).toEqual(["GET list"]); // only the "what changed" request, nothing pushed back
   });
 
+  it("never pushes events from a subscribed iCal feed to Google", async () => {
+    const g = fakeGoogle();
+    useStore.getState().upsert("events", {
+      id: "ical:abc:h1",
+      title: "Public holiday",
+      start: "2026-11-11T00:00",
+      end: "2026-11-12T00:00",
+      allDay: true,
+      source: "ical",
+      feedId: "abc",
+    });
+    expect(await sync(g.api)).toContain("0 in, 0 out");
+    expect(g.calls).toEqual(["GET list"]);
+    expect(g.events.size).toBe(0);
+  });
+
   it("removes an event here when it is deleted in Google, without deleting it again there", async () => {
     const g = fakeGoogle();
     g.add(dentist);

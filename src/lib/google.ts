@@ -8,6 +8,7 @@ import { fromGoogle } from "./googleMap";
 import { CAL, syncCalendarWith } from "./googleSync";
 import { deviceAccessToken, deviceConnected, deviceDisconnect } from "./googleDevice";
 import { isAndroid, isTauri, openUrl } from "./platform";
+import { secretDelete, secretGet, secretSet } from "./secureStore";
 
 /**
  * Google sign-in, Google Calendar (import + two-way sync) and Google Drive backup.
@@ -33,13 +34,29 @@ const REFRESH_KEY = "google-refresh"; // device-only: never synced or backed up
 let token: { value: string; expires: number; scopes: string } | null = null;
 
 type Saved = { refresh: string; scopes: string };
-const saved = (): Saved | null => {
-  try {
-    return JSON.parse(localStorage.getItem(REFRESH_KEY) || "null");
-  } catch {
-    return null;
-  }
+let savedSignIn: Saved | null = null;
+const saved = () => savedSignIn;
+const keepSaved = (v: Saved | null) => {
+  savedSignIn = v;
+  void (v ? secretSet(REFRESH_KEY, JSON.stringify(v)) : secretDelete(REFRESH_KEY)).catch(() => {});
 };
+
+/**
+ * The saved Google sign-in lives in the OS secure store (Windows Credential Manager, `secureStore.ts`). Read once at
+ * start-up; a copy left in localStorage by older versions is moved there first and then deleted.
+ */
+export const googleReady: Promise<void> = (async () => {
+  try {
+    const old = localStorage.getItem(REFRESH_KEY);
+    if (old) {
+      await secretSet(REFRESH_KEY, old);
+      localStorage.removeItem(REFRESH_KEY);
+    }
+    savedSignIn = JSON.parse((await secretGet(REFRESH_KEY)) || "null");
+  } catch {
+    /* nothing usable saved: the next Google action asks to sign in */
+  }
+})();
 
 export const usesLoopback = () => isTauri() && !isAndroid();
 export const googleSignInAvailable = () => !isAndroid();
@@ -58,7 +75,7 @@ export const googleConnected = (scope: string) =>
 export function googleDisconnect() {
   const r = saved()?.refresh ?? token?.value;
   token = null;
-  localStorage.removeItem(REFRESH_KEY);
+  keepSaved(null);
   deviceDisconnect();
   // the sync token belongs to the account: the next one starts with a full sync
   useStore.getState().updateSettings((s) => void (s.google.syncToken = undefined));
@@ -72,6 +89,7 @@ export async function googleToken(scopes: string[], interactive = true): Promise
     throw new Error("Google Calendar and Gmail run from the Windows app; your events reach the phone through sync.");
   }
   if (token && token.expires > Date.now() + 60e3 && scopes.every((s) => token!.scopes.includes(s))) return token.value;
+  await googleReady;
   const sv = saved();
   if (usesLoopback() && sv && scopes.every((s) => sv.scopes.includes(s))) {
     const ok = await refresh(sv).catch(() => false);
@@ -158,7 +176,7 @@ async function loopbackSignIn(scopes: string): Promise<string> {
     });
     token = { value: j.access_token, expires: Date.now() + j.expires_in * 1000, scopes: j.scope || scopes };
     const keep = j.refresh_token ?? saved()?.refresh;
-    if (keep) localStorage.setItem(REFRESH_KEY, JSON.stringify({ refresh: keep, scopes: token.scopes }));
+    if (keep) keepSaved({ refresh: keep, scopes: token.scopes });
     return token.value;
   } finally {
     unlisten?.();

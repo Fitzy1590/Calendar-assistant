@@ -1,21 +1,15 @@
-# Voting card: Secure Calendar Finance & Budget Module
+# Voting card: Calendar sync follow-up (6 votes)
 
-Visual version: `VOTING_CARD.html` (sample data). Reply 1 for Option A, 2 for Option B, or type a tweak. Earlier card (20 themes) moved to `docs/voting-cards/`.
+Visual version: `VOTING_CARD.html` (real-app screenshots in `docs/voting-cards/img/`). Reply "all recommended" or list picks, e.g. `1A 2A 3B 4A 5A 6A`. Earlier card (Sync Google + Add iCal, voted A) is in `docs/voting-cards/calendar-sync.{html,md}`.
 
-- [x] **1 Option A [RECOMMENDED PRIVACY SUITE]**: SQLCipher AES-256 local encryption + OS keychain storage + zero-egress network isolation + predictive cash flow calendar + subscription auditor + Obsidian Bento UI
-  - Justification: complete Rocket Money style budgeting and calendar cash flow projections with 100% on-device data and zero external sharing.
-- [ ] **2 Option B**: unencrypted local SQLite database (no SQLCipher). Breaks the "never store plain SQLite with financial records" rule.
-
-## Differences from the brief (details in `SPEC.md` "Conflicts to decide")
-| Brief | Finding | Plan |
+| # | Question | Options (recommended first) |
 |---|---|---|
-| CSP `connect-src 'self' ws://127.0.0.1:*` | Blocks every existing service; text contains "[suspicious link removed]" | Allowlist hosts the app uses; isolation enforced in code + test |
-| `tauri-plugin-sql` + SQLCipher | [UNCERTAIN] plugin supports `PRAGMA key` | Own Rust vault on `rusqlite` + SQLCipher; fallback AES-256-GCM blob |
-| PBKDF2 64,000 iterations | Random 256-bit key needs no KDF | Raw key in Credential Manager; optional passphrase mode |
-| Yjs, Tailwind | Not in repo; finance never syncs | Skipped |
-| Palette hex, JetBrains Mono | Obsidian = Glass theme; one font family since 2026-11-27 | Theme tokens, `--font-num` |
-| Store transactions | CLAUDE.md: "Statement rows are never stored" | Option A changes that rule in Phase 2 |
-| macOS/Linux keychains | Windows only | Windows Credential Manager |
+| 1 | Where events live | [ ] **1A keep the existing store** · [ ] 1B add a SQLite events table |
+| 2 | Google sign-in redirect | [ ] **2A loopback random port + PKCE** · [ ] 2B fixed `localhost:1420/callback/gcal` |
+| 3 | Look of the buttons | [ ] **3A follow the theme** · [ ] 3B opt-in "HUD" theme · [ ] 3C hard-coded HUD colours |
+| 4 | Subscribed-link events | [ ] **4A read-only + Hide this event** · [ ] 4B editable as built |
+| 5 | Colour per link | [ ] **5A add a colour picker** · [ ] 5B none |
+| 6 | PR #46 | [ ] **6A apply votes, you test on Windows, then merge on your word** · [ ] 6B merge now · [ ] 6C merge and release |
 
 ## Vote (record here)
-Voted 2026-11-27: Option A. No tweaks; plan defaults from SPEC "Conflicts to decide" apply.
+Voted 2026-12-02: all recommended (1A 2A 3A 4A 5A 6A). 4A and 5A built; 6A: waiting for your Windows test before any merge.

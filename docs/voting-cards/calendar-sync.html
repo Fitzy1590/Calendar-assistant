@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar sync voting card</title>
+<style>
+:root{--bg:#0B0E14;--card:#121722;--card2:#161C29;--line:#243044;--text:#E8EEF5;--muted:#9AA7BA;--cyan:#00F2FE;--em:#10B981;--amber:#F59E0B;--red:#F87171;
+--ui:Inter,Outfit,"Segoe UI",system-ui,sans-serif;--num:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 12px}h3{font-size:15px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 8px}
+.tag{display:inline-block;font:600 12px var(--num);padding:2px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.grid{display:grid;gap:16px}.two{grid-template-columns:repeat(2,1fr)}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.opt.rec{border-color:var(--em)}
+.opt .k{font:700 13px var(--num);color:var(--em);margin-bottom:6px}
+.opt.b .k{color:var(--amber)}
+.opt ul{margin:8px 0 0;padding-left:18px}.opt li{margin:4px 0}
+.just{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bar .title{font-size:20px;font-weight:700;margin-right:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:600 14px var(--ui);cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#06222A}
+.btn .meta{font:500 12px var(--num);color:var(--muted)}
+.btn.ok .dot{width:8px;height:8px;border-radius:50%;background:var(--em)}
+.btn.busy{border-color:var(--cyan)}.btn.busy .meta{color:var(--cyan)}
+.btn.err{border-color:var(--red)}.btn.err .meta{color:var(--red)}
+svg{width:16px;height:16px;flex:none}
+.spin{animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.states{display:grid;gap:8px;margin-top:16px}
+.state{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:8px 0;border-top:1px solid var(--line)}
+.state .lbl{width:150px;color:var(--muted);font-size:13px}
+.modal{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:520px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{min-height:44px;padding:0 16px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 14px var(--ui)}
+.tab.on{color:var(--text);border-color:var(--cyan)}
+.drop{border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--muted)}
+.list{margin:16px 0 0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line);font-size:14px}
+.list .when{font:500 12px var(--num);color:var(--muted);margin-left:auto}
+.clash{font:600 11px var(--num);color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:0 6px}
+.chk{width:18px;height:18px;border:1px solid var(--cyan);border-radius:4px;background:var(--cyan)}
+label.f{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
+.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px;font:14px var(--num)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg span{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font:600 13px var(--num);color:var(--muted)}
+.seg .on{background:var(--card);color:var(--cyan)}
+.feed{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line);font-size:14px}
+.feed .b{font:500 12px var(--num);color:var(--em);margin-left:auto}
+.feed .b.e{color:var(--red)}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code{font-family:var(--num);font-size:12px;color:var(--cyan)}
+.reply{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calendar toolbar: Sync Google + Add iCal</h1>
+  <p class="sub">Voting card, 2 Dec 2026. Mock-ups use sample data. Final build uses the app's theme tokens and icons, so colours follow your chosen theme.</p>
+  <span class="tag">Windows first</span> <span class="tag">iCal also works on the phone</span>
+
+  <h2>Options</h2>
+  <div class="grid two">
+    <section class="opt rec" aria-label="Option A">
+      <div class="k">1 · OPTION A · RECOMMENDED</div>
+      <h3>Full sync suite</h3>
+      <ul>
+        <li>Sync Google button with "Synced 2m ago", spinner, error + Retry</li>
+        <li>Uses the existing two-way Google sync (sync token, newest edit wins)</li>
+        <li>Google sign-in token moved to Windows Credential Manager</li>
+        <li>Better .ics reading: time zones, repeats, skipped dates, moved occurrences</li>
+        <li>1-tap .ics upload with preview and clash flags</li>
+        <li>Live iCal URL feeds (iCloud, Outlook, holidays): refreshed in the background, no duplicates, read-only, never copied into Google</li>
+      </ul>
+      <p class="just">Complete Google and iCal coverage while keeping events in the existing store, so device sync, backups, repeats and the assistant keep working offline.</p>
+    </section>
+    <section class="opt b" aria-label="Option B">
+      <div class="k">2 · OPTION B</div>
+      <h3>.ics upload only</h3>
+      <ul>
+        <li>Add iCal button with the Upload tab only</li>
+        <li>Better .ics reading (time zones, repeats)</li>
+        <li>No Sync Google button (auto sync keeps running from Settings)</li>
+        <li>No token move, no URL subscriptions</li>
+      </ul>
+      <p class="just">Smallest change. Subscribed calendars must be re-imported by hand each time they change.</p>
+    </section>
+  </div>
+
+  <h2>Calendar toolbar (Option A)</h2>
+  <div class="frame">
+    <div class="bar">
+      <span class="title">Calendar</span>
+      <button class="btn ok" aria-label="Sync Google Calendar, synced 2 minutes ago">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4M3 12A9 9 0 0 1 18.4 5.6"/><path d="M21 4v5h-5M3 20v-5h5"/></svg>
+        Sync Google <span class="dot" aria-hidden="true"></span><span class="meta">2m ago</span>
+      </button>
+      <button class="btn" aria-label="Add iCal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
+        Add iCal
+      </button>
+      <button class="btn">Sync birthdays</button>
+      <button class="btn">Scan email</button>
+      <button class="btn primary">+ New event</button>
+    </div>
+    <div class="states">
+      <div class="state"><span class="lbl">Syncing</span>
+        <button class="btn busy" aria-busy="true"><svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg> Sync Google <span class="meta">syncing…</span></button>
+        <span class="note">Disabled while running; toast "Google Calendar synced: 3 in, 1 out."</span></div>
+      <div class="state"><span class="lbl">Stopped</span>
+        <button class="btn err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg> Sync Google <span class="meta">Sign in again</span></button>
+        <span class="note" role="note">Tap = sign in, then retry. Cached events stay.</span></div>
+      <div class="state"><span class="lbl">Not connected</span>
+        <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4M3 12A9 9 0 0 1 18.4 5.6"/></svg> Connect Google</button>
+        <span class="note">Opens the existing Google setup. Hidden on the phone.</span></div>
+      <div class="state"><span class="lbl">Phone (412 px)</span>
+        <button class="btn ok" aria-label="Sync Google, 2 minutes ago"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.4 6.4M3 12A9 9 0 0 1 18.4 5.6"/><path d="M21 4v5h-5M3 20v-5h5"/></svg><span class="dot"></span></button>
+        <button class="btn" aria-label="Add iCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M12 13v5M9.5 15.5h5"/></svg></button>
+        <span class="note">Labels collapse to 44 px icon buttons (existing <code>.btn-label</code> rule).</span></div>
+    </div>
+  </div>
+
+  <h2>Add iCal dialog</h2>
+  <div class="grid two">
+    <div class="modal" role="dialog" aria-label="Add iCal, upload">
+      <div class="tabs" role="tablist"><button class="tab on" role="tab" aria-selected="true">Upload .ics file</button><button class="tab" role="tab" aria-selected="false">Subscribe to URL</button></div>
+      <div class="drop">Drop a .ics file here, or <button class="btn" style="min-height:44px">Choose file</button></div>
+      <ul class="list" aria-label="Events found in team-roster.ics">
+        <li><span class="chk" aria-hidden="true"></span> Team stand-up <span class="tag">every Mon</span><span class="when">09:00</span></li>
+        <li><span class="chk" aria-hidden="true"></span> Quarterly review <span class="clash">CLASH</span><span class="when">Thu 11 Dec 14:00</span></li>
+        <li><span class="chk" aria-hidden="true"></span> Christmas party <span class="when">Fri 19 Dec 18:30</span></li>
+      </ul>
+      <p class="note">3 events · times converted from Australia/Sydney</p>
+      <div class="row"><button class="btn primary">Import 3 events</button><button class="btn">Cancel</button></div>
+    </div>
+    <div class="modal" role="dialog" aria-label="Add iCal, subscribe">
+      <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="false">Upload .ics file</button><button class="tab on" role="tab" aria-selected="true">Subscribe to URL</button></div>
+      <label class="f" for="u">Calendar link (https:// or webcal://)</label>
+      <input class="in" id="u" value="webcal://p42-caldav.icloud.com/published/2/…" readonly>
+      <div class="row"><label class="f" style="margin:0">Refresh</label><span class="seg"><span>1 h</span><span class="on">6 h</span><span>24 h</span></span></div>
+      <p class="note">Preview: 48 events, 6 repeating. Private links are kept on this PC only and left out of backups.</p>
+      <div class="row"><button class="btn primary">Subscribe</button><button class="btn">Cancel</button></div>
+      <h3 style="margin-top:16px">Your feeds</h3>
+      <div class="feed">Public holidays (SA) <span class="b">updated 3h ago</span></div>
+      <div class="feed">Family (iCloud) <span class="b e">link stopped working</span></div>
+    </div>
+  </div>
+
+  <h2>Differences from the brief</h2>
+  <div class="frame">
+    <table>
+      <tr><th>Brief</th><th>Found in the repo</th><th>Plan</th></tr>
+      <tr><td>New <code>gcalSyncEngine.ts</code></td><td>Two-way <code>syncToken</code> sync exists (<code>googleSync.ts</code>)</td><td>Reuse; add button + status</td></tr>
+      <tr><td>SQLite <code>events</code> table</td><td>Events live in the synced store; no <code>tauri-plugin-sql</code></td><td>Keep the store</td></tr>
+      <tr><td><code>localhost:1420/callback/gcal</code></td><td>1420 is the dev server only</td><td>Keep loopback port + PKCE</td></tr>
+      <tr><td>Encrypted tokens</td><td>Google refresh token in localStorage</td><td>Move to Credential Manager</td></tr>
+      <tr><td><code>node-ical</code></td><td>Node-only</td><td><code>ical.js</code> 2.2.1 (MPL-2.0)</td></tr>
+      <tr><td>Emoji labels, fixed hex palette</td><td>UI rules: SVG icons, theme tokens</td><td>Tokens + <code>ISync</code>/<code>ICal</code></td></tr>
+    </table>
+  </div>
+
+  <div class="reply"><strong>Reply 1</strong> for Option A, <strong>2</strong> for Option B, or type a tweak.</div>
+</div>
+</body>
+</html>

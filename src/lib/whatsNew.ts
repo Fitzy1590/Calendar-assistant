@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.21",
+    title: "Sync Google and Add iCal",
+    points: [
+      'Calendar has a "Sync Google" button that shows when it last synced, and "Add iCal" to import a .ics file or subscribe to an iCal link (iCloud, Outlook, holidays) with its own colour.',
+      "Events from a link are read-only; open one and press Hide to keep it off your calendar. Links stay on this PC and out of backups.",
+      "Your Google sign-in now sits in Windows Credential Manager. Windows only.",
+    ],
+  },
+  {
     version: "0.3.20",
     title: "Clean-up that catches everything",
     points: [

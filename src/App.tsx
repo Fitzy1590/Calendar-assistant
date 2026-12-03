@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { isFullscreen, setFullscreen, toggleFullscreen } from "./lib/fullscreen";
 import { isTyping, pageForKey } from "./lib/shortcuts";
 import { MailHost } from "./components/mail/OutboxBar";
@@ -176,8 +176,40 @@ function useNoBrowserMenu() {
   }, []);
 }
 
+/** Mouse Back / Forward buttons walk through the pages visited, like a browser. */
+function useMouseNav() {
+  const hist = useRef({ list: [useStore.getState().page], i: 0, moving: false });
+  useEffect(() => {
+    const h = hist.current;
+    const unsub = useStore.subscribe((st, prev) => {
+      if (st.page === prev.page) return;
+      if (h.moving) return void (h.moving = false);
+      h.list = [...h.list.slice(0, h.i + 1), st.page].slice(-50);
+      h.i = h.list.length - 1;
+    });
+    const onMouse = (e: MouseEvent) => {
+      if (e.button !== 3 && e.button !== 4) return;
+      e.preventDefault(); // stop the web view's own history
+      if (e.type !== "mouseup") return;
+      const to = h.i + (e.button === 3 ? -1 : 1);
+      if (to < 0 || to >= h.list.length) return;
+      h.i = to;
+      h.moving = true;
+      useStore.getState().setPage(h.list[to]);
+    };
+    window.addEventListener("mouseup", onMouse);
+    window.addEventListener("mousedown", onMouse);
+    return () => {
+      unsub();
+      window.removeEventListener("mouseup", onMouse);
+      window.removeEventListener("mousedown", onMouse);
+    };
+  }, []);
+}
+
 export default function App() {
   const s = useStore();
+  useMouseNav();
   useKeyboardShortcuts();
   useNoBrowserMenu();
   useTheme();
@@ -195,15 +227,19 @@ export default function App() {
           <CommandBar />
           <span style={{ flex: 1 }} />
           <span className="topbar-date mono hide-sm">{format(new Date(), "EEE d MMM")}</span>
-          <SyncPill />
-          <ThemeSwitcher />
-          <button
-            className="btn ghost"
-            onClick={() => s.setUi({ emailImportOpen: true })}
-            title="Import events from email or Google Calendar"
-          >
-            <IMail /> <span className="hide-sm">Import</span>
-          </button>
+          {(s.page === "home" || s.page === "settings") && (
+            <>
+              <SyncPill />
+              <ThemeSwitcher />
+              <button
+                className="btn ghost"
+                onClick={() => s.setUi({ emailImportOpen: true })}
+                title="Import events from email or Google Calendar"
+              >
+                <IMail /> <span className="hide-sm">Import</span>
+              </button>
+            </>
+          )}
           {isTauri() && !isAndroid() && (
             <button className="btn ghost" onClick={() => toggleFullscreen().catch(() => {})} title="Full screen (F11). Esc to leave.">
               <IFullscreen /> <span className="hide-sm">Full screen</span>

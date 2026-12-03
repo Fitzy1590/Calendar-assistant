@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.23",
+    title: "Mouse back and forward",
+    points: [
+      "The mouse Back and Forward buttons now move through the pages you visited, like a browser.",
+      "Home has a Check for updates button that installs an update when one is found. Sync, Theme and Import show only on Home and Settings.",
+      "The Low cash and Overdrawn marks are gone from the calendar. Windows only.",
+    ],
+  },
+  {
     version: "0.3.22",
     title: "Email contacts and tab order",
     points: [

@@ -16,6 +16,7 @@ import { homeSummary } from "../lib/homeSummary";
 import { unpaidBills, useMail } from "../lib/mail/engine";
 import { skyOf, tempUnit } from "../lib/weather";
 import { openUrl } from "../lib/platform";
+import { checkForUpdates, installUpdate, useUpdates } from "../lib/updates";
 import { MiniCalendar } from "../components/MiniCalendar";
 import { ICake, IDrop, IPin, WeatherIcon } from "../components/Icons";
 import { PageHead, Toggle } from "../components/ui";
@@ -49,6 +50,34 @@ function CardTitle({ title, count, onAll, allLabel }: { title: string; count?: n
         </button>
       )}
     </h2>
+  );
+}
+
+function UpdateCheck() {
+  const state = useUpdates((u) => u.state);
+  const busy = state.kind === "checking" || state.kind === "downloading";
+  const run = async () => {
+    if (await checkForUpdates(true)) await installUpdate();
+  };
+  return (
+    <div className="row" style={{ marginTop: "var(--sp-2)" }}>
+      <button className="btn sm" disabled={busy} onClick={() => void run()}>
+        Check for updates
+      </button>
+      <span className="muted" style={{ fontSize: 13 }} role="status">
+        {state.kind === "checking"
+          ? "Checking…"
+          : state.kind === "none"
+            ? "You're on the latest version."
+            : state.kind === "downloading"
+              ? "Downloading the update…"
+              : state.kind === "ready"
+                ? "Installed, restarting…"
+                : state.kind === "error"
+                  ? state.message
+                  : ""}
+      </span>
+    </div>
   );
 }
 
@@ -116,6 +145,7 @@ export function Home() {
           <>
             <div>{format(now, "EEEE d MMMM yyyy")}</div>
             <div className="home-summary">{summary}</div>
+            <UpdateCheck />
           </>
         }
         open={custom}

@@ -85,6 +85,12 @@ export const THEME_ACCENTS: Record<string, string> = {
   deepspace: "#6064f0",
   sunset: "#f97316",
   arcade: "#ff0055",
+  moss: "#4f6b3a",
+  porcelain: "#4f46e5",
+  arctic: "#0e7490",
+  dusk: "#d58cff",
+  mocha: "#e0a15a",
+  terminal: "#39ff7a",
 };
 
 /** The accent colour actually drawn: the high-contrast yellow, the person's own pick, or the theme's matching one. */

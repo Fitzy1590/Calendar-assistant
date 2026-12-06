@@ -5,6 +5,7 @@ import { live, toast, useStore } from "../store";
 import { placeCall, sendSms } from "../lib/phone";
 import { nextBirthday } from "../lib/reminders";
 import { fromYmd } from "../lib/util";
+import { initials, tone } from "../lib/mail/mailUi";
 import { ICake, IPhone, IPlus, ISearch, ISms, IStar } from "../components/Icons";
 import { Field, Modal, PageHead } from "../components/ui";
 
@@ -49,58 +50,68 @@ export function Contacts() {
           </>
         }
       />
-      <div className="command" style={{ maxWidth: 420, marginBottom: 16 }}>
+      <div className="command contacts-search">
         <ISearch />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" aria-label="Search people" />
       </div>
-      <div className="card">
-        <div className="list">
-          {list.map((c) => {
-            const nb = c.birthday ? nextBirthday(c.birthday) : null;
-            return (
-              <div key={c.id} className="row" style={{ justifyContent: "space-between" }}>
-                <span className="row" style={{ cursor: "pointer" }} onClick={() => setEdit(c)}>
-                  <button
-                    className="btn ghost icon sm"
-                    onClick={(e) => (e.stopPropagation(), s.upsert("contacts", { id: c.id, favourite: !c.favourite }))}
-                    aria-label="Favourite"
-                    style={{ color: c.favourite ? "var(--accent)" : undefined }}
-                  >
-                    <IStar size={16} filled={c.favourite} />
-                  </button>
-                  <span>
-                    <b>{c.name}</b>
-                    <div className="faint" style={{ fontSize: 12.5 }}>
-                      {[c.phone, c.email].filter(Boolean).join(" · ")}
-                    </div>
-                  </span>
-                </span>
-                <span className="row">
-                  {nb && (
-                    <span className="muted row" style={{ fontSize: 12.5, gap: 4 }}>
-                      <ICake size={14} /> {format(fromYmd(c.birthday!), "d MMM")}
-                      {nb.age ? ` · turns ${nb.age}` : ""}
+      {[
+        ["Favourites", list.filter((c) => c.favourite)],
+        ["Everyone", list.filter((c) => !c.favourite)],
+      ].map(([label, group]) =>
+        (group as Contact[]).length ? (
+          <section key={label as string} aria-label={label as string}>
+            <div className="eyebrow contacts-label">{label as string}</div>
+            <div className="people">
+              {(group as Contact[]).map((c) => {
+                const nb = c.birthday ? nextBirthday(c.birthday) : null;
+                return (
+                  <article key={c.id} className="person card">
+                    <button className="person-main" onClick={() => setEdit(c)} aria-label={`Edit ${c.name}`}>
+                      <span className={"avatar lg tone" + tone(c.name)} aria-hidden="true">
+                        {initials(c.name, c.name)}
+                      </span>
+                      <span className="person-text">
+                        <b>{c.name}</b>
+                        <span className="faint">{[c.phone, c.email].filter(Boolean).join(" · ") || "No details yet"}</span>
+                      </span>
+                    </button>
+                    <button
+                      className="btn ghost icon sm person-star"
+                      onClick={() => s.upsert("contacts", { id: c.id, favourite: !c.favourite })}
+                      aria-label={c.favourite ? `Remove ${c.name} from favourites` : `Add ${c.name} to favourites`}
+                      aria-pressed={!!c.favourite}
+                      style={{ color: c.favourite ? "var(--accent-text, var(--accent))" : undefined }}
+                    >
+                      <IStar size={16} filled={c.favourite} />
+                    </button>
+                    {nb && (
+                      <span className="person-bday">
+                        <ICake size={14} /> {format(fromYmd(c.birthday!), "d MMM")}
+                        {nb.age ? ` · turns ${nb.age}` : ""}
+                      </span>
+                    )}
+                    <span className="person-actions">
+                      <button className="btn sm" disabled={!c.phone} onClick={async () => toast(await placeCall(c.name))}>
+                        <IPhone size={15} /> Call
+                      </button>
+                      <button className="btn sm" disabled={!c.phone} onClick={() => setSms(c)}>
+                        <ISms size={15} /> Text
+                      </button>
                     </span>
-                  )}
-                  <button className="btn sm" disabled={!c.phone} onClick={async () => toast(await placeCall(c.name))}>
-                    <IPhone size={15} /> Call
-                  </button>
-                  <button className="btn sm" disabled={!c.phone} onClick={() => setSms(c)}>
-                    <ISms size={15} /> Text
-                  </button>
-                </span>
-              </div>
-            );
-          })}
-          {!list.length && (
-            <div className="empty">
-              {all.length
-                ? "No matches."
-                : 'No contacts yet. Add one, import a .vcf export from your phone, or say "Add contact Luke 0412 345 678".'}
+                  </article>
+                );
+              })}
             </div>
-          )}
+          </section>
+        ) : null,
+      )}
+      {!list.length && (
+        <div className="empty">
+          {all.length
+            ? "No matches."
+            : 'No contacts yet. Add one, import a .vcf export from your phone, or say "Add contact Luke 0412 345 678".'}
         </div>
-      </div>
+      )}
       {edit && <ContactEditor c={edit} onClose={() => setEdit(null)} />}
       {sms && <SmsModal c={sms} onClose={() => setSms(null)} />}
     </>

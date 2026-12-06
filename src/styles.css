@@ -1465,3 +1465,26 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .sub-row { padding: var(--sp-2) 0; border-top: 1px solid var(--line); }
 .sub-row:first-of-type { border-top: 0; }
 .swipe-actions button, .btn.sm { min-height: 32px; }
+
+/* ---------- Contacts and Reminders redesign ---------- */
+.contacts-search { max-width: 420px; margin-bottom: var(--sp-3); }
+.contacts-label { margin: var(--sp-3) 0 var(--sp-2); }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap); margin-bottom: var(--sp-3); }
+.person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); align-items: center; padding: var(--sp-3); }
+.person:hover { border-color: var(--line-strong); }
+.person-main { display: flex; align-items: center; gap: var(--sp-3); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; min-width: 0; }
+.person-text { display: grid; min-width: 0; }
+.person-text b, .person-text .faint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-text .faint { font-size: 12.5px; }
+.avatar.lg { width: 44px; height: 44px; font-size: 15px; flex: none; grid-row: auto; align-self: center; }
+.person-bday { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--sp-1); font-size: 12.5px; color: var(--muted); }
+.person-actions { grid-column: 1 / -1; display: flex; gap: var(--sp-2); }
+.rem-prefs { padding: var(--sp-3) var(--sp-4); }
+.rem-group.due { border-color: var(--warn); }
+.rem-group.due > h2 { color: var(--warn); }
+.rem-item { padding: var(--sp-2) 0; }
+.rem-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-grid; place-items: center; flex: none; background: var(--surface-2); color: var(--muted); }
+.rem-icon.event { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent-text, var(--accent)); }
+.rem-icon.birthday { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
+.rem-icon.task { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); }
+.person-star[aria-pressed="true"] { background: none; border-color: transparent; }

@@ -14,14 +14,35 @@ export function Modal({
   footer?: ReactNode;
   wide?: boolean;
 }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const opener = document.activeElement as HTMLElement | null;
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab" || !box.current) return;
+      const f = [
+        ...box.current.querySelectorAll<HTMLElement>(
+          'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((x) => x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0],
+        last = f[f.length - 1];
+      if (!box.current.contains(document.activeElement)) ((e.shiftKey ? last : first).focus(), e.preventDefault());
+      else if (e.shiftKey && document.activeElement === first) (last.focus(), e.preventDefault());
+      else if (!e.shiftKey && document.activeElement === last) (first.focus(), e.preventDefault());
+    };
     window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    if (!box.current?.contains(document.activeElement))
+      box.current?.querySelector<HTMLElement>(".body input,.body select,.body textarea,.body button")?.focus();
+    return () => {
+      window.removeEventListener("keydown", k);
+      if (opener?.isConnected) opener.focus();
+    };
   }, [onClose]);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={"modal" + (wide ? " wide" : "")} role="dialog" aria-label={title}>
+      <div ref={box} className={"modal" + (wide ? " wide" : "")} role="dialog" aria-modal="true" aria-label={title}>
         <header>
           <h3>{title}</h3>
           <button className="btn ghost icon" onClick={onClose} aria-label="Close">

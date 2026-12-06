@@ -16,9 +16,11 @@ describe("theme tokens (read from styles.css)", () => {
   it("defines every theme", () => {
     expect(Object.keys(themes).sort()).toEqual([
       "arcade",
+      "arctic",
       "contrast",
       "crimson",
       "deepspace",
+      "dusk",
       "editorial",
       "ember",
       "forest",
@@ -28,12 +30,15 @@ describe("theme tokens (read from styles.css)", () => {
       "lagoon",
       "lavender",
       "midnight",
+      "mocha",
+      "moss",
       "neumorphic",
       "nord",
       "ocean",
       "oled",
       "paper",
       "pastel",
+      "porcelain",
       "rosegold",
       "sand",
       "sky",
@@ -41,6 +46,7 @@ describe("theme tokens (read from styles.css)", () => {
       "solarized",
       "sunset",
       "synthwave",
+      "terminal",
       "tokyo",
     ]);
   });

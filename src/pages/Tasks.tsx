@@ -80,6 +80,7 @@ export function Tasks() {
           </div>
         }
       />
+      <TodayMeter />
       {mode === "week" ? <WeekBoard tasks={tasks} /> : <TaskList tasks={tasks} groupBy={cfg.groupBy} />}
       {(anyDone || cfg.showDone) && (
         <button className="done-link" onClick={() => s.updateSettings((st) => void (st.pages.tasks.showDone = !cfg.showDone))}>
@@ -180,6 +181,31 @@ export function Tasks() {
         </Modal>
       )}
     </>
+  );
+}
+
+/** Done today against what was due today or earlier. */
+function TodayMeter() {
+  const tasks = useStore((s) => s.tasks);
+  const today = todayYmd();
+  const all = live(tasks);
+  const done = all.filter((t) => t.done && t.doneAt && isToday(t.doneAt)).length;
+  const left = all.filter((t) => !t.done && !t.ignored && t.due && t.due <= today).length;
+  if (done + left === 0) return null;
+  return (
+    <div className="today-meter">
+      <span>{left === 0 ? "All clear for today" : `${done} of ${done + left} done today`}</span>
+      <div
+        className="bar"
+        role="progressbar"
+        aria-label="Tasks done today"
+        aria-valuemin={0}
+        aria-valuemax={done + left}
+        aria-valuenow={done}
+      >
+        <i style={{ width: `${(done / (done + left)) * 100}%` }} />
+      </div>
+    </div>
   );
 }
 

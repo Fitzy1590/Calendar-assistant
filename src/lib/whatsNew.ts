@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.25",
+    title: "A fresh look",
+    points: [
+      "Every page has a new layout: Home, Tasks, Email, Calendar, Notes, Settings, Shopping, Contacts, Reminders, News, Sports, Finance and Subscriptions.",
+      "Pop-ups keep focus inside them and become bottom sheets on a phone. Setup shows your progress and the Assistant has new chat bubbles.",
+      "The top row has a highlighted current page and rounded toasts. Windows only.",
+    ],
+  },
+  {
     version: "0.3.24",
     title: "One top row",
     points: [

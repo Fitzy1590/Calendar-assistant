@@ -119,22 +119,30 @@ export function Wizard({ only }: { only?: string[] }) {
   return (
     <div className="wizard">
       <div className="panel">
-        <div className="steps" aria-hidden>
+        <div
+          className="steps"
+          role="progressbar"
+          aria-label="Setup progress"
+          aria-valuemin={0}
+          aria-valuemax={steps.length - 1}
+          aria-valuenow={i}
+        >
           {steps.map((x, j) => (
-            <i key={x.id} className={j <= i ? "on" : ""} />
+            <i key={x.id} className={j < i ? "on done" : j === i ? "on" : ""} title={x.title} />
           ))}
         </div>
-        <div className="eyebrow">{step.id === "welcome" ? "Setup" : `Step ${i} of ${steps.length - 2}`}</div>
+        <div className="eyebrow wiz-eyebrow">
+          <span>{step.id === "welcome" ? "Setup" : step.id === "done" ? "Finished" : `Step ${i} of ${steps.length - 2}`}</span>
+          {skipped.length > 0 && step.id !== "done" && <span className="faint">{skipped.length} skipped</span>}
+        </div>
         <h1>{step.title}</h1>
         {step.lead && (
           <p className="muted" style={{ fontSize: 15, marginTop: 0 }}>
             {step.lead}
           </p>
         )}
-        <div className="card" style={{ margin: "18px 0" }}>
-          {step.body()}
-        </div>
-        <div className="row">
+        <div className="card wiz-body">{step.body()}</div>
+        <div className="row wiz-nav">
           {i > 0 && step.id !== "done" && (
             <button className="btn ghost" onClick={() => setI(i - 1)}>
               Back

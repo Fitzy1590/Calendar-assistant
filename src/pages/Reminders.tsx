@@ -25,7 +25,7 @@ export function Reminders() {
   return (
     <>
       <PageHead title="Reminders" sub="Turn each kind on or off, snooze, or ignore a single reminder." />
-      <div className="card" style={{ marginBottom: 16 }}>
+      <div className="card rem-prefs" style={{ marginBottom: 16 }}>
         <div className="row" style={{ gap: 28 }}>
           <span className="row">
             <Toggle checked={r.events} onChange={(v) => set({ events: v })} label="Event reminders" /> Events
@@ -34,7 +34,7 @@ export function Reminders() {
             <Toggle checked={r.birthdays} onChange={(v) => set({ birthdays: v })} label="Birthday reminders" /> Birthdays,
             <select
               className="input"
-              style={{ width: 120 }}
+              style={{ width: 150 }}
               value={r.birthdayDaysBefore}
               onChange={(e) => set({ birthdayDaysBefore: +e.target.value })}
             >
@@ -65,7 +65,7 @@ export function Reminders() {
         </div>
       </div>
       {groups.map(([name, items]) => (
-        <section key={name} className="card" style={{ marginBottom: 16 }}>
+        <section key={name} className={"card rem-group" + (name === "Due now" && items.length ? " due" : "")} style={{ marginBottom: 16 }}>
           <h2>
             {name} <span className="faint">{items.length}</span>
           </h2>
@@ -73,9 +73,11 @@ export function Reminders() {
             {items.map((x) => {
               const Icon = ICON[x.kind];
               return (
-                <div key={x.key} className="row" style={{ justifyContent: "space-between" }}>
+                <div key={x.key} className="row rem-item" style={{ justifyContent: "space-between" }}>
                   <span className="row" style={{ flexWrap: "nowrap" }}>
-                    <Icon size={18} />
+                    <span className={"rem-icon " + x.kind} aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
                     <span>
                       <b>{x.title}</b>
                       <div className="muted" style={{ fontSize: 12.5 }}>

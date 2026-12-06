@@ -44,6 +44,7 @@ export function Settings() {
   // phones: a list of sections first, then one section at a time
   const [phone, setPhone] = useState(() => window.matchMedia("(max-width: 760px)").matches);
   const [openSec, setOpenSec] = useState<string | null>(null);
+  const [active, setActive] = useState("");
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 760px)");
     const on = () => setPhone(mq.matches);
@@ -272,6 +273,20 @@ export function Settings() {
   const shown = items.filter((i) => terms.every((t) => `${i.section} ${i.label} ${i.help ?? ""} ${i.keywords}`.toLowerCase().includes(t)));
   const sections = [...new Set(shown.map((i) => i.section))];
   const drill = phone && !q; // browsing, not searching
+  // highlight the section nearest the top while scrolling
+  useEffect(() => {
+    const els = [...document.querySelectorAll<HTMLElement>(".settings section[id^='sec-']")];
+    if (!els.length || typeof IntersectionObserver === "undefined") return () => {};
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setActive(hit.target.id.slice(4));
+      },
+      { rootMargin: "-10% 0px -75% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [sections.join("|"), drill, openSec]);
   const visible = drill && openSec ? sections.filter((x) => x === openSec) : sections;
   const hl = (text: string) => {
     if (!terms.length) return text;
@@ -284,7 +299,7 @@ export function Settings() {
   return (
     <>
       <PageHead title="Settings" sub="Changes save automatically and sync to your other devices' data." actions={<SyncPill />} />
-      <div className="command" style={{ maxWidth: 520, marginBottom: 20 }}>
+      <div className="command settings-search">
         <ISearch />
         <input
           ref={input}
@@ -318,7 +333,13 @@ export function Settings() {
         <div className="settings">
           <nav>
             {sections.map((sec) => (
-              <a key={sec} className="nav-item" href={`#sec-${sec}`} style={{ textDecoration: "none" }}>
+              <a
+                key={sec}
+                className="nav-item"
+                href={`#sec-${sec}`}
+                style={{ textDecoration: "none" }}
+                aria-current={(active || sections[0]) === sec ? "location" : undefined}
+              >
                 {sec}
               </a>
             ))}
@@ -338,7 +359,9 @@ export function Settings() {
             )}
             {visible.map((sec) => (
               <section key={sec} id={`sec-${sec}`}>
-                <div className="section-title">{hl(sec)}</div>
+                <div className="section-title">
+                  {hl(sec)} <span className="faint count">{shown.filter((i) => i.section === sec).length}</span>
+                </div>
                 {shown
                   .filter((i) => i.section === sec)
                   .map((i) => (

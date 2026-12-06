@@ -322,11 +322,10 @@ export function Email() {
             {error}
           </div>
         )}
-        <div className="row" style={{ marginBottom: 10 }}>
+        <div className="row mail-toolbar">
           <input
             className="input"
             type="search"
-            style={{ maxWidth: 360 }}
             placeholder="Search mail"
             aria-label="Search mail"
             value={query}

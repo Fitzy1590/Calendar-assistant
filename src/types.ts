@@ -205,6 +205,12 @@ export type ThemeName =
   | "deepspace"
   | "sunset"
   | "arcade"
+  | "moss"
+  | "porcelain"
+  | "arctic"
+  | "dusk"
+  | "mocha"
+  | "terminal"
   | "system";
 export type PageId =
   | "home"

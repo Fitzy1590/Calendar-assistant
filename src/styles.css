@@ -1488,3 +1488,24 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .rem-icon.birthday { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
 .rem-icon.task { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); }
 .person-star[aria-pressed="true"] { background: none; border-color: transparent; }
+
+/* ---------- News and Sports redesign ---------- */
+.news-meta { display: flex; align-items: center; gap: var(--sp-2); font-size: 12.5px; }
+.news-src { display: inline-flex; align-items: center; gap: var(--sp-1); font-weight: 600; color: var(--muted); }
+.news-src i { width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center; font: 700 10px var(--font-ui); font-style: normal; background: color-mix(in srgb, var(--accent) 16%, var(--surface-2)); color: var(--accent-text, var(--accent)); }
+.news-lead.card { padding: var(--sp-4); box-shadow: inset 4px 0 0 var(--accent); }
+.news-lead a { font-size: 28px; }
+.news-cards .item { transition: none; }
+.news-cards .item:hover, .news-list .item:hover { border-color: var(--line-strong); }
+.news-list .item.news-row { padding: var(--sp-3) 0; }
+.topic-tabs { gap: var(--sp-1); }
+.topic-tab { padding: var(--sp-2) var(--sp-3); min-height: 40px; }
+.match-card { padding: var(--sp-3) 0; }
+.match-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.match-score { font: 600 13px var(--font-num); color: var(--muted); text-align: center; }
+.match-score.final { color: var(--text); font-size: 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px var(--sp-3); }
+.match-date { padding: var(--sp-2) var(--sp-3) var(--sp-2) 0; }
+.team-summary { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gap); border-top: 0; padding-top: 0; }
+.team-summary .tile { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-3); display: grid; gap: var(--sp-1); }
+@media (max-width: 560px) { .match-card { grid-template-columns: 48px minmax(0, 1fr); } .match-card > .btn { grid-column: 2; justify-self: start; } }
+@media (max-width: 560px) { .news-lead a { font-size: 22px; } .news-lead.card { padding: var(--sp-3); } }

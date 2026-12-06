@@ -211,7 +211,9 @@ function MatchRow({ m, past }: { m: Match; past?: boolean }) {
       </div>
       <div className="match-main">
         <div className="match-title">
-          {m.home} {past ? <span className="mono">{`${m.homeScore ?? "–"} : ${m.awayScore ?? "–"}`}</span> : "v"} {m.away}
+          <span className="match-team">{m.home}</span>
+          <span className={"match-score" + (past ? " final" : "")}>{past ? `${m.homeScore ?? "–"} : ${m.awayScore ?? "–"}` : "v"}</span>
+          <span className="match-team">{m.away}</span>
         </div>
         <div className="faint" style={{ fontSize: 12.5 }}>
           {format(k, "EEEE d MMM")}
@@ -265,7 +267,7 @@ function TeamView({ team }: { team: FavTeam }) {
           </button>
         </div>
         <div className="team-summary">
-          <div>
+          <div className="tile">
             <span className="faint">Next</span>{" "}
             <b>
               {nextM
@@ -275,7 +277,7 @@ function TeamView({ team }: { team: FavTeam }) {
                   : "…"}
             </b>
           </div>
-          <div>
+          <div className="tile">
             <span className="faint">Last</span>{" "}
             <b>
               {lastM

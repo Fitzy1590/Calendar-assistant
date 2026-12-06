@@ -71,15 +71,22 @@ export function News() {
       </button>
     </span>
   );
+  const byline = (h: Headline) => (
+    <div className="news-meta">
+      <span className="news-src">
+        <i aria-hidden="true">{h.source.trim().slice(0, 1).toUpperCase()}</i>
+        {h.source}
+      </span>
+      <span className="faint">{formatDistanceToNowStrict(h.published)} ago</span>
+    </div>
+  );
   const row = (h: Headline) => (
     <div key={h.link} className="item news-row">
       <div className="news-row-main">
         <a href={h.link} onClick={(e) => (e.preventDefault(), setReading(h))}>
           {h.title}
         </a>
-        <div className="faint" style={{ fontSize: 12.5 }}>
-          {meta(h)}
-        </div>
+        {byline(h)}
       </div>
       {actions(h)}
     </div>
@@ -283,7 +290,7 @@ export function News() {
                   <a href={shown[0].link} onClick={(e) => (e.preventDefault(), setReading(shown[0]))}>
                     {shown[0].title}
                   </a>
-                  <div className="faint">{meta(shown[0])}</div>
+                  {byline(shown[0])}
                 </div>
                 {actions(shown[0])}
               </div>

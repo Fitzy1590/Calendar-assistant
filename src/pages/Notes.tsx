@@ -128,8 +128,8 @@ export function Notes() {
           </div>
         }
       />
-      <div className="row" style={{ margin: "16px 0" }}>
-        <div className="command" style={{ maxWidth: 300 }}>
+      <div className="row notes-toolbar">
+        <div className="command">
           <ISearch />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes" aria-label="Search notes" />
         </div>
@@ -309,6 +309,15 @@ function NoteCard(p: {
         </span>
       )}
       {n.title && <h3>{n.title}</h3>}
+      {(() => {
+        const lines = n.body.split("\n").filter((l) => /^\s*(?:[-*]\s*)?\[( |x|X)\]/.test(l));
+        const done = lines.filter((l) => !/\[ \]/.test(l)).length;
+        return lines.length ? (
+          <span className="note-progress" aria-label={`${done} of ${lines.length} checked`}>
+            {done}/{lines.length}
+          </span>
+        ) : null;
+      })()}
       <div className="nbody">{renderBody(n, (i) => s.upsert("notes", { id: n.id, body: toggleLine(n.body, i) }))}</div>
       {palette ? (
         <div className="row" onClick={(e) => e.stopPropagation()}>

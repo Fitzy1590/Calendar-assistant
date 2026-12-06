@@ -1420,3 +1420,31 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .mail-reader { padding: var(--sp-4); }
 .mail-reader .mail-body { line-height: 1.6; max-width: 70ch; }
 @media (max-width: 760px) { .home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home > .w-weather.compact { grid-column: 1 / -1; } }
+
+/* ---------- Calendar and Notes redesign ---------- */
+.cal-toolbar { padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); margin-bottom: var(--sp-3); }
+.cal-nav { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.cal-nav .btn { border: 0; }
+.cal-title { font-size: 24px; letter-spacing: -0.015em; }
+.month { border: 1px solid var(--line); border-radius: calc(var(--radius) + 2px); overflow: hidden; }
+.month .h { border-top: 0; text-align: left; }
+.month .cell { transition: none; }
+.month .cell:hover { background: var(--surface-2); }
+.month .cell.we:not(.today) { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
+.month .cell.out { background: var(--bg); }
+.month .cell.out .n { color: var(--faint); }
+.month .cell.sel:not(.today) { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.month .cell.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.month .cell .pill { padding: 2px 6px; border-radius: 5px; }
+.timegrid .ev { border-radius: 6px; box-shadow: 0 1px 0 color-mix(in srgb, var(--c, var(--accent)) 30%, transparent); }
+.timegrid .now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+.timegrid .col { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px); background-size: 100% 48px, 100% 24px; }
+.notes-toolbar { margin: var(--sp-3) 0; gap: var(--sp-2); flex-wrap: wrap; }
+.notes-toolbar .command { max-width: 300px; }
+.note { border-radius: calc(var(--radius) + 2px); padding: var(--sp-3) var(--sp-3) var(--sp-2) calc(var(--sp-3) + 3px); }
+.note:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.note h3 { font-size: 15.5px; letter-spacing: -0.005em; padding-right: var(--sp-4); }
+.note-progress { justify-self: start; font: 600 11px var(--font-num); color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 var(--sp-2); }
+.notes-board { column-gap: var(--sp-3); }
+.notes-board .note { margin-bottom: var(--sp-3); }
+.swatch { width: 24px; height: 24px; }

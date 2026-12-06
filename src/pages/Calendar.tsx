@@ -180,12 +180,14 @@ export function Calendar() {
         <button className="btn" onClick={() => (setCursor(new Date()), setJump((n) => n + 1))}>
           Today
         </button>
-        <button className="btn ghost icon" onClick={() => step(-1)} aria-label="Previous">
-          <ILeft />
-        </button>
-        <button className="btn ghost icon" onClick={() => step(1)} aria-label="Next">
-          <IRight />
-        </button>
+        <span className="cal-nav">
+          <button className="btn ghost icon" onClick={() => step(-1)} aria-label="Previous">
+            <ILeft />
+          </button>
+          <button className="btn ghost icon" onClick={() => step(1)} aria-label="Next">
+            <IRight />
+          </button>
+        </span>
         <div className="cal-title">{title}</div>
         <span style={{ flex: 1 }} />
         <Seg
@@ -319,7 +321,13 @@ function MonthView({
             return (
               <div
                 key={k}
-                className={cx("cell", !isSameMonth(d, cursor) && "out", isSameDay(d, new Date()) && "today")}
+                className={cx(
+                  "cell",
+                  !isSameMonth(d, cursor) && "out",
+                  isSameDay(d, new Date()) && "today",
+                  (d.getDay() === 0 || d.getDay() === 6) && "we",
+                  s.selectedDay === k && "sel",
+                )}
                 role="gridcell"
                 data-day={k}
                 tabIndex={k === roving ? 0 : -1}

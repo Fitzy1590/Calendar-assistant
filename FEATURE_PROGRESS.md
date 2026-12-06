@@ -271,3 +271,7 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 - Check for updates is an icon (Tauri only) with a toast result; sync pill moved to the Settings header; Home update button removed.
 - Phone width: pages stay in the bottom bar, tools sit in a bar on top (same order).
 - Verified: `tsc`, `npm test`, build, Playwright at 1280 px and 412 px, drag via synthetic events. Not verified: real mouse drag in WebView2, the update icon inside the Windows app (hidden in the browser).
+
+## Visual redesign pass (v0.3.25)
+Done: Home, Tasks, Email, Calendar, Notes, Settings, Shopping, Contacts, Reminders, News, Sports, Finance, Subscriptions, Wizard, pop-ups (Modal focus trap + phone bottom sheet), Assistant panel, top row and toasts. New themes added earlier in this PR. Mock screenshots: `docs/mockups/index.html`.
+Not checked: every theme at every page, keyboard walk-through of all modals.

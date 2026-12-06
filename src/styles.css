@@ -1570,3 +1570,23 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .drawer form .input { min-height: 44px; }
 .drawer form .btn.icon { min-width: 44px; min-height: 44px; }
 .drawer .chip { text-align: left; }
+
+/* ---------- Shell and small parts redesign ---------- */
+.side { padding: 0 16px; min-height: 56px; }
+.brand { font-size: 19px; padding-right: 20px; }
+.nav-item { margin: 8px 0; padding: 0 12px; border-radius: 8px; min-height: 40px; }
+.nav-item[aria-current="page"] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: none; color: var(--accent-text, var(--text)); }
+.nav-item .count { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-radius: 999px; padding: 1px 7px; }
+.sync-pill { min-height: 36px; }
+.content { padding-top: calc(var(--pad) + 8px); }
+.page-head { margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.toast { border-radius: 10px; padding: 11px 18px; box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.5); max-width: min(520px, calc(100vw - 32px)); }
+.alert { border-left-width: 3px; border-left-color: var(--warn); }
+.alert.bad { border-left-color: var(--bad); }
+.empty { border: 1px dashed var(--line-strong); border-radius: 10px; padding: 18px; text-align: center; color: var(--muted); background: transparent; }
+.agenda-item { border-radius: 8px; }
+.drawer .card-title { font: 600 11px var(--font-ui); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+@media (max-width: 760px) {
+  .toast { bottom: 72px; }
+  .nav-item { min-height: 44px; }
+}

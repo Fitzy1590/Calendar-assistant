@@ -146,6 +146,7 @@ export function Home() {
           </div>
         }
       />
+      <HomeStats events={eventsToday} due={tasksDue} bills={bills.length} />
       {s.settings.setupSkipped.length > 0 && (
         <div className="card row" style={{ marginBottom: 16, justifyContent: "space-between" }}>
           <span>
@@ -184,6 +185,7 @@ export function Home() {
                 className={cx(
                   "card",
                   `w-${w.id}`,
+                  w.id === "weather" && !s.settings.location && "compact",
                   drag?.id === w.id && "dragging",
                   drag?.over === w.id && drag.id !== w.id && "drop-target",
                 )}
@@ -210,6 +212,30 @@ export function Home() {
           })}
       </div>
     </>
+  );
+}
+
+/** Four numbers for today, each a button to the page behind it. */
+function HomeStats({ events, due, bills }: { events: number; due: number; bills: number }) {
+  const s = useStore();
+  const doneToday = live(s.tasks).filter(
+    (t) => t.done && t.doneAt && new Date(t.doneAt).toDateString() === new Date().toDateString(),
+  ).length;
+  const tiles = [
+    { n: events, label: events === 1 ? "event today" : "events today", page: "calendar" as const },
+    { n: due, label: due === 1 ? "task due" : "tasks due", page: "tasks" as const, warn: due > 0 },
+    { n: doneToday, label: "done today", page: "tasks" as const },
+    { n: bills, label: bills === 1 ? "unpaid bill" : "unpaid bills", page: "email" as const, warn: bills > 0 },
+  ];
+  return (
+    <div className="home-stats" role="group" aria-label="Today at a glance">
+      {tiles.map((t) => (
+        <button key={t.label} className={cx("stat", t.warn && "warn")} onClick={() => s.setPage(t.page)}>
+          <span className="n">{t.n}</span>
+          <span className="l">{t.label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -344,12 +370,13 @@ function AgendaWidget() {
   const s = useStore();
   const t0 = new Date(new Date().setHours(0, 0, 0, 0));
   const occ = occurrencesInRange(calendarEvents(s), t0, addDays(t0, 2)).filter((o) => o.event.allDay || o.end > new Date());
+  const nextKey = occ.find((o) => !o.event.allDay && o.start > new Date())?.key;
   return (
     <>
       <CardTitle title="Today & tomorrow" count={occ.length} onAll={() => s.setPage("calendar")} allLabel="See all events in Calendar" />
       <div className="list">
         {occ.slice(0, 8).map((o) => (
-          <div key={o.key} className="agenda-item" onClick={() => s.selectDay(ymd(o.start))} style={{ cursor: "pointer" }}>
+          <button key={o.key} className={cx("agenda-item", o.key === nextKey && "next")} onClick={() => s.selectDay(ymd(o.start))}>
             <span className="when">
               {ymd(o.start) !== todayYmd() ? "Tmrw " : ""}
               {o.event.allDay ? "all day" : fmtTime(o.start, s.settings.clock24)}
@@ -358,7 +385,7 @@ function AgendaWidget() {
               <span className="what">{o.event.title}</span>
               {o.event.location && <div className="where">{o.event.location}</div>}
             </span>
-          </div>
+          </button>
         ))}
         {!occ.length && <div className="empty">Nothing booked. Try "Lunch with Sam tomorrow at 1" in the bar above.</div>}
       </div>

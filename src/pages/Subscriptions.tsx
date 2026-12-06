@@ -115,8 +115,19 @@ export function Subscriptions() {
       ) : (
         <div className="stack" style={{ gap: 16 }}>
           <div className="stack" style={{ gap: 8 }}>
-            <div className="sub-total">
-              <b>{money(t.monthly)}</b> a month · {money(t.yearly)} a year · {t.count} subscription{t.count === 1 ? "" : "s"}
+            <div className="sub-total sub-hero">
+              <div>
+                <span className="faint">A month</span>
+                <b>{money(t.monthly)}</b>
+              </div>
+              <div>
+                <span className="faint">A year</span>
+                <b>{money(t.yearly)}</b>
+              </div>
+              <div>
+                <span className="faint">Subscriptions</span>
+                <b>{t.count}</b>
+              </div>
             </div>
             <div
               className="sub-bar"
@@ -217,7 +228,10 @@ function SubRow({
 }) {
   return (
     <div className="sub-row">
-      <div style={{ minWidth: 0 }}>
+      <span className="sub-logo" aria-hidden="true">
+        {sub.name.trim().slice(0, 1).toUpperCase()}
+      </span>
+      <div style={{ minWidth: 0, flex: 1 }}>
         <b>{sub.name}</b> {sub.via && <span className="tag">via {sub.via}</span>}{" "}
         {sub.priceChange && (
           <span

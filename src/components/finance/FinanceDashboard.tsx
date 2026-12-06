@@ -84,6 +84,7 @@ export function FinanceDashboard({ data }: { data: Data }) {
   const days = useMemo(() => project(accounts, schedules, today, end, buffer), [accounts, schedules, today, end, buffer]);
   const upcoming = useMemo(() => expand(schedules, today, ymd(addDays(fromYmd(today), 30))).slice(0, 8), [schedules, today]);
   const trouble = days.filter((d) => d.flags.length);
+  const nextBill = upcoming.find((i) => i.kind === "bill");
   const stale = accounts.filter((a) => a.asOf < today);
   const nameOf = (id: string) => accounts.find((a) => a.id === id)?.name ?? "";
   const run = (p: Promise<void>) => p.catch((e) => toast(String(e)));
@@ -124,6 +125,32 @@ export function FinanceDashboard({ data }: { data: Data }) {
         <div className="alert" role="status" style={{ marginBottom: 12 }}>
           Balances for {stale.map((a) => a.name).join(", ")} are from {format(fromYmd(stale[0].asOf), "d MMM")}. Update them so the
           projection starts from what is in your account today.
+        </div>
+      )}
+      {accounts.length > 0 && (
+        <div className="fin-kpis" role="group" aria-label="This month at a glance">
+          <div className="fin-kpi">
+            <span className="faint">Income a month</span>
+            <b className="mono fin-in">{fmtCents(income)}</b>
+          </div>
+          <div className="fin-kpi">
+            <span className="faint">Subscriptions a month</span>
+            <b className="mono">{fmtCents(subMonthly)}</b>
+          </div>
+          <div className="fin-kpi">
+            <span className="faint">Next bill</span>
+            <b className="mono">{nextBill ? fmtCents(nextBill.cents) : "None"}</b>
+            {nextBill && (
+              <span className="faint">
+                {nextBill.name}, {format(fromYmd(nextBill.effective), "EEE d MMM")}
+              </span>
+            )}
+          </div>
+          <div className="fin-kpi">
+            <span className="faint">Days to watch</span>
+            <b className={"mono " + (trouble.length ? "fin-warn" : "fin-in")}>{trouble.length}</b>
+            <span className="faint">in the next {horizon} days</span>
+          </div>
         </div>
       )}
       <div className="fin-grid">

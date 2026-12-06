@@ -410,6 +410,23 @@ function ListView({ onFind }: { onFind: (q: string) => void }) {
         />
         <button className="btn primary">Add</button>
       </form>
+      {items.length > 0 && (
+        <div className="today-meter">
+          <span>
+            {items.filter((i) => i.done).length} of {items.length} bought
+          </span>
+          <div
+            className="bar"
+            role="progressbar"
+            aria-label="Items bought"
+            aria-valuemin={0}
+            aria-valuemax={items.length}
+            aria-valuenow={items.filter((i) => i.done).length}
+          >
+            <i style={{ width: `${(items.filter((i) => i.done).length / items.length) * 100}%` }} />
+          </div>
+        </div>
+      )}
       {byStore.map(([store, list]) => {
         const first = list[0].store;
         // what you plan to buy here; items you are only watching the price of are left out

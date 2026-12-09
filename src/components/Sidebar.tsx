@@ -39,6 +39,56 @@ export function useNarrow() {
   return narrow;
 }
 
+const SIDE_MIN = 200;
+const SIDE_MAX = 360;
+const SIDE_RAIL = 64;
+const SIDE_RAIL_BELOW = 150; // dragged narrower than this: collapse to the icon rail
+
+/** Drag the sidebar edge: wide = labels, narrow = icons only. Arrow keys and Enter do the same. */
+function SideResizer({ width, onChange }: { width: number; onChange: (w: number) => void }) {
+  const rail = width < SIDE_RAIL_BELOW;
+  const shown = rail ? SIDE_RAIL : width;
+  const clamp = (x: number) => (x < SIDE_RAIL_BELOW ? SIDE_RAIL - 1 : Math.min(SIDE_MAX, Math.max(SIDE_MIN, x)));
+  const start = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => onChange(clamp(ev.clientX));
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  };
+  const key = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") onChange(rail ? SIDE_RAIL - 1 : shown - 16 < SIDE_MIN ? SIDE_RAIL - 1 : shown - 16);
+    else if (e.key === "ArrowRight") onChange(rail ? SIDE_MIN : Math.min(SIDE_MAX, shown + 16));
+    else if (e.key === "Enter") onChange(rail ? 240 : SIDE_RAIL - 1);
+    else return;
+    e.preventDefault();
+  };
+  return (
+    <div
+      className="side-resize"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize sidebar. Narrow it to show icons only."
+      aria-valuenow={shown}
+      aria-valuemin={SIDE_RAIL}
+      aria-valuemax={SIDE_MAX}
+      tabIndex={0}
+      title="Drag to resize. Double-click to collapse or expand."
+      style={{ left: shown - 3 }}
+      onPointerDown={start}
+      onDoubleClick={() => onChange(rail ? 240 : SIDE_RAIL - 1)}
+      onKeyDown={key}
+    />
+  );
+}
+
 export function Sidebar() {
   const s = useStore();
   const narrow = useNarrow();
@@ -75,129 +125,139 @@ export function Sidebar() {
     requestAnimationFrame(() => document.getElementById(`bar-${id}`)?.querySelector<HTMLElement>("button, input")?.focus());
   };
   let pageIndex = -1;
+  const sideWidth = s.settings.sideWidth ?? 240;
+  const rail = sideWidth < SIDE_RAIL_BELOW;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--side-w", `${rail ? SIDE_RAIL : sideWidth}px`);
+    root.dataset.side = rail ? "rail" : "full";
+  }, [rail, sideWidth]);
 
   return (
-    <nav className="side" aria-label="Main">
-      <div className="side-top">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            {new Date().getDate()}
-          </span>
-          <span className="brand-text">
-            Calendar Assistant
-            {s.settings.displayName && <small>{s.settings.displayName}&apos;s planner</small>}
-          </span>
+    <>
+      <nav className="side" aria-label="Main">
+        <div className="side-top">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              {new Date().getDate()}
+            </span>
+            <span className="brand-text">
+              Calendar Assistant
+              {s.settings.displayName && <small>{s.settings.displayName}&apos;s planner</small>}
+            </span>
+          </div>
         </div>
-      </div>
-      {[false, true].map((toolGroup) => (
-        <div key={String(toolGroup)} className={toolGroup ? "side-tools" : "side-pages"}>
-          {items
-            .filter((id) => id.startsWith("tool:") === toolGroup && id !== "tool:spacer")
-            .map((id) => {
-              const tool = id.startsWith("tool:");
-              const wrap = {
-                id: `bar-${id}`,
-                draggable: typingIn !== id,
-                className: (overId === id && dragId && dragId !== id ? "nav-drop " : "") + (id === "tool:spacer" ? "bar-gap" : ""),
-                onFocus: (e: React.FocusEvent) => setTypingIn((e.target as HTMLElement).tagName === "INPUT" ? id : null),
-                onBlur: () => setTypingIn(null),
-                onDragStart: (e: React.DragEvent) => {
-                  e.dataTransfer.setData("text/nav", id);
-                  e.dataTransfer.effectAllowed = "move";
-                  setDragId(id);
-                },
-                onDragOver: (e: React.DragEvent) => {
-                  if (!dragId) return;
-                  e.preventDefault();
-                  setOverId(id);
-                },
-                onDrop: (e: React.DragEvent) => {
-                  e.preventDefault();
-                  if (dragId && dragId !== id)
-                    save(
-                      moveTo(
-                        items.map((x) => ({ id: x })),
-                        dragId,
-                        id,
-                      ).map((x) => x.id),
-                    );
-                  setDragId(null);
-                  setOverId(null);
-                },
-                onDragEnd: () => (setDragId(null), setOverId(null)),
-                onKeyDown: (e: React.KeyboardEvent) => {
-                  if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        {[false, true].map((toolGroup) => (
+          <div key={String(toolGroup)} className={toolGroup ? "side-tools" : "side-pages"}>
+            {items
+              .filter((id) => id.startsWith("tool:") === toolGroup && id !== "tool:spacer")
+              .map((id) => {
+                const tool = id.startsWith("tool:");
+                const wrap = {
+                  id: `bar-${id}`,
+                  draggable: typingIn !== id,
+                  className: (overId === id && dragId && dragId !== id ? "nav-drop " : "") + (id === "tool:spacer" ? "bar-gap" : ""),
+                  onFocus: (e: React.FocusEvent) => setTypingIn((e.target as HTMLElement).tagName === "INPUT" ? id : null),
+                  onBlur: () => setTypingIn(null),
+                  onDragStart: (e: React.DragEvent) => {
+                    e.dataTransfer.setData("text/nav", id);
+                    e.dataTransfer.effectAllowed = "move";
+                    setDragId(id);
+                  },
+                  onDragOver: (e: React.DragEvent) => {
+                    if (!dragId) return;
                     e.preventDefault();
-                    nudgeItem(id, e.key === "ArrowUp" ? -1 : 1);
-                  }
-                },
-              };
-              if (tool)
+                    setOverId(id);
+                  },
+                  onDrop: (e: React.DragEvent) => {
+                    e.preventDefault();
+                    if (dragId && dragId !== id)
+                      save(
+                        moveTo(
+                          items.map((x) => ({ id: x })),
+                          dragId,
+                          id,
+                        ).map((x) => x.id),
+                      );
+                    setDragId(null);
+                    setOverId(null);
+                  },
+                  onDragEnd: () => (setDragId(null), setOverId(null)),
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                    if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+                      e.preventDefault();
+                      nudgeItem(id, e.key === "ArrowUp" ? -1 : 1);
+                    }
+                  },
+                };
+                if (tool)
+                  return (
+                    <div key={id} {...wrap}>
+                      <BarTool id={id} />
+                    </div>
+                  );
+                const pid = id as PageId;
+                const { label, icon: Icon } = META[pid];
+                const num = shortcutLabel(++pageIndex);
                 return (
                   <div key={id} {...wrap}>
-                    <BarTool id={id} />
+                    <button
+                      id={`nav-${id}`}
+                      className="nav-item"
+                      title={label}
+                      aria-current={s.page === id ? "page" : undefined}
+                      aria-keyshortcuts={num ? `${num} Alt+ArrowUp Alt+ArrowDown` : "Alt+ArrowUp Alt+ArrowDown"}
+                      onClick={() => go(pid)}
+                    >
+                      <span className="nav-num" aria-hidden="true">
+                        {num}
+                      </span>
+                      <Icon size={18} /> <span className="nav-label-text">{label}</span>
+                      {pid === "sports" ? (
+                        <span
+                          className="count"
+                          onClick={(e) => (e.stopPropagation(), setSportsOpen(!sportsOpen))}
+                          style={{ color: "var(--muted)" }}
+                          role="button"
+                          aria-label="Toggle sports list"
+                        >
+                          {sportsOpen ? <IDown size={14} /> : <IRight size={14} />}
+                        </span>
+                      ) : counts[pid] ? (
+                        <span className="count">{counts[pid]}</span>
+                      ) : null}
+                    </button>
+                    {pid === "sports" && sportsOpen && (s.settings.sports.length > 0 || s.settings.teams.length > 0) && (
+                      <div className="nav-sub">
+                        {s.settings.teams.map((t) => (
+                          <button
+                            key={t.id}
+                            className="nav-item"
+                            aria-current={s.page === "sports" && s.sportFocus?.id === t.id ? "page" : undefined}
+                            onClick={() => s.setSportFocus({ kind: "team", id: t.id })}
+                          >
+                            {t.badge ? <img src={t.badge} alt="" width={14} height={14} /> : null} {t.name}
+                          </button>
+                        ))}
+                        {s.settings.sports.map((sp) => (
+                          <button
+                            key={sp}
+                            className="nav-item"
+                            aria-current={s.page === "sports" && s.sportFocus?.id === sp ? "page" : undefined}
+                            onClick={() => s.setSportFocus({ kind: "sport", id: sp })}
+                          >
+                            {sp}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
-              const pid = id as PageId;
-              const { label, icon: Icon } = META[pid];
-              const num = shortcutLabel(++pageIndex);
-              return (
-                <div key={id} {...wrap}>
-                  <button
-                    id={`nav-${id}`}
-                    className="nav-item"
-                    title={label}
-                    aria-current={s.page === id ? "page" : undefined}
-                    aria-keyshortcuts={num ? `${num} Alt+ArrowUp Alt+ArrowDown` : "Alt+ArrowUp Alt+ArrowDown"}
-                    onClick={() => go(pid)}
-                  >
-                    <span className="nav-num" aria-hidden="true">
-                      {num}
-                    </span>
-                    <Icon size={18} /> <span className="nav-label-text">{label}</span>
-                    {pid === "sports" ? (
-                      <span
-                        className="count"
-                        onClick={(e) => (e.stopPropagation(), setSportsOpen(!sportsOpen))}
-                        style={{ color: "var(--muted)" }}
-                        role="button"
-                        aria-label="Toggle sports list"
-                      >
-                        {sportsOpen ? <IDown size={14} /> : <IRight size={14} />}
-                      </span>
-                    ) : counts[pid] ? (
-                      <span className="count">{counts[pid]}</span>
-                    ) : null}
-                  </button>
-                  {pid === "sports" && sportsOpen && (s.settings.sports.length > 0 || s.settings.teams.length > 0) && (
-                    <div className="nav-sub">
-                      {s.settings.teams.map((t) => (
-                        <button
-                          key={t.id}
-                          className="nav-item"
-                          aria-current={s.page === "sports" && s.sportFocus?.id === t.id ? "page" : undefined}
-                          onClick={() => s.setSportFocus({ kind: "team", id: t.id })}
-                        >
-                          {t.badge ? <img src={t.badge} alt="" width={14} height={14} /> : null} {t.name}
-                        </button>
-                      ))}
-                      {s.settings.sports.map((sp) => (
-                        <button
-                          key={sp}
-                          className="nav-item"
-                          aria-current={s.page === "sports" && s.sportFocus?.id === sp ? "page" : undefined}
-                          onClick={() => s.setSportFocus({ kind: "sport", id: sp })}
-                        >
-                          {sp}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-        </div>
-      ))}
-    </nav>
+              })}
+          </div>
+        ))}
+      </nav>
+      {!narrow && <SideResizer width={sideWidth} onChange={(w) => s.updateSettings((st) => void (st.sideWidth = w))} />}
+    </>
   );
 }

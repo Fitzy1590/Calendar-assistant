@@ -1699,3 +1699,16 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .settings section .section-title { font-weight: 500; }
 .settings-search { max-width: 760px; margin-left: 0; }
 @media (max-width: 900px) { .settings { grid-template-columns: minmax(0, 1fr); } .settings nav { display: none; } }
+
+/* Desk diary: serif titles (Fraunces) when the standard font is chosen */
+[data-titles="serif"] .page-head h1 { font-weight: 400; font-size: 32px; letter-spacing: -0.01em; }
+[data-titles="serif"] .cal-title, [data-titles="serif"] .section-title, [data-titles="serif"] .modal header h3, [data-titles="serif"] .drawer header h3 { font-weight: 500; }
+[data-titles="serif"] .timegrid .colhead .dnum { font-weight: 400; }
+
+/* No bars down the side of rounded boxes: notes and the news lead use their tint and a plain border */
+.note, .note-editor, .news-lead.card { box-shadow: none; }
+.note { padding: 14px; }
+.note-editor { padding: 12px 14px; }
+.note.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+.note:hover, .note:focus-visible { border-color: var(--line-strong); }
+.person { align-content: start; }

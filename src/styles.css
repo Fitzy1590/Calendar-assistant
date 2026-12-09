@@ -1668,3 +1668,34 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .board-card:hover { border-color: var(--line-strong); }
 .alert { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
 .alert.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+
+/* Email (Desk diary): folder rail, list and reader as three calm panes */
+@media (min-width: 901px) {
+  .mail.tabs { grid-template-columns: 196px minmax(300px, 400px) minmax(0, 1fr); gap: var(--sp-3); }
+  .mail.tabs .mail-folders.chips-row { grid-column: auto; flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; position: sticky; top: 0; }
+  .mail-folders .chip, .mail-folders .chip[aria-pressed="true"] {
+    justify-content: flex-start; width: 100%; min-height: 36px; padding: 0 10px; gap: 10px;
+    border: 0; border-radius: var(--radius); background: none; color: var(--muted); font-weight: 400;
+  }
+  .mail-folders .chip:hover { background: var(--surface-2); color: var(--text); }
+  .mail-folders .chip[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
+  .mail-folders .chip[aria-pressed="true"] .kdot { background: var(--k); }
+  .mail-folders .chip .mono { margin-left: auto; color: var(--muted); }
+  .mail-folders .chip[aria-pressed="true"] .faint { color: var(--muted); opacity: 1; }
+}
+.mail-row.unread, .mail-row[aria-selected="true"] { box-shadow: none; }
+.mail-row.unread { background: var(--surface); }
+.mail-row[aria-selected="true"] { background: var(--surface-2); }
+.mail-row.unread .mail-from, .mail-row.unread .mail-subject { font-weight: 600; }
+.mail-row:not(.unread) .mail-from, .mail-row:not(.unread) .mail-subject { font-weight: 400; }
+.mail-row:not(.unread) .mail-from, .mail-row:not(.unread) .mail-subject { color: var(--muted); }
+
+/* Settings (Desk diary): the section list matches the app menu, settings read as one calm column */
+.settings { grid-template-columns: 208px minmax(0, 760px); gap: var(--sp-4); }
+.settings nav { border-right: 0; padding-right: 0; gap: 2px; }
+.settings nav .nav-item { margin: 0; min-height: 36px; padding: 0 10px; border-radius: var(--radius); }
+.settings nav .nav-item[aria-current="location"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
+.settings .setting .label { font-weight: 500; }
+.settings section .section-title { font-weight: 500; }
+.settings-search { max-width: 760px; margin-left: 0; }
+@media (max-width: 900px) { .settings { grid-template-columns: minmax(0, 1fr); } .settings nav { display: none; } }

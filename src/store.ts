@@ -68,6 +68,7 @@ export const DEFAULT_SETTINGS: Settings = {
   icalFeeds: [],
   backup: { autoLocal: true },
   barOrder: [],
+  sideWidth: 240,
   sidebar: (
     [
       "home",

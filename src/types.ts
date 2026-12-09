@@ -358,6 +358,8 @@ export interface Settings {
   sidebar: { id: PageId; visible: boolean }[];
   /** top row order: page ids and "tool:*" ids mixed; empty = default (see lib/topBar.ts) */
   barOrder: string[];
+  /** Left sidebar width in px on wide screens; below SIDE_RAIL_BELOW it shows icons only */
+  sideWidth: number;
   pages: {
     home: { widgets: HomeWidget[] };
     calendar: { view: "day" | "week" | "month" | "year"; showTasks: boolean; showBirthdays: boolean; dayStartHour: number };

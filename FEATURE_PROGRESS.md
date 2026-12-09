@@ -283,3 +283,5 @@ Email: three panes (folder rail, list, reader), no side bars on unread or select
 Remaining pages: serif titles (Fraunces) with the standard font, no side bars on notes or the news lead. Shopping, News, Sports, Contacts, Subscriptions keep their layouts (they were already clean).
 Not done: per-calendar event colours, real Windows WebView2 check. Store packaging dropped (not releasing to a store).
 Verified: `tsc`, `npm test`, Prettier, build, Playwright at 1280 px and 412 px (light and dark).
+
+Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrower than ~150 px collapses to a 64 px icon rail. Width saved per device (`settings.sideWidth`). Not checked: phone width, real Windows app.

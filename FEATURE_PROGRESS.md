@@ -278,5 +278,6 @@ Not checked: every theme at every page, keyboard walk-through of all modals.
 
 ## Desk diary polish (voted direction A + all layout changes, 2026-12-09; card in `docs/voting-cards/unslop/`)
 Done: labelled left sidebar on wide screens (pages on top, tools in a group at the bottom, phone keeps the bottom bar); Home title is the date; stat cards gone; "Next up" card with Join meeting when the event has a link; day strip in "Today & tomorrow"; clock card hidden by default for new installs; Calendar "Connect" menu (Google, iCal, birthdays, email scan), sentence-case day names, week number; theme picker shows 8 curated themes with "Show all".
-Not done: store packaging and listing, other pages (Tasks, Notes, Email…) not yet restyled to the new sidebar shell beyond what inherits, per-calendar event colours, real Windows WebView2 check.
+Other pages (pass 2): small uppercase headings are now sentence case everywhere, task priority shows on the tick circle (no side bars), alerts use a full tint border, Reminders keeps Done and Snooze 1h with the rest in a menu, the name field now shows under the app name in the menu.
+Not done: per-calendar event colours, per-page layout rework (Email, Shopping, Settings keep their layouts), real Windows WebView2 check. Store packaging dropped (not releasing to a store).
 Verified: `tsc`, `npm test`, Prettier, build, Playwright at 1280 px and 412 px (light and dark).

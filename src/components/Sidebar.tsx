@@ -83,7 +83,10 @@ export function Sidebar() {
           <span className="brand-mark" aria-hidden="true">
             {new Date().getDate()}
           </span>
-          Calendar Assistant<small>{s.settings.displayName ? `${s.settings.displayName}'s planner` : "Planner"}</small>
+          <span className="brand-text">
+            Calendar Assistant
+            {s.settings.displayName && <small>{s.settings.displayName}&apos;s planner</small>}
+          </span>
         </div>
       </div>
       {[false, true].map((toolGroup) => (

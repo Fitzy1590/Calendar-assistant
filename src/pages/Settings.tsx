@@ -65,8 +65,8 @@ export function Settings() {
         id: "name",
         section: "Profile & look",
         label: "Your name",
-        help: "Used in the greeting.",
-        keywords: "name profile greeting",
+        help: "Shown under the app name in the menu.",
+        keywords: "name profile menu",
         render: () => (
           <input
             className="input"

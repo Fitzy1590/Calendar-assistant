@@ -1590,3 +1590,125 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
   .toast { bottom: 72px; }
   .nav-item { min-height: 44px; }
 }
+
+/* ---------- Desk diary shell (Dec 2026 vote): labelled left sidebar on wide screens ---------- */
+.brand-mark {
+  position: relative; flex: none; width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid var(--text);
+  display: grid; place-items: center; padding-top: 4px; font: 500 11px/1 var(--font-num); font-variant-numeric: tabular-nums;
+}
+.brand-mark::before { content: ""; position: absolute; top: 4px; left: 3px; right: 3px; height: 1.5px; background: var(--bad); }
+@media (min-width: 761px) {
+  .app { grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .side {
+    flex-direction: column; align-items: stretch; gap: var(--sp-3); padding: var(--sp-3) 12px; min-height: 0;
+    border-bottom: 0; border-right: 1px solid var(--line); background: var(--bg); overflow-x: hidden; overflow-y: auto;
+  }
+  .side-top { padding: 4px 8px 0; }
+  .brand { gap: 10px; padding: 0; font-family: var(--font-ui); font-size: 15px; font-weight: 500; letter-spacing: 0; }
+  .side > .side-pages:not(.side-top):not(.side-foot) { flex-direction: column; align-items: stretch; gap: 2px; }
+  .side-pages > div { display: block; }
+  .side .nav-item { width: 100%; min-height: 36px; margin: 0; padding: 0 10px; gap: 10px; border-radius: var(--radius); }
+  .side .nav-item:not([aria-current="page"]) .nav-label-text { display: inline; }
+  .side .nav-item[aria-current="page"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font-weight: 500; }
+  .side .nav-item[aria-current="page"] svg { color: var(--accent-text, var(--accent)); }
+  .side .nav-item .count { margin-left: auto; padding: 0; background: none; border-radius: 0; color: var(--muted); }
+  .side .nav-sub { flex-direction: column; padding-left: 28px; }
+  .side > .side-tools:not(.side-top):not(.side-foot) {
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-3); border-top: 1px solid var(--line);
+  }
+  .side-tools > div { display: flex; align-items: center; }
+  .side-tools > div:has(.command) { flex: 1 1 100%; }
+  .side .command { width: 100%; max-width: none; }
+}
+@media (max-width: 760px) {
+  .side > .side-pages:not(.side-top):not(.side-foot) { display: contents; }
+  .side > .side-tools:not(.side-top):not(.side-foot) { display: none; }
+}
+
+/* Home: next event and the day strip */
+.next-up { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--gap); padding: var(--sp-3) var(--sp-4); }
+.next-time { font: 400 40px/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.next-what { flex: 1; min-width: 0; }
+.next-title { font: 500 18px/1.25 var(--font-ui); overflow-wrap: anywhere; }
+.day-bar { margin: 0 0 var(--sp-3); }
+.day-track { position: relative; height: 24px; border-radius: 6px; background: var(--surface-2); }
+.day-track i { position: absolute; top: 2px; bottom: 2px; min-width: 4px; border-radius: 4px; background: var(--accent); }
+.day-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--bad); }
+.day-ticks { position: relative; height: 16px; margin-top: 6px; font: 400 11px/1 var(--font-num); font-variant-numeric: tabular-nums; color: var(--muted); }
+.day-ticks span { position: absolute; transform: translateX(-50%); }
+.day-ticks span:first-child { transform: none; }
+.day-ticks span:last-child { transform: translateX(-100%); }
+.agenda-item.next { border-left-color: var(--line-strong); }
+@media (max-width: 760px) { .next-up { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); } .next-time { font-size: 32px; } }
+
+/* Calendar: sentence-case day names, week number keycap */
+.timegrid .colhead .dname { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12px; }
+.cal-title + .kbd { font: 400 11px/1 var(--font-num); padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); }
+.agenda-item { grid-template-columns: 104px 1fr; } .agenda-item .when { white-space: nowrap; }
+
+/* Desk diary: sentence-case labels, no wide tracking (replaces the small uppercase headings) */
+.eyebrow, .card > h2, .card-title, .theme-group, .handle h4, .ctx-label, .modal .field > span, .drawer .card-title, .match-date span {
+  text-transform: none; letter-spacing: 0;
+}
+.eyebrow, .theme-group, .handle h4, .ctx-label, .modal .field > span, .match-date span { font-size: 12.5px; font-weight: 500; }
+.card > h2, .card-title, .drawer .card-title { font-size: 14px; font-weight: 500; color: var(--text); }
+.wx-day .d, .month .h, .minical .h, .tag, .mail-row .bk { text-transform: none; letter-spacing: 0; }
+.month .h { font-weight: 500; }
+.wx-day .d { font-size: 12px; font-weight: 500; }
+.tag, .mail-row .bk { font-size: 11px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+.side .brand small { display: block; font: 400 12px var(--font-ui); color: var(--muted); }
+@media (max-width: 760px) { .side .brand small { display: none; } }
+
+/* Tasks: priority shows on the tick circle, not as a bar down the side of the row; board cards are plain surfaces */
+.task-row.p-high, .board-card.p-high, .task-row.p-med, .board-card.p-med, .task-row.p-low, .board-card.p-low { box-shadow: none; }
+.p-high .check { border-color: var(--bad); }
+.p-med .check { border-color: var(--warn); }
+.board-card { background: var(--surface); }
+.board-card:hover { border-color: var(--line-strong); }
+.alert { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
+.alert.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+
+/* Email (Desk diary): folder rail, list and reader as three calm panes */
+@media (min-width: 901px) {
+  .mail.tabs { grid-template-columns: 196px minmax(300px, 400px) minmax(0, 1fr); gap: var(--sp-3); }
+  .mail.tabs .mail-folders.chips-row { grid-column: auto; flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; position: sticky; top: 0; }
+  .mail-folders .chip, .mail-folders .chip[aria-pressed="true"] {
+    justify-content: flex-start; width: 100%; min-height: 36px; padding: 0 10px; gap: 10px;
+    border: 0; border-radius: var(--radius); background: none; color: var(--muted); font-weight: 400;
+  }
+  .mail-folders .chip:hover { background: var(--surface-2); color: var(--text); }
+  .mail-folders .chip[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
+  .mail-folders .chip[aria-pressed="true"] .kdot { background: var(--k); }
+  .mail-folders .chip .mono { margin-left: auto; color: var(--muted); }
+  .mail-folders .chip[aria-pressed="true"] .faint { color: var(--muted); opacity: 1; }
+}
+.mail-row.unread, .mail-row[aria-selected="true"] { box-shadow: none; }
+.mail-row.unread { background: var(--surface); }
+.mail-row[aria-selected="true"] { background: var(--surface-2); }
+.mail-row.unread .mail-from, .mail-row.unread .mail-subject { font-weight: 600; }
+.mail-row:not(.unread) .mail-from, .mail-row:not(.unread) .mail-subject { font-weight: 400; }
+.mail-row:not(.unread) .mail-from, .mail-row:not(.unread) .mail-subject { color: var(--muted); }
+
+/* Settings (Desk diary): the section list matches the app menu, settings read as one calm column */
+.settings { grid-template-columns: 208px minmax(0, 760px); gap: var(--sp-4); }
+.settings nav { border-right: 0; padding-right: 0; gap: 2px; }
+.settings nav .nav-item { margin: 0; min-height: 36px; padding: 0 10px; border-radius: var(--radius); }
+.settings nav .nav-item[aria-current="location"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
+.settings .setting .label { font-weight: 500; }
+.settings section .section-title { font-weight: 500; }
+.settings-search { max-width: 760px; margin-left: 0; }
+@media (max-width: 900px) { .settings { grid-template-columns: minmax(0, 1fr); } .settings nav { display: none; } }
+
+/* Desk diary: serif titles (Fraunces) when the standard font is chosen */
+[data-titles="serif"] .page-head h1 { font-weight: 400; font-size: 32px; letter-spacing: -0.01em; }
+[data-titles="serif"] .cal-title, [data-titles="serif"] .section-title, [data-titles="serif"] .modal header h3, [data-titles="serif"] .drawer header h3 { font-weight: 500; }
+[data-titles="serif"] .timegrid .colhead .dnum { font-weight: 400; }
+
+/* No bars down the side of rounded boxes: notes and the news lead use their tint and a plain border */
+.note, .note-editor, .news-lead.card { box-shadow: none; }
+.note { padding: 14px; }
+.note-editor { padding: 12px 14px; }
+.note.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+.note:hover, .note:focus-visible { border-color: var(--line-strong); }
+.person { align-content: start; }

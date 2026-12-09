@@ -79,10 +79,14 @@ function useTheme() {
     root.dataset.density = density;
     // one family for body, headings and numbers; "theme" lets each theme's own fonts show
     const stack = fontStack(font);
+    // the standard Plex choice keeps Fraunces for titles and big dates (the "Desk diary" look); other choices are one family
+    const serifTitles = font === "plex";
     for (const v of ["--font-ui", "--font-display", "--font-num"]) {
-      if (stack) root.style.setProperty(v, stack);
+      if (v === "--font-display" && serifTitles) root.style.removeProperty(v);
+      else if (stack) root.style.setProperty(v, stack);
       else root.style.removeProperty(v);
     }
+    root.dataset.titles = serifTitles ? "serif" : "sans";
     root.style.setProperty("--scale", String(fontScale));
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", apply);

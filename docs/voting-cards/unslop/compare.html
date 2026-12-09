@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1a1a1a;font:600 20px/1 system-ui,sans-serif;color:#fff;padding:32px}
+.r{display:flex;gap:32px;align-items:flex-start}
+figure{margin:0}figcaption{margin-bottom:12px;color:#bbb}figcaption b{color:#fff}
+img{display:block;border-radius:8px;border:1px solid #444}
+.d img{width:1280px}.m img{width:412px}
+</style></head><body>
+<div class="r" id="r"></div>
+<script>
+const q=new URLSearchParams(location.search);const b=q.get('b'),a=q.get('a'),l=q.get('l'),cls=q.get('c');
+document.body.className=cls;
+document.getElementById('r').innerHTML=`<figure><figcaption><b>Before</b></figcaption><img src="${b}"></figure><figure><figcaption><b>After</b> · ${l}</figcaption><img src="${a}"></figure>`;
+</script></body></html>

@@ -5,7 +5,7 @@ export type FontChoice = "plex" | "inter" | "outfit" | "atkinson" | "system" | "
 const FALLBACK = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
 export const FONT_OPTIONS: { id: FontChoice; name: string; note: string; stack: string | null }[] = [
-  { id: "plex", name: "IBM Plex Sans", note: "Standard: calm and clear", stack: `"IBM Plex Sans", ${FALLBACK}` },
+  { id: "plex", name: "IBM Plex Sans", note: "Standard: calm and clear, with serif titles", stack: `"IBM Plex Sans", ${FALLBACK}` },
   { id: "inter", name: "Inter", note: "Crisp and neutral", stack: `"Inter", ${FALLBACK}` },
   { id: "outfit", name: "Outfit", note: "Rounded, geometric", stack: `"Outfit", "Inter", ${FALLBACK}` },
   { id: "atkinson", name: "Atkinson Hyperlegible", note: "Easiest to tell letters apart", stack: `"Atkinson Hyperlegible", ${FALLBACK}` },

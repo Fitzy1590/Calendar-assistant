@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { upcomingReminders, type Reminder } from "../lib/reminders";
 import { IBell, ICake, ICal, ITasks } from "../components/Icons";
-import { PageHead, Toggle } from "../components/ui";
+import { Menu, PageHead, Toggle } from "../components/ui";
 
 const ICON = { event: ICal, birthday: ICake, task: ITasks };
 
@@ -31,7 +31,7 @@ export function Reminders() {
             <Toggle checked={r.events} onChange={(v) => set({ events: v })} label="Event reminders" /> Events
           </span>
           <span className="row">
-            <Toggle checked={r.birthdays} onChange={(v) => set({ birthdays: v })} label="Birthday reminders" /> Birthdays,
+            <Toggle checked={r.birthdays} onChange={(v) => set({ birthdays: v })} label="Birthday reminders" /> Birthdays
             <select
               className="input"
               style={{ width: 150 }}
@@ -95,15 +95,14 @@ export function Reminders() {
                     <button className="btn sm" onClick={() => s.snoozeReminder(x.key, Date.now() + 3600e3)}>
                       Snooze 1h
                     </button>
-                    <button className="btn sm" onClick={() => s.snoozeReminder(x.key, Date.now() + 864e5)}>
-                      Tomorrow
-                    </button>
-                    <button className="btn sm ghost" onClick={() => s.dismissReminder(x.key)}>
-                      Ignore
-                    </button>
-                    <button className="btn sm ghost" onClick={() => turnOff(x)} title="Stop reminding me about this">
-                      Turn off
-                    </button>
+                    <Menu
+                      label={`More actions for ${x.title}`}
+                      items={[
+                        { label: "Remind me tomorrow", onClick: () => s.snoozeReminder(x.key, Date.now() + 864e5) },
+                        { label: "Ignore this one", onClick: () => s.dismissReminder(x.key) },
+                        { label: "Stop reminding me about this", onClick: () => turnOff(x) },
+                      ]}
+                    />
                   </span>
                 </div>
               );

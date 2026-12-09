@@ -66,6 +66,8 @@ export const THEMES: { id: ThemeName; name: string; group: "light" | "dark" | "o
   { id: "neumorphic", name: "Neumorphic", group: "other" },
   { id: "arcade", name: "Arcade 16-bit", group: "other" },
 ];
+/** The themes offered first: two or three per group, with high contrast for accessibility. The rest sit behind "Show all themes". */
+const CURATED: ThemeName[] = ["paper", "sand", "porcelain", "ink", "dusk", "graphite", "midnight", "contrast"];
 const THEME_GROUPS: { id: "light" | "dark" | "other"; label: string }[] = [
   { id: "light", label: "Light" },
   { id: "dark", label: "Dark" },
@@ -114,6 +116,7 @@ function ThemeTile({ id, name, selected }: { id: ThemeName; name: string; select
 
 export function ThemePicker() {
   const s = useStore();
+  const [all, setAll] = useState(false);
   const shown = resolveAccent(s.settings.theme, s.settings.accent, window.matchMedia("(prefers-color-scheme: dark)").matches);
   return (
     <div className="stack">
@@ -121,7 +124,11 @@ export function ThemePicker() {
         <ThemeTile id="system" name="Match system" selected={s.settings.theme === "system"} />
       </div>
       {THEME_GROUPS.map((g) => {
-        const list = THEMES.filter((t) => t.group === g.id && (!t.legacy || t.id === s.settings.theme));
+        const list = THEMES.filter(
+          (t) =>
+            t.group === g.id && (!t.legacy || t.id === s.settings.theme) && (all || CURATED.includes(t.id) || t.id === s.settings.theme),
+        );
+        if (!list.length) return null;
         return (
           <div key={g.id} className="stack" role="group" aria-label={g.label + " themes"}>
             <div className="theme-group">{g.label}</div>
@@ -133,6 +140,9 @@ export function ThemePicker() {
           </div>
         );
       })}
+      <button className="btn ghost sm" aria-expanded={all} onClick={() => setAll(!all)}>
+        {all ? "Show fewer themes" : `Show all ${THEMES.filter((t) => !t.legacy).length} themes`}
+      </button>
       <div className="row">
         <span className="muted" style={{ width: 70 }}>
           Accent

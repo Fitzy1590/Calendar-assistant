@@ -11,11 +11,12 @@ import {
   startOfMonth,
   startOfWeek,
   startOfYear,
+  getWeek,
 } from "date-fns";
 import { calendarEvents, isBirthdayEvent } from "../lib/birthdays";
 import { BirthdaySync } from "../components/BirthdaySync";
 import { AddIcal } from "../components/AddIcal";
-import { GoogleSyncButton } from "../components/GoogleSyncButton";
+import { useGoogleSyncItem } from "../components/GoogleSyncButton";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CalEvent, Task } from "../types";
 import { live, useStore } from "../store";
@@ -25,8 +26,8 @@ import { cx, fmtTime, localIso, ymd } from "../lib/util";
 import { skyOf } from "../lib/weather";
 import { EventEditor } from "../components/EventEditor";
 import { MiniCalendar } from "../components/MiniCalendar";
-import { ICake, ICal, IDrop, ILeft, IMail, IPlus, IRight, WeatherIcon } from "../components/Icons";
-import { PageHead, Seg, Toggle } from "../components/ui";
+import { IDrop, ILeft, IPlus, IRight, WeatherIcon } from "../components/Icons";
+import { Menu, PageHead, Seg, Toggle } from "../components/ui";
 
 type View = "day" | "week" | "month" | "year";
 const HOUR_PX = 48;
@@ -88,6 +89,7 @@ export function Calendar() {
     if (isBirthdayEvent(o.event)) return s.setPage("contacts"); // birthdays are edited on the contact
     setEdit({ ev: o.event, occ: ymd(o.start) });
   };
+  const google = useGoogleSyncItem();
   const [bdays, setBdays] = useState(false);
   const [ical, setIcal] = useState(false);
 
@@ -97,31 +99,16 @@ export function Calendar() {
         title="Calendar"
         actions={
           <>
-            <GoogleSyncButton />
-            <button
-              className="btn"
-              onClick={() => setIcal(true)}
-              title="Import a .ics file or subscribe to a calendar link"
-              aria-label="Add iCal"
-            >
-              <ICal size={16} aria-hidden="true" /> <span className="btn-label">Add iCal</span>
-            </button>
-            <button
-              className="btn"
-              onClick={() => setBdays(true)}
-              title="Check every birthday is on the calendar"
-              aria-label="Sync birthdays"
-            >
-              <ICake size={16} /> <span className="btn-label">Sync birthdays</span>
-            </button>
-            <button
-              className="btn"
-              onClick={() => s.setUi({ emailImportOpen: true })}
-              title="Scan email for events"
-              aria-label="Scan email"
-            >
-              <IMail /> <span className="btn-label">Scan email</span>
-            </button>
+            <Menu
+              text="Connect"
+              label="Connect a calendar or import events"
+              items={[
+                ...(google ? [google] : []),
+                { label: "Add iCal link or file", onClick: () => setIcal(true) },
+                { label: "Sync birthdays", onClick: () => setBdays(true) },
+                { label: "Scan email for events", onClick: () => s.setUi({ emailImportOpen: true }) },
+              ]}
+            />
             <button className="btn primary" onClick={() => newAt(new Date(new Date().setMinutes(0, 0, 0) + 3600e3))}>
               <IPlus /> New event
             </button>
@@ -189,6 +176,7 @@ export function Calendar() {
           </button>
         </span>
         <div className="cal-title">{title}</div>
+        {view === "week" && <span className="kbd">Week {getWeek(cursor, { weekStartsOn: ws })}</span>}
         <span style={{ flex: 1 }} />
         <Seg
           value={view}

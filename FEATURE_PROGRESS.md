@@ -275,3 +275,8 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 ## Visual redesign pass (v0.3.25)
 Done: Home, Tasks, Email, Calendar, Notes, Settings, Shopping, Contacts, Reminders, News, Sports, Finance, Subscriptions, Wizard, pop-ups (Modal focus trap + phone bottom sheet), Assistant panel, top row and toasts. New themes added earlier in this PR. Mock screenshots: `docs/mockups/index.html`.
 Not checked: every theme at every page, keyboard walk-through of all modals.
+
+## Desk diary polish (voted direction A + all layout changes, 2026-12-09; card in `docs/voting-cards/unslop/`)
+Done: labelled left sidebar on wide screens (pages on top, tools in a group at the bottom, phone keeps the bottom bar); Home title is the date; stat cards gone; "Next up" card with Join meeting when the event has a link; day strip in "Today & tomorrow"; clock card hidden by default for new installs; Calendar "Connect" menu (Google, iCal, birthdays, email scan), sentence-case day names, week number; theme picker shows 8 curated themes with "Show all".
+Not done: store packaging and listing, other pages (Tasks, Notes, Email…) not yet restyled to the new sidebar shell beyond what inherits, per-calendar event colours, real Windows WebView2 check.
+Verified: `tsc`, `npm test`, Prettier, build, Playwright at 1280 px and 412 px (light and dark).

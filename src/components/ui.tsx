@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { IMore, IX, ISliders } from "./Icons";
+import { IDown, IMore, IX, ISliders } from "./Icons";
 
 export function Modal({
   title,
@@ -159,7 +159,15 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 /** A "…" button that opens a short menu. Esc or a click elsewhere closes it. */
-export function Menu({ label, items }: { label: string; items: { label: string; onClick: () => void }[] }) {
+export function Menu({
+  label,
+  items,
+  text,
+}: {
+  label: string;
+  items: { label: string; meta?: string; onClick: () => void; disabled?: boolean }[];
+  text?: string; // a labelled button instead of the "…" icon
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -175,8 +183,20 @@ export function Menu({ label, items }: { label: string; items: { label: string; 
   }, [open]);
   return (
     <span className="menu-wrap" ref={ref}>
-      <button className="btn sm ghost icon" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
-        <IMore size={16} />
+      <button
+        className={text ? "btn" : "btn sm ghost icon"}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen(!open)}
+      >
+        {text ? (
+          <>
+            {text} <IDown size={14} />
+          </>
+        ) : (
+          <IMore size={16} />
+        )}
       </button>
       {open && (
         <div role="menu" className="menu-pop">
@@ -185,12 +205,14 @@ export function Menu({ label, items }: { label: string; items: { label: string; 
               key={i.label}
               role="menuitem"
               className="menu-item"
+              disabled={i.disabled}
               onClick={() => {
                 setOpen(false);
                 i.onClick();
               }}
             >
               {i.label}
+              {i.meta && <span className="faint"> {i.meta}</span>}
             </button>
           ))}
         </div>

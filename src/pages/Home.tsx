@@ -79,8 +79,6 @@ export function Home() {
     return () => window.removeEventListener("keydown", onKey);
   }, [editing]);
   const now = useNow(30_000);
-  const hour = now.getHours();
-  const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   const reorder = (next: typeof widgets) => s.updateSettings((st) => void (st.pages.home.widgets = next));
   const nudgeCard = (id: HomeWidget["id"], dir: -1 | 1) => {
@@ -111,13 +109,8 @@ export function Home() {
   return (
     <>
       <PageHead
-        title={`${greet}${s.settings.displayName ? ", " + s.settings.displayName : ""}`}
-        sub={
-          <>
-            <div>{format(now, "EEEE d MMMM yyyy")}</div>
-            <div className="home-summary">{summary}</div>
-          </>
-        }
+        title={format(now, "EEEE d MMMM")}
+        sub={<div className="home-summary">{summary}</div>}
         open={custom}
         setOpen={setCustom}
         customise={
@@ -146,7 +139,7 @@ export function Home() {
           </div>
         }
       />
-      <HomeStats events={eventsToday} due={tasksDue} bills={bills.length} />
+      <NextUp />
       {s.settings.setupSkipped.length > 0 && (
         <div className="card row" style={{ marginBottom: 16, justifyContent: "space-between" }}>
           <span>
@@ -215,26 +208,60 @@ export function Home() {
   );
 }
 
-/** Four numbers for today, each a button to the page behind it. */
-function HomeStats({ events, due, bills }: { events: number; due: number; bills: number }) {
+const LINK = /https?:\/\/[^\s<>"]+/;
+
+/** The next timed event today: start time, title, how long until it, and a Join button when it has a meeting link. */
+function NextUp() {
   const s = useStore();
-  const doneToday = live(s.tasks).filter(
-    (t) => t.done && t.doneAt && new Date(t.doneAt).toDateString() === new Date().toDateString(),
-  ).length;
-  const tiles = [
-    { n: events, label: events === 1 ? "event today" : "events today", page: "calendar" as const },
-    { n: due, label: due === 1 ? "task due" : "tasks due", page: "tasks" as const, warn: due > 0 },
-    { n: doneToday, label: "done today", page: "tasks" as const },
-    { n: bills, label: bills === 1 ? "unpaid bill" : "unpaid bills", page: "email" as const, warn: bills > 0 },
-  ];
+  const now = useNow(30_000);
+  const t0 = new Date(new Date(now).setHours(0, 0, 0, 0));
+  const next = occurrencesInRange(calendarEvents(s), t0, addDays(t0, 1)).find((o) => !o.event.allDay && o.start > now);
+  if (!next) return null;
+  const mins = Math.round((next.start.getTime() - now.getTime()) / 60_000);
+  const away = mins < 60 ? `In ${mins} min` : `In ${Math.floor(mins / 60)} h${mins % 60 ? ` ${mins % 60} min` : ""}`;
+  const length = Math.round((next.end.getTime() - next.start.getTime()) / 60_000);
+  const link = `${next.event.location ?? ""} ${next.event.notes ?? ""}`.match(LINK)?.[0];
+  const place = next.event.location && !LINK.test(next.event.location) ? next.event.location : undefined;
   return (
-    <div className="home-stats" role="group" aria-label="Today at a glance">
-      {tiles.map((t) => (
-        <button key={t.label} className={cx("stat", t.warn && "warn")} onClick={() => s.setPage(t.page)}>
-          <span className="n">{t.n}</span>
-          <span className="l">{t.label}</span>
+    <section className="card next-up" aria-label="Next event">
+      <div className="next-time">{fmtTime(next.start, s.settings.clock24)}</div>
+      <div className="next-what">
+        <div className="next-title">{next.event.title}</div>
+        <div className="muted">{[away, place, length > 0 ? `${length} min` : ""].filter(Boolean).join(" · ")}</div>
+      </div>
+      {link && (
+        <button className="btn" onClick={() => openUrl(link)}>
+          Join meeting
         </button>
-      ))}
+      )}
+    </section>
+  );
+}
+
+/** Today's timed events laid on a strip from the first hour that has one (never later than 08:00) to the last (never earlier than 20:00). */
+function DayBar({ events }: { events: { start: Date; end: Date; key: string }[] }) {
+  const now = useNow(30_000);
+  if (!events.length) return null;
+  const hr = (d: Date) => d.getHours() + d.getMinutes() / 60;
+  const from = Math.min(8, Math.floor(Math.min(...events.map((e) => hr(e.start)))));
+  const to = Math.max(20, Math.ceil(Math.max(...events.map((e) => (e.end.getDate() === e.start.getDate() ? hr(e.end) : 24)))));
+  const pct = (h: number) => `${((Math.min(Math.max(h, from), to) - from) / (to - from)) * 100}%`;
+  const ticks = Array.from({ length: Math.floor((to - from) / 4) + 1 }, (_, i) => from + i * 4);
+  return (
+    <div className="day-bar" aria-hidden="true">
+      <div className="day-track">
+        {events.map((e) => (
+          <i key={e.key} style={{ left: pct(hr(e.start)), width: `calc(${pct(hr(e.end))} - ${pct(hr(e.start))})` }} />
+        ))}
+        {hr(now) >= from && hr(now) <= to && <b className="day-now" style={{ left: pct(hr(now)) }} />}
+      </div>
+      <div className="day-ticks">
+        {ticks.map((h) => (
+          <span key={h} style={{ left: pct(h) }}>
+            {String(h).padStart(2, "0")}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -374,6 +401,7 @@ function AgendaWidget() {
   return (
     <>
       <CardTitle title="Today & tomorrow" count={occ.length} onAll={() => s.setPage("calendar")} allLabel="See all events in Calendar" />
+      <DayBar events={occ.filter((o) => !o.event.allDay && ymd(o.start) === todayYmd())} />
       <div className="list">
         {occ.slice(0, 8).map((o) => (
           <button key={o.key} className={cx("agenda-item", o.key === nextKey && "next")} onClick={() => s.selectDay(ymd(o.start))}>

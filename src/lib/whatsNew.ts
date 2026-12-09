@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.26",
+    title: "A menu down the side",
+    points: [
+      "The pages now sit in a labelled menu on the left. Home opens with today's date and a Next up card, and Email has three panes.",
+      "Calendar setup buttons moved into one Connect menu. The theme picker shows 8 themes, with Show all for the rest.",
+      "Titles use a serif font and labels are sentence case. Windows only.",
+    ],
+  },
+  {
     version: "0.3.25",
     title: "A fresh look",
     points: [

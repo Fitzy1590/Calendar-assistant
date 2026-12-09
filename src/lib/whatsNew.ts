@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.27",
+    title: "Shrink the menu to icons",
+    points: [
+      "Drag the edge of the left menu to resize it. Drag it narrow and it collapses to icons only; drag it back out for labels.",
+      "Double-click the edge to switch, or focus it and use the arrow keys. Windows only.",
+    ],
+  },
+  {
     version: "0.3.26",
     title: "A menu down the side",
     points: [

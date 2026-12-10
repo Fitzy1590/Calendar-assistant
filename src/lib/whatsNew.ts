@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.28",
+    title: "South Australian public holidays",
+    points: [
+      "Christmas, Proclamation Day and the other SA public holidays for 2026 and 2027 now show on the calendar.",
+      "The Holidays menu on the Calendar tab lists them by year and can hide them from the calendar.",
+    ],
+  },
+  {
     version: "0.3.27",
     title: "Shrink the menu to icons",
     points: [

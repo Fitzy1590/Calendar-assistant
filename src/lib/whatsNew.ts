@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.29",
+    title: "Basketball games on your calendar",
+    points: [
+      "Settings → Sports → Basketball fixtures: paste your team's gamzapp.com link and name, and its games appear on the calendar with time and court.",
+      "The switch turns it on or off. Games update when the schedule changes. Windows only.",
+    ],
+  },
+  {
     version: "0.3.28",
     title: "South Australian public holidays",
     points: [

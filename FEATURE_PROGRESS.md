@@ -285,3 +285,8 @@ Not done: per-calendar event colours, real Windows WebView2 check. Store packagi
 Verified: `tsc`, `npm test`, Prettier, build, Playwright at 1280 px and 412 px (light and dark).
 
 Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrower than ~150 px collapses to a 64 px icon rail. Width saved per device (`settings.sideWidth`). Not checked: phone width, real Windows app.
+
+## Basketball fixtures from Gamz (gamzapp.com)
+
+| [x] | `lib/gamz.ts`: Settings → Sports → "Basketball fixtures (Gamz)" switch + fixture link + team name. The site has no API or .ics, so the round pages are read as HTML (current round, the one before, all later); your team's games become read-only calendar events (`gamz:<matchId>`) with court + venue as location, 60 min long; the court disappears from the site once a game is played so a known one is kept; finished games are only updated (result in notes), never added; moved/cancelled future games are removed; deleted ones stay deleted. Runs on open and every 3 h while on | `gamz.test.ts` (13, on real page snippets). Not yet seen in the Windows app; the 60 min length is a guess (the site shows no end time) |
+

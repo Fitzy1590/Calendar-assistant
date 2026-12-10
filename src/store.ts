@@ -66,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   driveSync: { enabled: false, everyMins: 5, staleMins: 30, meta: { peers: {} } },
   google: { calendarSync: false, calendarId: "primary", driveBackup: false, syncEveryMins: 15 },
   icalFeeds: [],
+  gamz: { enabled: false, url: "", team: "" },
   backup: { autoLocal: true },
   barOrder: [],
   sideWidth: 240,

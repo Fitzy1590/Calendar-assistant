@@ -351,6 +351,8 @@ export interface Settings {
     lastDriveBackup?: number;
   };
   icalFeeds: IcalFeed[];
+  /** Basketball fixtures from gamzapp.com: your team's games are added to the calendar while this is on. */
+  gamz: { enabled: boolean; url: string; team: string; lastSyncAt?: number; lastError?: string; count?: number };
   backup: {
     autoLocal: boolean; // rolling daily snapshots on this device
     lastLocal?: number;

@@ -34,6 +34,7 @@ const PROXY_HOSTS = [
   "app.ticketmaster.com",
   "nominatim.openstreetmap.org",
   "overpass-api.de",
+  "gamzapp.com",
 ];
 
 /** room -> { seq, records: Map<key, {seq, change}>, clients: Set<ws> } */

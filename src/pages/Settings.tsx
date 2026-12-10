@@ -26,6 +26,7 @@ import { applyPageOrder, barItems } from "../lib/topBar";
 import { availableTools } from "../components/BarTools";
 import { SyncPill } from "../components/SyncPill";
 import { DriveSyncSetup } from "../components/DriveSync";
+import { GamzSettings } from "../components/GamzSettings";
 
 interface Item {
   id: string;
@@ -153,6 +154,15 @@ export function Settings() {
         keywords: "sports teams football soccer afl nrl cricket nba favourite follow fixtures results highlights",
         wide: true,
         render: () => <FollowPanel />,
+      },
+      {
+        id: "gamz",
+        section: "Sports",
+        label: "Basketball fixtures (Gamz)",
+        help: "Adds your team's games, with court and time, to the calendar.",
+        keywords: "basketball gamz gamzapp fixtures games schedule team calendar sync court netball",
+        wide: true,
+        render: () => <GamzSettings />,
       },
       {
         id: "sportskey",

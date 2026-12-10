@@ -24,6 +24,7 @@ export function MiniCalendar({
   const events = useStore((s) => s.events);
   const contacts = useStore((s) => s.contacts);
   const showB = useStore((s) => s.settings.pages.calendar.showBirthdays);
+  const showH = useStore((s) => s.settings.pages.calendar.showHolidays);
   const tasks = useStore((s) => s.tasks);
   const start = startOfWeek(month, { weekStartsOn });
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
@@ -33,7 +34,7 @@ export function MiniCalendar({
       m.set(ymd(o.start), (m.get(ymd(o.start)) ?? 0) + 1);
     for (const t of live(tasks)) if (t.due && !t.done) m.set(t.due, (m.get(t.due) ?? 0) + 1);
     return m;
-  }, [events, tasks, contacts, showB, start.getTime()]);
+  }, [events, tasks, contacts, showB, showH, start.getTime()]);
   const today = new Date();
   const heads = Array.from({ length: 7 }, (_, i) => format(addDays(start, i), "EEEEE"));
   return (

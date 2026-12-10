@@ -362,7 +362,13 @@ export interface Settings {
   sideWidth: number;
   pages: {
     home: { widgets: HomeWidget[] };
-    calendar: { view: "day" | "week" | "month" | "year"; showTasks: boolean; showBirthdays: boolean; dayStartHour: number };
+    calendar: {
+      view: "day" | "week" | "month" | "year";
+      showTasks: boolean;
+      showBirthdays: boolean;
+      showHolidays: boolean;
+      dayStartHour: number;
+    };
     tasks: { showDone: boolean; groupBy: "day" | "priority" };
     news: { layout: "list" | "cards"; showImages: boolean };
     notes: { layout: "board" | "list"; size: "s" | "m" | "l"; showArchived: boolean };

@@ -1,5 +1,6 @@
 import type { CalEvent, Contact } from "../types";
 import { live, useStore } from "../store";
+import { holidayEvents } from "./holidays";
 
 /**
  * Birthdays appear on the calendar straight from Contacts: each contact with a birthday becomes a
@@ -45,10 +46,11 @@ export function ageOn(e: CalEvent, on: Date) {
   return y > 1900 && y !== 2000 ? on.getFullYear() - y : undefined;
 }
 
-/** Calendar events plus birthdays (when shown). Use this wherever the calendar is drawn or searched. */
+/** Calendar events plus birthdays and public holidays (when shown). Use this wherever the calendar is drawn or searched. */
 export function calendarEvents(state = useStore.getState()): CalEvent[] {
   const evs = live(state.events);
-  return state.settings.pages.calendar.showBirthdays ? [...evs, ...birthdayEvents(state.contacts)] : evs;
+  const cal = state.settings.pages.calendar;
+  return [...evs, ...(cal.showBirthdays ? birthdayEvents(state.contacts) : []), ...(cal.showHolidays ? holidayEvents() : [])];
 }
 
 export function birthdayStats() {

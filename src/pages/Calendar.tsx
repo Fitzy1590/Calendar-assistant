@@ -14,6 +14,8 @@ import {
   getWeek,
 } from "date-fns";
 import { calendarEvents, isBirthdayEvent } from "../lib/birthdays";
+import { isHolidayEvent } from "../lib/holidays";
+import { HolidayList } from "../components/HolidayList";
 import { BirthdaySync } from "../components/BirthdaySync";
 import { AddIcal } from "../components/AddIcal";
 import { useGoogleSyncItem } from "../components/GoogleSyncButton";
@@ -87,11 +89,13 @@ export function Calendar() {
   }, [s.quickAdd]);
   const openOcc = (o: Occurrence) => {
     if (isBirthdayEvent(o.event)) return s.setPage("contacts"); // birthdays are edited on the contact
+    if (isHolidayEvent(o.event)) return setHolidays(true); // public holidays come from the list, not edited
     setEdit({ ev: o.event, occ: ymd(o.start) });
   };
   const google = useGoogleSyncItem();
   const [bdays, setBdays] = useState(false);
   const [ical, setIcal] = useState(false);
+  const [holidays, setHolidays] = useState(false);
 
   return (
     <>
@@ -99,6 +103,17 @@ export function Calendar() {
         title="Calendar"
         actions={
           <>
+            <Menu
+              text="Holidays"
+              label="Public holidays"
+              items={[
+                { label: "View South Australian public holidays", onClick: () => setHolidays(true) },
+                {
+                  label: s.settings.pages.calendar.showHolidays ? "Hide holidays on calendar" : "Show holidays on calendar",
+                  onClick: () => s.updateSettings((st) => void (st.pages.calendar.showHolidays = !st.pages.calendar.showHolidays)),
+                },
+              ]}
+            />
             <Menu
               text="Connect"
               label="Connect a calendar or import events"
@@ -217,6 +232,7 @@ export function Calendar() {
       {edit && <EventEditor initial={edit.ev} occurrenceDate={edit.occ} onClose={() => setEdit(null)} />}
       {bdays && <BirthdaySync onClose={() => setBdays(false)} />}
       {ical && <AddIcal onClose={() => setIcal(false)} />}
+      {holidays && <HolidayList onClose={() => setHolidays(false)} />}
     </>
   );
 }
@@ -227,6 +243,7 @@ function useRange(from: Date, to: Date) {
   const contacts = useStore((s) => s.contacts);
   const showTasks = useStore((s) => s.settings.pages.calendar.showTasks);
   const showB = useStore((s) => s.settings.pages.calendar.showBirthdays);
+  const showH = useStore((s) => s.settings.pages.calendar.showHolidays);
   return useMemo(() => {
     const occ = occurrencesInRange(calendarEvents(useStore.getState()), from, to);
     const byDay = new Map<string, { occ: Occurrence[]; tasks: Task[] }>();
@@ -240,7 +257,7 @@ function useRange(from: Date, to: Date) {
     }
     if (showTasks) for (const t of live(tasks)) if (t.due) slot(t.due).tasks.push(t);
     return byDay;
-  }, [events, tasks, contacts, showTasks, showB, from.getTime(), to.getTime()]);
+  }, [events, tasks, contacts, showTasks, showB, showH, from.getTime(), to.getTime()]);
 }
 
 function MonthView({

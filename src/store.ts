@@ -95,7 +95,7 @@ export const DEFAULT_SETTINGS: Settings = {
         ["weather", "clock", "minical", "agenda", "mail", "tasks", "notes", "localEvents", "birthdays", "headlines", "sports"] as const
       ).map((id) => ({ id, visible: id !== "clock" })), // the clock stays available but starts hidden: the system clock shows the time
     },
-    calendar: { view: "week", showTasks: true, showBirthdays: true, dayStartHour: 7 },
+    calendar: { view: "week", showTasks: true, showBirthdays: true, showHolidays: true, dayStartHour: 7 },
     tasks: { showDone: false, groupBy: "day" },
     news: { layout: "list", showImages: false },
     notes: { layout: "board", size: "m", showArchived: false },

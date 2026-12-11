@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.30",
+    title: "Windows window controls and gamzapp links",
+    points: [
+      "Windows: minimise, maximise and close are now in the app, not a separate title bar. Drag the empty strip at the top to move the window.",
+      "Basketball fixtures: gamzapp.com links with sportFixId (any letter case) are accepted. Windows only.",
+    ],
+  },
+  {
     version: "0.3.29",
     title: "Basketball games on your calendar",
     points: [

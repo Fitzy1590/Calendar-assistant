@@ -17,6 +17,7 @@ import { useRecordNewInstallVersion, WhatsNew } from "./components/WhatsNew";
 import { ErrorAlert, ErrorBoundary, useFirstRunCheck } from "./components/Errors";
 import { NewsPlayerBar } from "./components/news/NewsPlayerBar";
 import { BrowserModeBanner } from "./components/BrowserModeBanner";
+import { WindowControls } from "./components/WindowControls";
 import { Home } from "./pages/Home";
 import { Calendar } from "./pages/Calendar";
 import { Email } from "./pages/Email";
@@ -228,6 +229,7 @@ export default function App() {
     <div className="app">
       <Sidebar />
       <main className="main">
+        <WindowControls />
         {narrow && (
           <div className="topbar">
             {barItems(s.settings.barOrder, s.settings.sidebar, availableTools())

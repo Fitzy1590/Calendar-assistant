@@ -44,6 +44,12 @@ describe("gamzBaseUrl", () => {
     expect(u.hash).toBe("");
     expect(u.searchParams.get("sportFixID")).toBe("abc");
   });
+  it("accepts any letter case of the fixture id key", () => {
+    const u = gamzBaseUrl("https://gamzapp.com/app/competition.aspx?sportFixId=de13-ab&sp=626&div=16035&sea=7694")!;
+    expect(u.searchParams.get("sportFixID")).toBe("de13-ab");
+    expect(u.searchParams.get("sportFixId")).toBeNull();
+    expect(u.searchParams.get("div")).toBe("16035");
+  });
   it("refuses other sites, http and links without a fixture id", () => {
     expect(gamzBaseUrl("https://evil.example/app/competition.aspx?sportFixID=abc")).toBeNull();
     expect(gamzBaseUrl("http://gamzapp.com/app/competition.aspx?sportFixID=abc")).toBeNull();

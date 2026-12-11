@@ -12,10 +12,7 @@ type Saved = { maximized: boolean; covered: boolean; x: number; y: number; w: nu
 let saved: Saved | null = null;
 
 export async function isFullscreen(): Promise<boolean> {
-  if (isTauri()) {
-    const { getCurrentWindow } = await import("@tauri-apps/api/window");
-    return !(await getCurrentWindow().isDecorated());
-  }
+  if (isTauri()) return saved !== null; // the window has no frame, so track our own state
   return !!document.fullscreenElement;
 }
 
@@ -27,7 +24,6 @@ export async function setFullscreen(on: boolean): Promise<void> {
       const covered = useStore.getState().settings.fullscreenCoverTaskbar;
       const [maximized, pos, size] = await Promise.all([w.isMaximized(), w.outerPosition(), w.outerSize()]);
       saved = { maximized, covered, x: pos.x, y: pos.y, w: size.width, h: size.height };
-      await w.setDecorations(false);
       if (covered) {
         if (maximized) await w.unmaximize();
         const m = await currentMonitor();
@@ -37,7 +33,6 @@ export async function setFullscreen(on: boolean): Promise<void> {
         }
       } else if (!maximized) await w.maximize();
     } else {
-      await w.setDecorations(true);
       const s = saved;
       saved = null;
       if (!s) return;

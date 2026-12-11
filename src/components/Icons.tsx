@@ -100,6 +100,24 @@ export const IPlus = (p: P) => (
     <path d="M12 5v14M5 12h14" />
   </S>
 );
+export const IMinimize = (p: P) => (
+  <S {...p}>
+    <path d="M5 12h14" />
+  </S>
+);
+
+export const IMaximize = (p: P) => (
+  <S {...p}>
+    <rect x="5" y="5" width="14" height="14" rx="1.5" />
+  </S>
+);
+
+export const IRestore = (p: P) => (
+  <S {...p}>
+    <path d="M8 8V5.5h10.5V16H16M5.5 8h10.5v10.5H5.5z" />
+  </S>
+);
+
 export const IX = (p: P) => (
   <S {...p}>
     <path d="M6 6l12 12M18 6 6 18" />

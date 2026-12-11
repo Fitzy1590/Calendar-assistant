@@ -573,6 +573,12 @@ a { color: inherit; }
 @media (max-width: 1400px) { .side .nav-item:not([aria-current="page"]) .nav-label-text { display: none; } .nav-item { padding: 0 11px; } }
 
 .main { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+/* Windows app only: the window has no system title bar, so minimise / maximise / close sit here */
+.winbar { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 4px 0 var(--pad); flex: none; user-select: none; }
+.winbar-drag { flex: 1; height: 100%; }
+.winbtn { display: grid; place-items: center; width: 36px; height: 26px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.winbtn:hover { color: var(--text); background: var(--surface-2); }
+.winbtn.close:hover { color: #fff; background: var(--bad); }
 .topbar {
   display: flex; /* phone widths only: the tools; on wide screens they sit in the .side row */ align-items: center; gap: 10px;
   padding: 12px var(--pad) 12px calc(var(--pad) + 8px);

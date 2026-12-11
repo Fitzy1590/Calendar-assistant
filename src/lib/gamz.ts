@@ -102,7 +102,13 @@ const norm = (s: string) =>
 export function gamzBaseUrl(raw: string): URL | null {
   try {
     const u = new URL(raw.trim());
-    if (u.protocol !== "https:" || !/(^|\.)gamzapp\.com$/.test(u.hostname) || !u.searchParams.get("sportFixID")) return null;
+    if (u.protocol !== "https:" || !/(^|\.)gamzapp\.com$/.test(u.hostname)) return null;
+    // query keys are case-insensitive on this site (sportFixId and sportFixID both work)
+    const key = [...u.searchParams.keys()].find((k) => k.toLowerCase() === "sportfixid");
+    const id = key ? u.searchParams.get(key) : null;
+    if (!key || !id) return null;
+    u.searchParams.delete(key);
+    u.searchParams.set("sportFixID", id);
     u.searchParams.delete("rd");
     u.hash = "";
     return u;

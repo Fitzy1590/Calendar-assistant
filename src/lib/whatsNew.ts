@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.32",
+    title: "Email date window and better unsubscribe",
+    points: [
+      "Email shows the past week by default. Change the From date to see older mail.",
+      "Unsubscribe now handles one-click senders and finds links in the message body. Windows only.",
+    ],
+  },
+  {
     version: "0.3.31",
     title: "Three new themes",
     points: [

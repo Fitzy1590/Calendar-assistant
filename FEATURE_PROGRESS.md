@@ -259,6 +259,11 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 - Accent tweaks so the contrast tests pass: Pastel #a855f7 (voted #C084FC was 2.5:1 against the page), Neumorphic #4a66ee, Deep Space #6064f0. Second accents (lavender, cyan, violet…) are not used: one accent per theme.
 - Not built: 3 OLED (stays blue), 6, 8, 14, 17, 18. Not verified: WebView2 (Chromium only), narrow phone width, every page in every theme (home page checked in all 11 + High contrast).
 
+## Notion Minimal, Linear Dark, Warm Editorial themes (2026-12-14): built, not yet released
+- Three themes added to the existing picker (Settings and top-bar Theme button), assistant `set_theme`, and `THEME_ACCENTS`; persisted in `settings.theme` like every theme; switch live, no reload (checked in Playwright at 1280 px).
+- Linear Dark: JetBrains Mono numerals, cyan accent. Warm Editorial: Instrument Serif/Merriweather headlines, mono numerals, coral accent. Fonts added to the `index.html` link. One accent per theme: indigo and emerald from the brief are not used as accents (emerald is the `--ok` colour).
+- Tests: `themes.test.ts` (AA contrast for all three). Not verified: WebView2, phone width, every page in the new themes. What's new entry: add at release.
+
 ## Fonts (2026-11-27): one family everywhere + Font setting, not yet released
 - `Settings.font` (`lib/fonts.ts`): plex (default), inter, outfit, atkinson, system, theme. App.tsx sets `--font-ui/--font-display/--font-num` on the root; "theme" removes the override. Tiles with live previews in the theme picker (Settings, and the top-bar Theme button).
 - Dates, times, counts and scores moved from `--font-mono` to `--font-num` (UI family + tabular figures). Real code (`.input.mono`, `pre.mono`, `.mono.code`) stays monospace.

@@ -211,6 +211,9 @@ export type ThemeName =
   | "dusk"
   | "mocha"
   | "terminal"
+  | "notion-minimal"
+  | "linear-dark"
+  | "warm-editorial"
   | "system";
 export type PageId =
   | "home"

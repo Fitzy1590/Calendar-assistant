@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.31",
+    title: "Three new themes",
+    points: [
+      "Notion Minimal, Linear Dark and Warm Editorial are in Settings → Theme (Show all themes). They switch instantly.",
+      "Windows only.",
+    ],
+  },
+  {
     version: "0.3.30",
     title: "Windows window controls and gamzapp links",
     points: [

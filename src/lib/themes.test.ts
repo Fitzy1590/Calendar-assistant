@@ -29,11 +29,13 @@ describe("theme tokens (read from styles.css)", () => {
       "ink",
       "lagoon",
       "lavender",
+      "linear-dark",
       "midnight",
       "mocha",
       "moss",
       "neumorphic",
       "nord",
+      "notion-minimal",
       "ocean",
       "oled",
       "paper",
@@ -48,6 +50,7 @@ describe("theme tokens (read from styles.css)", () => {
       "synthwave",
       "terminal",
       "tokyo",
+      "warm-editorial",
     ]);
   });
   for (const [name, t] of Object.entries(themes)) {

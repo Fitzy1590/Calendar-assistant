@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.34",
+    title: "Email messages fit the reading pane",
+    points: [
+      "Wide emails now shrink to fit the pane instead of being cut off on the right, and refit when you resize the window.",
+      "The mail list is a little narrower, so the message gets more room. Windows only.",
+    ],
+  },
+  {
     version: "0.3.33",
     title: "Android updates install in the app, plus phone fixes",
     points: [

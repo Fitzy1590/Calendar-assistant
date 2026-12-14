@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { imagesAllowed, mailDocument, sanitizeMailHtml, withoutViewportUnits } from "./html";
+import { fitZoom, imagesAllowed, mailDocument, sanitizeMailHtml, withoutViewportUnits } from "./html";
 
 describe("sanitizeMailHtml", () => {
   it("removes scripts, handlers, forms and frames", () => {
@@ -100,5 +100,14 @@ describe("imagesAllowed", () => {
     expect(imagesAllowed("block", ["a@b.com"], "a@b.com")).toBe(false);
     expect(imagesAllowed("trusted", ["A@B.com"], "a@b.com")).toBe(true);
     expect(imagesAllowed("trusted", ["x@y.com"], "a@b.com")).toBe(false);
+  });
+});
+
+describe("fitZoom", () => {
+  it("shrinks wide messages to the pane, never below half size", () => {
+    expect(fitZoom(700, 600)).toBe(0.85);
+    expect(fitZoom(500, 600)).toBe(1);
+    expect(fitZoom(2000, 600)).toBe(0.5);
+    expect(fitZoom(700, 0)).toBe(1);
   });
 });

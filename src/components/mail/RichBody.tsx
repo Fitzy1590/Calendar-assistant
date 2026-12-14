@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { mailDocument, sanitizeMailHtml } from "../../lib/mail/html";
+import { fitZoom, mailDocument, sanitizeMailHtml } from "../../lib/mail/html";
 import { openUrl } from "../../lib/platform";
 
 /**
@@ -37,6 +37,10 @@ export function RichBody({
       const fit = () => {
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(() => {
+          // a message wider than the pane (fixed 600-700 px layouts) is shrunk to fit instead of being cut off
+          d.body.style.zoom = "";
+          const z = fitZoom(d.documentElement.scrollWidth, frame.clientWidth);
+          if (z < 1) d.body.style.zoom = String(z);
           const h = Math.min(30000, Math.max(120, Math.ceil(d.body.getBoundingClientRect().height))); // capped: a message can never grow the frame without end
           setHeight((prev) => (Math.abs(prev - h) < 2 ? prev : h));
         });
@@ -45,6 +49,7 @@ export function RichBody({
       ro?.disconnect();
       ro = new ResizeObserver(fit);
       ro.observe(d.body);
+      ro.observe(frame); // the pane changes width when the window or the left menu is resized
       // links: only web, mail and phone links; they open outside the app
       d.addEventListener("click", (e) => {
         const a = (e.target as Element | null)?.closest?.("a[href]");

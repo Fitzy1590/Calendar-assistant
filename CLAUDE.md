@@ -115,6 +115,14 @@ src/lib/ical.ts + icalFeeds.ts + components/AddIcal.tsx   .ics import + iCal lin
 - Google/Outlook sync and OAuth details: `.claude/skills/calendar-api/SKILL.md` and
   `docs/GOOGLE_AND_OUTLOOK.md`.
 
+## Surgical guardrails
+
+<!-- Teammate notes go in HTML comments like this one: they cost no tokens when rendered. -->
+- Read a file before editing it. Minimal diffs (under 10 lines where possible); don't reformat untouched code.
+- No preamble in replies; no new abstractions nobody asked for.
+- Filter noisy output: `npm test 2>&1 | head -50`, `npx tsc --noEmit 2>&1 | head -50`, `npm run build 2>&1 | tail -20`.
+- Re-run only the failing test: `npx vitest run src/lib/<name>.test.ts`.
+
 ## Before finishing a change
 
 1. `npx tsc --noEmit` clean, `npm test` passing, `npm run build` succeeds, Prettier check clean.

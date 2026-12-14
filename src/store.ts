@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sports: [],
   teams: [],
   sportsApiKey: "",
+  digest: { enabled: true, from: 10, to: 14 },
   reminders: {
     events: true,
     birthdays: true,

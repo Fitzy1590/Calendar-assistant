@@ -5,6 +5,7 @@ import { applyPageOrder, barItems, pageOrder } from "../lib/topBar";
 import type { PageId } from "../types";
 import { live, useStore } from "../store";
 import { moveTo, nudge } from "../lib/order";
+import { hiddenPages } from "../lib/platform";
 import { shortcutLabel } from "../lib/shortcuts";
 import { needsAttention, useMail } from "../lib/mail/engine";
 import { upcomingReminders } from "../lib/reminders";
@@ -105,11 +106,13 @@ export function Sidebar() {
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const [typingIn, setTypingIn] = useState<string | null>(null); // a text box inside an item: don't start a drag from it
-  const items = barItems(s.settings.barOrder, s.settings.sidebar, availableTools()).filter((id) => !narrow || !id.startsWith("tool:"));
+  const items = barItems(s.settings.barOrder, s.settings.sidebar, availableTools(), hiddenPages()).filter(
+    (id) => !narrow || !id.startsWith("tool:"),
+  );
   const save = (ids: string[]) =>
     s.updateSettings((st) => {
       // on a phone only pages are listed: slot them into the full order so the tools keep theirs
-      const full = barItems(st.barOrder, st.sidebar, availableTools()).map((id) => ({ id }));
+      const full = barItems(st.barOrder, st.sidebar, availableTools(), hiddenPages()).map((id) => ({ id }));
       st.barOrder = narrow ? applyPageOrder(full, ids).map((x) => x.id) : ids;
       st.sidebar = applyPageOrder(st.sidebar, pageOrder(ids));
     });

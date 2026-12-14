@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { isFullscreen, setFullscreen, toggleFullscreen } from "./lib/fullscreen";
 import { isTyping, pageForKey } from "./lib/shortcuts";
 import { MailHost } from "./components/mail/OutboxBar";
-import { isTauri } from "./lib/platform";
+import { runDailyDigest } from "./lib/dailyDigest";
+import { hiddenPages, isTauri } from "./lib/platform";
 import { useStore } from "./store";
 import { Sidebar, useNarrow } from "./components/Sidebar";
 import { BarTool, availableTools } from "./components/BarTools";
@@ -111,6 +112,7 @@ function useBackground() {
           .then((n) => sh.notifyDrops && n.forEach((m) => notify("Price drop", m)))
           .catch(() => {});
       dailyBackups();
+      void runDailyDigest().catch(() => {});
       if (useStore.getState().settings.finance.enabled) void runFinanceAlerts().catch(() => {});
     };
     tickReminders();
@@ -155,7 +157,7 @@ function useKeyboardShortcuts() {
       }
       const page = pageForKey(
         e.key,
-        st.settings.sidebar.filter((x) => x.visible),
+        st.settings.sidebar.filter((x) => x.visible && !hiddenPages().includes(x.id)),
       );
       if (page) {
         e.preventDefault();
@@ -224,7 +226,7 @@ export default function App() {
   useRecordNewInstallVersion();
   if (!s.settings.onboarded) return <Wizard />;
   if (s.wizardSteps) return <WizardOverlay steps={s.wizardSteps} />;
-  const Page = PAGES[s.page] ?? Home;
+  const Page = (hiddenPages().includes(s.page) ? undefined : PAGES[s.page]) ?? Home;
   return (
     <div className="app">
       <Sidebar />
@@ -232,7 +234,7 @@ export default function App() {
         <WindowControls />
         {narrow && (
           <div className="topbar">
-            {barItems(s.settings.barOrder, s.settings.sidebar, availableTools())
+            {barItems(s.settings.barOrder, s.settings.sidebar, availableTools(), hiddenPages())
               .filter((id) => id.startsWith("tool:"))
               .map((id) => (id === "tool:spacer" ? <span key={id} style={{ flex: 1 }} /> : <BarTool key={id} id={id} />))}
           </div>

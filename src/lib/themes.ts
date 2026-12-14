@@ -91,6 +91,9 @@ export const THEME_ACCENTS: Record<string, string> = {
   dusk: "#d58cff",
   mocha: "#e0a15a",
   terminal: "#39ff7a",
+  "notion-minimal": "#e05a47",
+  "linear-dark": "#00f2fe",
+  "warm-editorial": "#e05a47",
 };
 
 /** The accent colour actually drawn: the high-contrast yellow, the person's own pick, or the theme's matching one. */

@@ -47,6 +47,8 @@ export function newer(a: string, b: string) {
   return false;
 }
 
+const SHA_DIGEST = /^sha256:[0-9a-f]{64}$/i;
+
 /** How to get a release onto this device, from GitHub's release JSON. Pure, so it is tested. */
 export function chooseDownload(
   rel: { html_url?: string; assets?: { name: string; browser_download_url: string; digest?: string }[] },
@@ -55,10 +57,11 @@ export function chooseDownload(
   const assets = rel.assets ?? [];
   if (android) {
     const apk = assets.find((a) => /\.apk$/i.test(a.name));
-    if (apk) return { via: "apk", url: apk.browser_download_url };
+    // with GitHub's checksum the app installs it itself; without one it only opens the link
+    if (apk) return { via: "apk", url: apk.browser_download_url, ...(SHA_DIGEST.test(apk.digest ?? "") ? { sha256: apk.digest } : {}) };
   } else {
     // Windows without a signed-update key: download the installer ourselves, but only when GitHub published its SHA-256
-    const exe = assets.find((a) => /-setup\.exe$/i.test(a.name) && /^sha256:[0-9a-f]{64}$/i.test(a.digest ?? ""));
+    const exe = assets.find((a) => /-setup\.exe$/i.test(a.name) && SHA_DIGEST.test(a.digest ?? ""));
     if (exe) return { via: "installer", url: exe.browser_download_url, sha256: exe.digest };
   }
   return { via: "page", url: rel.html_url || RELEASES_PAGE };
@@ -159,6 +162,7 @@ export async function installUpdate() {
     }
     return;
   }
+  if (st.via === "apk" && st.url && st.sha256 && apkBridge()) return installApk(st.version, st.url, st.sha256, st);
   if (st.via !== "updater") {
     if (st.url) await openUrl(st.url);
     return;
@@ -178,6 +182,43 @@ export async function installUpdate() {
   } catch (e) {
     set({ kind: "error", message: friendly(e) });
   }
+}
+
+type ApkEvent =
+  | { kind: "progress"; received: number; total?: number }
+  | { kind: "installing" }
+  | { kind: "permission" }
+  | { kind: "error"; message: string };
+
+/** What the Android installer's events mean for the update dialog. Pure, so it is tested. */
+export function apkState(version: string, d: ApkEvent, available: UpdateState): UpdateState {
+  switch (d.kind) {
+    case "progress":
+      return { kind: "downloading", version, received: d.received, total: d.total && d.total > 0 ? d.total : undefined };
+    case "installing":
+      return available; // Android's Install screen is up; if it is cancelled the update stays offered
+    case "permission":
+      return {
+        kind: "error",
+        message: "Allow Calendar Assistant to install apps in the settings screen that just opened, go back, then check for updates again.",
+      };
+    default:
+      return { kind: "error", message: d.message };
+  }
+}
+
+// the Kotlin side added by scripts/android-installer.mjs; absent in older APKs, which fall back to opening the link
+const apkBridge = () => (window as unknown as { CAApkInstaller?: { install(url: string, sha256: string): void } }).CAApkInstaller;
+
+function installApk(version: string, url: string, sha256: string, available: UpdateState) {
+  const on = (e: Event) => {
+    const d = (e as CustomEvent<ApkEvent>).detail;
+    set(apkState(version, d, available), d.kind === "installing" ? false : undefined);
+    if (d.kind !== "progress") window.removeEventListener("ca-apk", on);
+  };
+  window.addEventListener("ca-apk", on);
+  set({ kind: "downloading", version, received: 0 });
+  apkBridge()?.install(url, sha256);
 }
 
 export function skipVersion(version: string) {

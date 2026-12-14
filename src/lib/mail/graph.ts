@@ -13,7 +13,7 @@ export type GraphApi = (url: string, init?: RequestInit) => Promise<any>;
 
 const SELECT =
   "id,conversationId,subject,from,toRecipients,ccRecipients,receivedDateTime,isRead,bodyPreview,importance,inferenceClassification";
-const WANTED_HEADERS = ["list-unsubscribe", "list-id", "precedence", "auto-submitted"];
+const WANTED_HEADERS = ["list-unsubscribe", "list-unsubscribe-post", "list-id", "precedence", "auto-submitted"];
 
 const addr = (r: any): MailAddr => ({
   name: r?.emailAddress?.name || undefined,

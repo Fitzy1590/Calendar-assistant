@@ -236,6 +236,7 @@ pub fn summarize(uid: u32, seen: bool, header: &[u8], text: &[u8], fallback_ms: 
     let mut headers = BTreeMap::new();
     for k in [
         "list-unsubscribe",
+        "list-unsubscribe-post",
         "list-id",
         "precedence",
         "auto-submitted",

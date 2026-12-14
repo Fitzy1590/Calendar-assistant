@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { format, formatDistanceToNowStrict, isToday } from "date-fns";
+import { format, formatDistanceToNowStrict, isToday, subDays } from "date-fns";
 import { useStore } from "../store";
 import { PageHead } from "../components/ui";
 import { ILeft, IPlus, ISync } from "../components/Icons";
@@ -11,7 +11,8 @@ import { RichBody } from "../components/mail/RichBody";
 import { imagesAllowed } from "../lib/mail/html";
 import { readableText } from "../lib/mail/readable";
 import { isSnoozed } from "../lib/mail/followups";
-import { groupRows, initials, searchMail, tone } from "../lib/mail/mailUi";
+import { ymd } from "../lib/util";
+import { groupRows, inWindow, initials, searchMail, tone } from "../lib/mail/mailUi";
 import { newMail } from "../lib/mail/composeStore";
 import { MailContextMenu } from "../components/mail/MailContextMenu";
 import { BUCKET_LABEL } from "../lib/mail/classify";
@@ -52,12 +53,14 @@ const when = (t: number) => (isToday(t) ? format(t, "h:mm a") : formatDistanceTo
 
 export function Email() {
   const s = useStore();
-  const { messages, syncing, error, selectedId, tab, progress, lastResult } = useMail();
+  const { messages: all, syncing, error, selectedId, tab, progress, lastResult } = useMail();
   const [view, setView] = useState<View>("important");
   const [ctx, setCtx] = useState<{ m: MailMessage; x: number; y: number } | null>(null);
   const [fileFor, setFileFor] = useState<MailMessage | null>(null);
   const [datesFor, setDatesFor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [from, setFrom] = useState(() => ymd(subDays(new Date(), 7))); // default: the past week
+  const messages = useMemo(() => inWindow(all, from), [all, from]);
   const [reading, setReading] = useState(false); // phones: a message open full screen
   const [body, setBody] = useState<{ id: string; text: string; html?: string; loading: boolean } | null>(null);
   const [showPics, setShowPics] = useState<string | null>(null); // a message you chose to show pictures for, once
@@ -173,7 +176,7 @@ export function Email() {
       </>
     );
 
-  const billCount = unpaidBills(messages).length;
+  const billCount = unpaidBills(all).length;
   const sync = (
     <button
       className="btn icon"
@@ -331,6 +334,16 @@ export function Email() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          <label className="row" style={{ gap: 6, fontSize: 13 }}>
+            From
+            <input
+              className="input"
+              type="date"
+              value={from}
+              max={ymd(new Date())}
+              onChange={(e) => e.target.value && setFrom(e.target.value)}
+            />
+          </label>
           <button className="chip" aria-pressed={unreadOnly} onClick={() => setUnreadOnly((v) => !v)}>
             Unread only
           </button>
@@ -378,7 +391,13 @@ export function Email() {
             ))}
             {!shown.length && (
               <div className="empty">
-                {messages.length ? "Nothing here." : syncing ? "Fetching your mail…" : "No mail yet. Press Sync now."}
+                {messages.length
+                  ? "Nothing here."
+                  : all.length
+                    ? "No mail in this date range. Move the From date back."
+                    : syncing
+                      ? "Fetching your mail…"
+                      : "No mail yet. Press Sync now."}
               </div>
             )}
           </div>

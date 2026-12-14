@@ -1738,20 +1738,7 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .alert { border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
 .alert.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
 
-/* Email (Desk diary): folder rail, list and reader as three calm panes */
-@media (min-width: 901px) {
-  .mail.tabs { grid-template-columns: 176px minmax(280px, 340px) minmax(0, 1fr); gap: var(--sp-3); }
-  .mail.tabs .mail-folders.chips-row { grid-column: auto; flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; position: sticky; top: 0; }
-  .mail-folders .chip, .mail-folders .chip[aria-pressed="true"] {
-    justify-content: flex-start; width: 100%; min-height: 36px; padding: 0 10px; gap: 10px;
-    border: 0; border-radius: var(--radius); background: none; color: var(--muted); font-weight: 400;
-  }
-  .mail-folders .chip:hover { background: var(--surface-2); color: var(--text); }
-  .mail-folders .chip[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
-  .mail-folders .chip[aria-pressed="true"] .kdot { background: var(--k); }
-  .mail-folders .chip .mono { margin-left: auto; color: var(--muted); }
-  .mail-folders .chip[aria-pressed="true"] .faint { color: var(--muted); opacity: 1; }
-}
+/* Email: folder chips sit in one row above the list and reader (see .mail.tabs above) */
 .mail-row.unread, .mail-row[aria-selected="true"] { box-shadow: none; }
 .mail-row.unread { background: var(--surface); }
 .mail-row[aria-selected="true"] { background: var(--surface-2); }

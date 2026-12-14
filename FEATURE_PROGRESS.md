@@ -290,3 +290,7 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 
 | [x] | `lib/gamz.ts`: Settings → Sports → "Basketball fixtures (Gamz)" switch + fixture link + team name. The site has no API or .ics, so the round pages are read as HTML (current round, the one before, all later); your team's games become read-only calendar events (`gamz:<matchId>`) with court + venue as location, 60 min long; the court disappears from the site once a game is played so a known one is kept; finished games are only updated (result in notes), never added; moved/cancelled future games are removed; deleted ones stay deleted. Runs on open and every 3 h while on | `gamz.test.ts` (13, on real page snippets). Not yet seen in the Windows app; the 60 min length is a guess (the site shows no end time) |
 
+
+## Repo governance docs audit (2026-12-14)
+- [x] CLAUDE.md (under 200 lines), SPEC.md, FEATURE_PROGRESS.md, `.claude/settings.json` (concise style, deny list, Stop hook = `npm run build`), `.claude/rules/*.md` (all with `paths:`) already existed and match the code; added a "Surgical guardrails" section to CLAUDE.md.
+- Verified: `npx tsc --noEmit` clean, `npm test` 682/682 (74 files), `npm run build` ok.

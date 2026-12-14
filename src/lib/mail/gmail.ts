@@ -20,13 +20,14 @@ const META = [
   "Subject",
   "Date",
   "List-Unsubscribe",
+  "List-Unsubscribe-Post",
   "List-Id",
   "Precedence",
   "Auto-Submitted",
   "X-Priority",
   "Importance",
 ];
-const KEEP = ["list-unsubscribe", "list-id", "precedence", "auto-submitted"];
+const KEEP = ["list-unsubscribe", "list-unsubscribe-post", "list-id", "precedence", "auto-submitted"];
 
 const headerMap = (payload: any): Record<string, string> => {
   const h: Record<string, string> = {};

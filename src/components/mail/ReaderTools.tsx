@@ -4,8 +4,9 @@ import { toast, useStore } from "../../store";
 import { ask, parseSummary, summaryPrompt, type AiProvider } from "../../lib/mail/ai";
 import { allMessages } from "../../lib/mail/cache";
 import { openCompose, replyTo } from "../../lib/mail/composeStore";
+import { httpGet } from "../../lib/http";
 import { openUrl } from "../../lib/platform";
-import { unsubscribeDraft, unsubscribeFor } from "../../lib/mail/unsubscribe";
+import { postOneClick, unsubscribeDraft, unsubscribeFor } from "../../lib/mail/unsubscribe";
 import { snoozeMail } from "../../lib/mail/engine";
 import { snoozeOptions } from "../../lib/mail/followups";
 import { dateIdeas, type DateIdea } from "../../lib/mail/mailDates";
@@ -31,12 +32,22 @@ export function ReaderActions({ m }: { m: MailMessage }) {
       {unsub && (
         <button
           className="btn sm"
-          onClick={() => {
-            if (unsub.web) void openUrl(unsub.web).then(() => toast("Opened the unsubscribe page. Follow it to finish."));
-            else {
+          onClick={async () => {
+            const draft = () => {
               const d = unsubscribeDraft(unsub, m.accountId);
               if (d) openCompose(d);
-            }
+              return !!d;
+            };
+            if (unsub.oneClick && unsub.web && (await postOneClick(unsub.web, httpGet)))
+              return void toast("Unsubscribed. The sender accepted the request.");
+            if (unsub.web) {
+              try {
+                await openUrl(unsub.web);
+                toast("Opened the unsubscribe page. Follow it to finish.");
+              } catch {
+                if (!draft()) toast("Couldn't open the unsubscribe link.");
+              }
+            } else if (!draft()) toast("No working unsubscribe link in this email.");
           }}
         >
           Unsubscribe

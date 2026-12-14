@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupRows, initials, searchMail, tone } from "./mailUi";
+import { groupRows, inWindow, initials, searchMail, tone } from "./mailUi";
 import type { MailMessage } from "./types";
 
 const m = (p: Partial<MailMessage>) => ({ from: { address: "a@b.com" }, subject: "", preview: "", receivedAt: 0, ...p }) as MailMessage;
@@ -38,5 +38,13 @@ describe("email list helpers", () => {
       now,
     );
     expect(g.map((x) => x.label)).toEqual(["Today", "Yesterday", "Earlier"]);
+  });
+});
+
+describe("date window", () => {
+  it("keeps mail from the start of the From day, and shows all on a bad date", () => {
+    const rows = [m({ receivedAt: new Date("2026-12-07T00:00").getTime() }), m({ receivedAt: new Date("2026-12-06T23:59").getTime() })];
+    expect(inWindow(rows, "2026-12-07")).toHaveLength(1);
+    expect(inWindow(rows, "nope")).toHaveLength(2);
   });
 });

@@ -299,3 +299,9 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 ## Repo governance docs audit (2026-12-14)
 - [x] CLAUDE.md (under 200 lines), SPEC.md, FEATURE_PROGRESS.md, `.claude/settings.json` (concise style, deny list, Stop hook = `npm run build`), `.claude/rules/*.md` (all with `paths:`) already existed and match the code; added a "Surgical guardrails" section to CLAUDE.md.
 - Verified: `npx tsc --noEmit` clean, `npm test` 682/682 (74 files), `npm run build` ok.
+
+## Android parity pass (2026-12-14): built, not released
+- Finance hidden on Android (`hiddenPages()` in `lib/platform.ts`, applied in `barItems`, the menu, number keys and the page switch); Subscriptions stays. Theme, accent and font were already per device (not in `SHARED_KEYS`); a test now locks that and that no finance data enters the Drive sync file.
+- "Due today" group at the top of Reminders and a daily "due today" notification (`lib/dailyDigest.ts`, `settings.digest`, per device, default 10:00-14:00 local). Windows sends it when the app is open inside the window. Android also schedules the next 7 days with the OS (`@tauri-apps/plugin-notification` `Schedule.at`, inexact so no exact-alarm permission), refreshed every 15 min while the app runs.
+- Tests: `dailyDigest.test.ts` (4), `topBar.test.ts`, `driveSyncApp.test.ts`. Playwright at 412 px with an Android user agent: nav has no Finance, theme sheet and Reminders render.
+- NOT VERIFIED: scheduled notifications on a real Android device (permission prompt, delivery with the app closed), Drive sync PC<->phone with real Google.

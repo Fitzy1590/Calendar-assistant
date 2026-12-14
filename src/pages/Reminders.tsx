@@ -2,6 +2,7 @@ import { format, formatDistanceToNowStrict } from "date-fns";
 import { useState } from "react";
 import { useStore } from "../store";
 import { upcomingReminders, type Reminder } from "../lib/reminders";
+import { dueOn } from "../lib/dailyDigest";
 import { IBell, ICake, ICal, ITasks } from "../components/Icons";
 import { Menu, PageHead, Toggle } from "../components/ui";
 
@@ -13,7 +14,12 @@ export function Reminders() {
   const [range, setRange] = useState(14);
   const list = upcomingReminders(range);
   const set = (p: Partial<typeof r>) => s.updateSettings((st) => void Object.assign(st.reminders, p));
+  const dg = s.settings.digest;
+  const setDg = (p: Partial<typeof dg>) => s.updateSettings((st) => void Object.assign(st.digest, p));
+  const hours = Array.from({ length: 24 }, (_, h) => h);
+  const hourLabel = (h: number) => format(new Date(2000, 0, 1, h), s.settings.clock24 ? "HH:00" : "h a");
   const groups: [string, Reminder[]][] = [
+    ["Due today", dueOn(upcomingReminders(1), new Date(), new Date())],
     ["Due now", list.filter((x) => x.at.getTime() <= Date.now())],
     ["Coming up", list.filter((x) => x.at.getTime() > Date.now())],
   ];
@@ -51,6 +57,40 @@ export function Reminders() {
           <span className="row">
             <Toggle checked={r.desktopNotifications} onChange={(v) => set({ desktopNotifications: v })} label="Notifications" /> Pop-up
             notifications
+          </span>
+          <span className="row" style={{ flexWrap: "wrap" }}>
+            <Toggle checked={dg.enabled} onChange={(v) => setDg({ enabled: v })} label="Daily due-today notification" /> Daily summary
+            between
+            <select
+              className="input"
+              style={{ width: 90 }}
+              aria-label="Window opens"
+              value={dg.from}
+              onChange={(e) => setDg({ from: +e.target.value, to: Math.max(dg.to, +e.target.value + 1) })}
+            >
+              {hours.slice(0, 23).map((h) => (
+                <option key={h} value={h}>
+                  {hourLabel(h)}
+                </option>
+              ))}
+            </select>
+            and
+            <select
+              className="input"
+              style={{ width: 90 }}
+              aria-label="Window closes"
+              value={dg.to}
+              onChange={(e) => setDg({ to: +e.target.value })}
+            >
+              {hours
+                .filter((h) => h > dg.from)
+                .map((h) => (
+                  <option key={h} value={h}>
+                    {hourLabel(h)}
+                  </option>
+                ))}
+            </select>
+            <span className="faint">this device only</span>
           </span>
           <label className="row">
             Show next

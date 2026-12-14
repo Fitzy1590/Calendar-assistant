@@ -4,8 +4,8 @@
  * new (a page turned on, a tool added in a later version) in its default place at the end.
  * `pages` is the menu list from settings (hidden pages are left out); `tools` are the tools available here.
  */
-export function barItems(order: string[], pages: { id: string; visible: boolean }[], tools: string[]): string[] {
-  const defaults = [...pages.filter((p) => p.visible).map((p) => p.id), ...tools];
+export function barItems(order: string[], pages: { id: string; visible: boolean }[], tools: string[], hidden: string[] = []): string[] {
+  const defaults = [...pages.filter((p) => p.visible && !hidden.includes(p.id)).map((p) => p.id), ...tools];
   const ok = new Set(defaults);
   const seen = new Set<string>();
   const out: string[] = [];

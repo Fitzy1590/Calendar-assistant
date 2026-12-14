@@ -1740,7 +1740,7 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 
 /* Email (Desk diary): folder rail, list and reader as three calm panes */
 @media (min-width: 901px) {
-  .mail.tabs { grid-template-columns: 196px minmax(300px, 400px) minmax(0, 1fr); gap: var(--sp-3); }
+  .mail.tabs { grid-template-columns: 176px minmax(280px, 340px) minmax(0, 1fr); gap: var(--sp-3); }
   .mail.tabs .mail-folders.chips-row { grid-column: auto; flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; position: sticky; top: 0; }
   .mail-folders .chip, .mail-folders .chip[aria-pressed="true"] {
     justify-content: flex-start; width: 100%; min-height: 36px; padding: 0 10px; gap: 10px;

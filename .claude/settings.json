@@ -43,9 +43,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && out=$(npm run build 2>&1) || { printf '%s\\n' \"$out\" | head -50 1>&2; exit 2; }",
-            "timeout": 180,
-            "statusMessage": "Building"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && out=$(npm run build 2>&1) || { printf '%s\\n' \"$out\" | head -50 1>&2; exit 2; }; out=$(npm test 2>&1) || { printf '%s\\n' \"$out\" | head -50 1>&2; exit 2; }",
+            "timeout": 300,
+            "statusMessage": "Building and testing"
           }
         ]
       }

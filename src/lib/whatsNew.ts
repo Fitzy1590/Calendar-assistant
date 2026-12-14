@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.33",
+    title: "Android updates install in the app, plus phone fixes",
+    points: [
+      "On Android, Download update now downloads the new version inside the app, checks it, and opens Android's install screen.",
+      "The first time, Android asks you to allow Calendar Assistant to install apps.",
+      "On Android the Finance page is hidden (it is Windows only), and a due-today reminder notification was added.",
+    ],
+  },
+  {
     version: "0.3.32",
     title: "Email date window and better unsubscribe",
     points: [

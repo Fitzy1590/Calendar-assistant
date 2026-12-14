@@ -22,7 +22,7 @@ Use a new, higher version each time (`v0.2.1`, `v0.3.0` …).
 * **Windows** checks for a new release when it starts (and every 12 hours), shows what's new, and installs
   with **Update and restart**, or by itself if *Install updates automatically* is on. Settings → Updates
   has **Check for updates now**.
-* **Android** checks the same way and downloads the new APK; Android asks you to confirm the install.
+* **Android** checks the same way, downloads the new APK inside the app (checked against GitHub's SHA-256) and hands it to Android's installer; Android asks you to confirm the install. The first time, it sends you to the "Install unknown apps" setting to allow Calendar Assistant. Updates only install over the old app when both use the signing key below.
 * Updates come from the newest GitHub Release, so publish a new version tag to ship one.
 
 ### Automatic updates without a key (Windows)

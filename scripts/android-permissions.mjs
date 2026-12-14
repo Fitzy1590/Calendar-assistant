@@ -9,6 +9,7 @@ const perms = [
   "android.permission.ACCESS_COARSE_LOCATION", // "near me" shopping searches and weather
   "android.permission.ACCESS_FINE_LOCATION",
   "android.permission.POST_NOTIFICATIONS", // reminders
+  "android.permission.REQUEST_INSTALL_PACKAGES", // in-app updates hand the downloaded APK to Android's installer
 ];
 for (const p of perms) {
   if (!xml.includes(`"${p}"`)) xml = xml.replace(/<application/, `<uses-permission android:name="${p}" />\n    <application`);

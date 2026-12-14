@@ -262,6 +262,8 @@ export interface Settings {
   sports: string[];
   teams: FavTeam[];
   sportsApiKey: string;
+  /** "Due today" notification, per device (not in the synced reminders block, so each device keeps its own marker). */
+  digest: { enabled: boolean; from: number; to: number; last?: string };
   reminders: {
     events: boolean;
     birthdays: boolean;

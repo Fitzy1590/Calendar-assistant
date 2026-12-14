@@ -8,6 +8,10 @@ const pages = [
 ];
 
 describe("barItems", () => {
+  it("leaves out pages hidden on this device even when visible in settings", () => {
+    expect(barItems([], pages, ["tool:add"], ["calendar"])).toEqual(["home", "tool:add"]);
+    expect(barItems(["calendar", "home"], pages, [], ["calendar"])).toEqual(["home"]);
+  });
   it("defaults to pages then tools", () => {
     expect(barItems([], pages, ["tool:theme", "tool:add"])).toEqual(["home", "calendar", "tool:theme", "tool:add"]);
   });

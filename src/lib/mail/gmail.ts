@@ -1,7 +1,7 @@
 import { decodeWords, parseAddrList, unescapeSnippet } from "./headers";
 import type { InboxSync, MailProvider, SyncProgress } from "./provider";
 import { htmlToText } from "./text";
-import type { RawMail } from "./types";
+import type { MailAttachment, RawMail } from "./types";
 
 /**
  * Gmail adapter (read-only, scope gmail.readonly). Takes an injected API function like graph.ts, so it is tested
@@ -178,12 +178,33 @@ export function htmlOf(payload: any): string | undefined {
   return html.length ? html.join("\n") : undefined;
 }
 
+/** Attached files in the MIME tree (parts with a file name and an attachment id). Inline pictures (with a Content-ID) are left out. */
+export function attachmentsOf(payload: any): MailAttachment[] {
+  const out: MailAttachment[] = [];
+  const walk = (p: any) => {
+    if (!p) return;
+    const hdr = (n: string) => String((p.headers ?? []).find((h: any) => String(h.name).toLowerCase() === n)?.value ?? "");
+    const inline = /^\s*inline/i.test(hdr("content-disposition")) && !!hdr("content-id");
+    if (p.filename && p.body?.attachmentId && !inline)
+      out.push({ id: p.body.attachmentId, name: p.filename, mime: p.mimeType || "", size: Number(p.body.size) || 0 });
+    for (const c of p.parts ?? []) walk(c);
+  };
+  walk(payload);
+  return out;
+}
+
 export const gmailProvider = (api: GmailApi): MailProvider => ({
   sync: (account, onProgress) => syncGmail(api, account, 30, onProgress),
   bodyText: async (id) => bodyOf((await api(`${GMAIL}/messages/${id}?format=full`))?.payload),
   bodyFull: async (id) => {
     const payload = (await api(`${GMAIL}/messages/${id}?format=full`))?.payload;
     return { text: bodyOf(payload), html: htmlOf(payload) };
+  },
+  attachments: async (id) => attachmentsOf((await api(`${GMAIL}/messages/${id}?format=full`))?.payload),
+  attachmentData: async (id, aid) => {
+    const j = await api(`${GMAIL}/messages/${id}/attachments/${encodeURIComponent(aid)}`);
+    if (!j?.data) throw new Error("Gmail did not send this attachment.");
+    return Uint8Array.from(atob(String(j.data).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
   },
 });
 

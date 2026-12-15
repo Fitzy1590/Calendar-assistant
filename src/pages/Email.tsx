@@ -7,6 +7,7 @@ import { Bills } from "../components/mail/Bills";
 import { FolderRuleDialog } from "../components/mail/FolderRuleDialog";
 import { HandlePanel } from "../components/mail/HandlePanel";
 import { ReaderActions, ReaderTools } from "../components/mail/ReaderTools";
+import { Attachments } from "../components/mail/Attachments";
 import { RichBody } from "../components/mail/RichBody";
 import { imagesAllowed } from "../lib/mail/html";
 import { readableText } from "../lib/mail/readable";
@@ -525,6 +526,7 @@ export function Email() {
                     </>
                   );
                 })()}
+                <Attachments m={selected} acct={s.settings.mail.accounts.find((a) => a.id === selected.accountId)} />
                 <ReaderTools
                   m={selected}
                   showDates={datesFor === selected.id || (selected.bucket !== "subscriptions" && selected.bucket !== "spam")}

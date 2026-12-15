@@ -1,6 +1,6 @@
 import { htmlToText } from "./text";
 import type { InboxSync, MailProvider, SyncProgress } from "./provider";
-import type { MailAddr, RawMail } from "./types";
+import type { MailAddr, MailAttachment, RawMail } from "./types";
 
 /**
  * Microsoft Graph (Outlook / Hotmail) mail adapter. Read-only for now (scope Mail.Read).
@@ -133,6 +133,27 @@ export async function fetchBodyFull(api: GraphApi, providerId: string): Promise<
   return b.contentType === "html" ? { text: htmlToText(content), html: content } : { text: content.trim() };
 }
 
+const fromB64 = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+
+/** Files attached to a message. Inline pictures and attached messages / links are left out. */
+export async function fetchAttachments(api: GraphApi, providerId: string): Promise<MailAttachment[]> {
+  const j = await api(`${GRAPH}/me/messages/${providerId}/attachments?$select=id,name,contentType,size,isInline`);
+  return (j?.value ?? [])
+    .filter((a: any) => a["@odata.type"] === "#microsoft.graph.fileAttachment" && !a.isInline)
+    .map((a: any) => ({
+      id: String(a.id),
+      name: String(a.name || "attachment"),
+      mime: String(a.contentType || ""),
+      size: Number(a.size) || 0,
+    }));
+}
+
+export async function fetchAttachmentData(api: GraphApi, providerId: string, attachmentId: string): Promise<Uint8Array> {
+  const j = await api(`${GRAPH}/me/messages/${providerId}/attachments/${encodeURIComponent(attachmentId)}`);
+  if (!j?.contentBytes) throw new Error("Outlook did not send this attachment.");
+  return fromB64(String(j.contentBytes));
+}
+
 /** The signed-in person's address and name. */
 export async function fetchProfile(api: GraphApi): Promise<{ address: string; name: string }> {
   const j = await api(`${GRAPH}/me?$select=mail,userPrincipalName,displayName`);
@@ -143,4 +164,6 @@ export const graphProvider = (api: GraphApi): MailProvider => ({
   sync: (account, onProgress) => syncInbox(api, account, 30, onProgress),
   bodyText: (id) => fetchBodyText(api, id),
   bodyFull: (id) => fetchBodyFull(api, id),
+  attachments: (id) => fetchAttachments(api, id),
+  attachmentData: (id, aid) => fetchAttachmentData(api, id, aid),
 });

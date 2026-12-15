@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchBodyFull, fetchBodyText, syncInbox, type GraphApi } from "./graph";
+import { fetchAttachmentData, fetchAttachments, fetchBodyFull, fetchBodyText, syncInbox, type GraphApi } from "./graph";
 
 /** A tiny fake Graph: an inbox with delta bookmarks, $batch headers and message bodies. */
 function fakeGraph() {
@@ -139,5 +139,36 @@ describe("big inbox", () => {
     expect(r.upserts).toHaveLength(PAGES * 50);
     expect(r.deltaLink).toBe("https://graph.test/delta/1");
     expect(seen.length).toBeGreaterThan(PAGES);
+  });
+});
+
+describe("attachments", () => {
+  it("lists file attachments only, and downloads their bytes", async () => {
+    const api: GraphApi = async (url) =>
+      url.includes("/attachments?")
+        ? {
+            value: [
+              {
+                "@odata.type": "#microsoft.graph.fileAttachment",
+                id: "a1",
+                name: "bill.pdf",
+                contentType: "application/pdf",
+                size: 2048,
+                isInline: false,
+              },
+              {
+                "@odata.type": "#microsoft.graph.fileAttachment",
+                id: "a2",
+                name: "logo.png",
+                contentType: "image/png",
+                size: 5,
+                isInline: true,
+              },
+              { "@odata.type": "#microsoft.graph.itemAttachment", id: "a3", name: "fwd", size: 9 },
+            ],
+          }
+        : { contentBytes: btoa("hi") };
+    expect(await fetchAttachments(api, "m1")).toEqual([{ id: "a1", name: "bill.pdf", mime: "application/pdf", size: 2048 }]);
+    expect(Array.from(await fetchAttachmentData(api, "m1", "a1"))).toEqual([104, 105]);
   });
 });

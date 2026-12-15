@@ -93,6 +93,12 @@ export function sanitizeMailHtml(raw: string, allowImages: boolean): RichMail {
   return { html, blockedImages: run.blocked, links: run.links };
 }
 
+/** Zoom that fits a message wider than its pane (1 = no change). Never below 0.5, so text stays readable. */
+export function fitZoom(contentWidth: number, availWidth: number): number {
+  if (!(contentWidth > availWidth) || !(availWidth > 0)) return 1;
+  return Math.max(0.5, Math.floor((availWidth / contentWidth) * 100) / 100);
+}
+
 /** The page the sandboxed frame shows. Its policy lets nothing run, and loads pictures only when allowed. */
 export function mailDocument(cleanHtml: string, allowImages: boolean): string {
   const csp = `default-src 'none'; style-src 'unsafe-inline'; img-src data:${allowImages ? " https:" : ""}`;

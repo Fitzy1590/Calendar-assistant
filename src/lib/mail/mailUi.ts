@@ -45,3 +45,9 @@ export function groupRows(rows: MailMessage[], now = Date.now()): MailGroup[] {
   }
   return out;
 }
+
+/** Mail received on or after the local day `from` (yyyy-MM-dd). A bad date shows everything. */
+export function inWindow(rows: MailMessage[], from: string): MailMessage[] {
+  const t = new Date(from + "T00:00").getTime();
+  return Number.isNaN(t) ? rows : rows.filter((m) => m.receivedAt >= t);
+}

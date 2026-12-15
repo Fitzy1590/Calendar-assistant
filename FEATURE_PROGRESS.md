@@ -146,6 +146,7 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 | [x] | `email.ts`: Gmail, Outlook (Graph), `.ics`/pasted-email extraction, conflict detection | B1; manual: Import dialog lists candidates with conflict tags |
 | [x] | `shopping.ts`: OSM store search, Claude price compare, JSON-LD price extraction, trends | `npx vitest run src/lib/shopping.test.ts` (7) |
 | [x] | `sync.ts` + `server/sync-server.mjs`: LWW relay, offline queue, force sync, heartbeat, shared prefs, RSVP pages | `node --check server/sync-server.mjs`; manual: two devices, change appears on the other |
+| [~] | Android in-app update: `scripts/android/ApkInstaller.kt` (download, SHA-256, package check, Android installer) wired by `scripts/android-installer.mjs` + `REQUEST_INSTALL_PACKAGES`; JS side in `updates.ts` (`apkState`). NOT VERIFIED on a real phone (permission screen, install prompt, signing-key match, R8 keep) | `npx vitest run src/lib/updates.test.ts` (6); CI Android job compiles the Kotlin |
 | [x] | `updates.ts`: Tauri updater (Windows) / GitHub Releases (Android) | `npx vitest run src/lib/updates.test.ts` (1) |
 | [x] | `assistant.ts` / `actions.ts`: local intent parser + Claude tool use | nlp tests (routing cases in `nlp.test.ts`) |
 | [x] | Assistant chat: "annual leave from 19 Dec to 3 Jan" adds ONE multi-day all-day event (timed spans stay one per day); rename "those days"; "delete all X"; clean-up commands ("remove the duplicate annual leave events", "make annual leave one event" joins single days, "remove all non-birthday and sporting events for December"); "undo the last N actions" (`journal.ts`, in-memory, records only). Old leftover sentence-titled events are removed by clean-up | `assistantRange.test.ts`; not checked in the running app or in Claude/Gemini mode |
@@ -259,6 +260,11 @@ Windows side and the shared engine first; Android joins next. Every stage also n
 - Accent tweaks so the contrast tests pass: Pastel #a855f7 (voted #C084FC was 2.5:1 against the page), Neumorphic #4a66ee, Deep Space #6064f0. Second accents (lavender, cyan, violet…) are not used: one accent per theme.
 - Not built: 3 OLED (stays blue), 6, 8, 14, 17, 18. Not verified: WebView2 (Chromium only), narrow phone width, every page in every theme (home page checked in all 11 + High contrast).
 
+## Notion Minimal, Linear Dark, Warm Editorial themes (2026-12-14): built, not yet released
+- Three themes added to the existing picker (Settings and top-bar Theme button), assistant `set_theme`, and `THEME_ACCENTS`; persisted in `settings.theme` like every theme; switch live, no reload (checked in Playwright at 1280 px).
+- Linear Dark: JetBrains Mono numerals, cyan accent. Warm Editorial: Instrument Serif/Merriweather headlines, mono numerals, coral accent. Fonts added to the `index.html` link. One accent per theme: indigo and emerald from the brief are not used as accents (emerald is the `--ok` colour).
+- Tests: `themes.test.ts` (AA contrast for all three). Not verified: WebView2, phone width, every page in the new themes. What's new entry: add at release.
+
 ## Fonts (2026-11-27): one family everywhere + Font setting, not yet released
 - `Settings.font` (`lib/fonts.ts`): plex (default), inter, outfit, atkinson, system, theme. App.tsx sets `--font-ui/--font-display/--font-num` on the root; "theme" removes the override. Tiles with live previews in the theme picker (Settings, and the top-bar Theme button).
 - Dates, times, counts and scores moved from `--font-mono` to `--font-num` (UI family + tabular figures). Real code (`.input.mono`, `pre.mono`, `.mono.code`) stays monospace.
@@ -290,3 +296,13 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 
 | [x] | `lib/gamz.ts`: Settings → Sports → "Basketball fixtures (Gamz)" switch + fixture link + team name. The site has no API or .ics, so the round pages are read as HTML (current round, the one before, all later); your team's games become read-only calendar events (`gamz:<matchId>`) with court + venue as location, 60 min long; the court disappears from the site once a game is played so a known one is kept; finished games are only updated (result in notes), never added; moved/cancelled future games are removed; deleted ones stay deleted. Runs on open and every 3 h while on | `gamz.test.ts` (13, on real page snippets). Not yet seen in the Windows app; the 60 min length is a guess (the site shows no end time) |
 
+
+## Repo governance docs audit (2026-12-14)
+- [x] CLAUDE.md (under 200 lines), SPEC.md, FEATURE_PROGRESS.md, `.claude/settings.json` (concise style, deny list, Stop hook = `npm run build`), `.claude/rules/*.md` (all with `paths:`) already existed and match the code; added a "Surgical guardrails" section to CLAUDE.md.
+- Verified: `npx tsc --noEmit` clean, `npm test` 682/682 (74 files), `npm run build` ok.
+
+## Android parity pass (2026-12-14): built, not released
+- Finance hidden on Android (`hiddenPages()` in `lib/platform.ts`, applied in `barItems`, the menu, number keys and the page switch); Subscriptions stays. Theme, accent and font were already per device (not in `SHARED_KEYS`); a test now locks that and that no finance data enters the Drive sync file.
+- "Due today" group at the top of Reminders and a daily "due today" notification (`lib/dailyDigest.ts`, `settings.digest`, per device, default 10:00-14:00 local). Windows sends it when the app is open inside the window. Android also schedules the next 7 days with the OS (`@tauri-apps/plugin-notification` `Schedule.at`, inexact so no exact-alarm permission), refreshed every 15 min while the app runs.
+- Tests: `dailyDigest.test.ts` (4), `topBar.test.ts`, `driveSyncApp.test.ts`. Playwright at 412 px with an Android user agent: nav has no Finance, theme sheet and Reminders render.
+- NOT VERIFIED: scheduled notifications on a real Android device (permission prompt, delivery with the app closed), Drive sync PC<->phone with real Google.

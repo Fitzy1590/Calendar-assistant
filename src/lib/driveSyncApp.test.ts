@@ -67,4 +67,15 @@ describe("Drive sync against the real store", () => {
     await driveSyncOnce(drive.api, storeAdapter(), { peers: {} });
     expect((useStore.getState().events as any)[ev.id].title).toBe("Edited here");
   });
+  it("never puts finance data or per-device look settings in the sync file", async () => {
+    useStore.getState().updateSettings((s) => {
+      s.theme = "midnight";
+      s.finance.enabled = true;
+    });
+    useStore.getState().upsert("tasks", { title: "x", done: false, priority: "med" });
+    const drive = fakeDrive();
+    await driveSyncOnce(drive.api, storeAdapter(), { peers: {} });
+    const body = [...drive.files.values()][0].body;
+    expect(body).not.toMatch(/finance|midnight|"theme"|"accent"|"font"/i);
+  });
 });

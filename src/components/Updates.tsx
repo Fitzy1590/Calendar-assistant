@@ -15,8 +15,8 @@ function Progress() {
         <div style={{ height: "100%", width: `${pct ?? 30}%`, background: "var(--accent)", transition: "width .2s" }} />
       </div>
       <span className="muted" style={{ fontSize: 12.5 }}>
-        Downloading {(st.received / 1048576).toFixed(1)} MB{st.total ? ` of ${(st.total / 1048576).toFixed(1)} MB` : ""}… the app restarts
-        when it's installed.
+        Downloading {(st.received / 1048576).toFixed(1)} MB{st.total ? ` of ${(st.total / 1048576).toFixed(1)} MB` : ""}…{" "}
+        {isAndroid() ? "Android asks you to confirm when it's ready." : "the app restarts when it's installed."}
       </span>
     </div>
   );

@@ -13,6 +13,52 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.36",
+    title: "Tighter pages, sync status by the button",
+    points: [
+      "Page headers use less vertical space, so more of each page shows.",
+      "Email sync status now sits next to the sync button, and you can drag to resize the mail list. Windows only.",
+    ],
+  },
+  {
+    version: "0.3.35",
+    title: "Email folder chips back on top",
+    points: ["The email category chips sit above the list and the reader again, so they stay in one place. Windows only."],
+  },
+  {
+    version: "0.3.34",
+    title: "Email messages fit the reading pane",
+    points: [
+      "Wide emails now shrink to fit the pane instead of being cut off on the right, and refit when you resize the window.",
+      "The mail list is a little narrower, so the message gets more room. Windows only.",
+    ],
+  },
+  {
+    version: "0.3.33",
+    title: "Android updates install in the app, plus phone fixes",
+    points: [
+      "On Android, Download update now downloads the new version inside the app, checks it, and opens Android's install screen.",
+      "The first time, Android asks you to allow Calendar Assistant to install apps.",
+      "On Android the Finance page is hidden (it is Windows only), and a due-today reminder notification was added.",
+    ],
+  },
+  {
+    version: "0.3.32",
+    title: "Email date window and better unsubscribe",
+    points: [
+      "Email shows the past week by default. Change the From date to see older mail.",
+      "Unsubscribe now handles one-click senders and finds links in the message body. Windows only.",
+    ],
+  },
+  {
+    version: "0.3.31",
+    title: "Three new themes",
+    points: [
+      "Notion Minimal, Linear Dark and Warm Editorial are in Settings → Theme (Show all themes). They switch instantly.",
+      "Windows only.",
+    ],
+  },
+  {
     version: "0.3.30",
     title: "Windows window controls and gamzapp links",
     points: [

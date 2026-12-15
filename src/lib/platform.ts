@@ -2,6 +2,8 @@
 
 export const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const isAndroid = () => /android/i.test(navigator.userAgent);
+/** Pages that have no place on this device: Finance needs the Windows-only encrypted vault. */
+export const hiddenPages = (): string[] => (isAndroid() ? ["finance"] : []);
 /**
  * Browser mode: the Windows app serving itself to the normal web browser on this PC because WebView2
  * isn't usable (see src-tauri/src/browser_mode.rs). Same features as the browser build, plus a repair button.

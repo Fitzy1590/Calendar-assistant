@@ -15,9 +15,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     version: "0.3.35",
     title: "Email folder chips back on top",
-    points: [
-      "The email category chips sit above the list and the reader again, so they stay in one place. Windows only.",
-    ],
+    points: ["The email category chips sit above the list and the reader again, so they stay in one place. Windows only."],
   },
   {
     version: "0.3.34",

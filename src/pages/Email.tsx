@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { format, formatDistanceToNowStrict, isToday, subDays } from "date-fns";
 import { useStore } from "../store";
 import { PageHead } from "../components/ui";
@@ -51,10 +51,51 @@ const MAX_HTML = 600_000; // longer HTML is shown as text instead
 
 const when = (t: number) => (isToday(t) ? format(t, "h:mm a") : formatDistanceToNowStrict(t, { addSuffix: true }));
 
+const MAIL_W_KEY = "ca-mail-list-width"; // per device, like the theme: never synced
+const MAIL_W_MIN = 280;
+const MAIL_W_MAX = 720;
+const MAIL_W_DEFAULT = 400;
+function loadListW(): number {
+  try {
+    const n = Number(localStorage.getItem(MAIL_W_KEY));
+    return n >= MAIL_W_MIN && n <= MAIL_W_MAX ? n : MAIL_W_DEFAULT;
+  } catch {
+    return MAIL_W_DEFAULT;
+  }
+}
+
 export function Email() {
   const s = useStore();
   const { messages: all, syncing, error, selectedId, tab, progress, lastResult } = useMail();
   const [view, setView] = useState<View>("important");
+  const [listW, setListW] = useState(loadListW);
+  const saveListW = (w: number) => {
+    const v = Math.round(Math.min(MAIL_W_MAX, Math.max(MAIL_W_MIN, w)));
+    setListW(v);
+    try {
+      localStorage.setItem(MAIL_W_KEY, String(v));
+    } catch {
+      /* private mode: width just won't persist */
+    }
+  };
+  const startResize = (e: PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const x0 = e.clientX;
+    const w0 = listW;
+    const move = (ev: globalThis.PointerEvent) => saveListW(w0 + ev.clientX - x0);
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const resizeKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const d = e.key === "ArrowLeft" ? -24 : e.key === "ArrowRight" ? 24 : 0;
+    if (d) (e.preventDefault(), saveListW(listW + d));
+    else if (e.key === "Home") (e.preventDefault(), saveListW(MAIL_W_MIN));
+    else if (e.key === "End") (e.preventDefault(), saveListW(MAIL_W_MAX));
+  };
   const [ctx, setCtx] = useState<{ m: MailMessage; x: number; y: number } | null>(null);
   const [fileFor, setFileFor] = useState<MailMessage | null>(null);
   const [datesFor, setDatesFor] = useState<string | null>(null);
@@ -318,8 +359,16 @@ export function Email() {
   return (
     <>
       <div className={"mail-page" + (reading ? " reading" : "")}>
-        <PageHead title="Email" sub={accounts.map((a) => a.address).join(", ")} actions={sync} />
-        {syncStatus}
+        <PageHead
+          title="Email"
+          sub={accounts.map((a) => a.address).join(", ")}
+          actions={
+            <>
+              {syncStatus}
+              {sync}
+            </>
+          }
+        />
         {error && (
           <div role="alert" style={{ color: "var(--bad)", fontSize: 13, marginBottom: 8 }}>
             {error}
@@ -348,58 +397,73 @@ export function Email() {
             Unread only
           </button>
         </div>
-        <div className="mail tabs">
+        <div className="mail tabs" style={{ "--mail-list-w": `${listW}px` } as CSSProperties}>
           {folderNav}
-          <div className="mail-list card" role="listbox" aria-label={`${viewLabel} messages`} ref={listRef} onKeyDown={onKey}>
-            {groups.map((g) => (
-              <div key={g.label} role="group" aria-label={g.label}>
-                <div className="mail-day eyebrow" aria-hidden="true">
-                  {g.label}
-                </div>
-                {g.rows.map((m) => (
-                  <div
-                    key={m.id}
-                    data-id={m.id}
-                    role="option"
-                    aria-selected={m.id === selectedId}
-                    tabIndex={m.id === selectedId || (!selectedId && m.id === shown[0]?.id) ? 0 : -1}
-                    className={`mail-row k-${m.bucket}` + (m.isRead || m.dismissed ? "" : " unread")}
-                    aria-label={`${m.from.name || m.from.address}, ${m.subject}, ${when(m.receivedAt)}${m.isRead ? "" : ", unread"}${m.important ? ", important" : ""}`}
-                    onClick={() => (useMail.setState({ selectedId: m.id }), setReading(true))}
-                    onKeyDown={(e) => e.key === "Enter" && (useMail.setState({ selectedId: m.id }), setReading(true))}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      useMail.setState({ selectedId: m.id });
-                      setCtx({ m, x: e.clientX, y: e.clientY });
-                    }}
-                  >
-                    <span className={"avatar tone" + tone(m.from.address)} aria-hidden="true">
-                      {initials(m.from.name, m.from.address)}
-                    </span>
-                    <span className="mail-from ellipsis">{m.from.name || m.from.address}</span>
-                    <span className="when faint mono" style={{ fontSize: 11 }}>
-                      {when(m.receivedAt)}
-                    </span>
-                    <span className="mail-subject ellipsis">{m.subject}</span>
-                    <span className="muted ellipsis mail-preview">
-                      {m.bucket !== "inbox" && VIEW_KEY[view] !== m.bucket ? <span className="bk">{BUCKET_LABEL[m.bucket]}</span> : null}{" "}
-                      {m.preview}
-                    </span>
+          <div className="mail-list-wrap">
+            <div className="mail-list card" role="listbox" aria-label={`${viewLabel} messages`} ref={listRef} onKeyDown={onKey}>
+              {groups.map((g) => (
+                <div key={g.label} role="group" aria-label={g.label}>
+                  <div className="mail-day eyebrow" aria-hidden="true">
+                    {g.label}
                   </div>
-                ))}
-              </div>
-            ))}
-            {!shown.length && (
-              <div className="empty">
-                {messages.length
-                  ? "Nothing here."
-                  : all.length
-                    ? "No mail in this date range. Move the From date back."
-                    : syncing
-                      ? "Fetching your mail…"
-                      : "No mail yet. Press Sync now."}
-              </div>
-            )}
+                  {g.rows.map((m) => (
+                    <div
+                      key={m.id}
+                      data-id={m.id}
+                      role="option"
+                      aria-selected={m.id === selectedId}
+                      tabIndex={m.id === selectedId || (!selectedId && m.id === shown[0]?.id) ? 0 : -1}
+                      className={`mail-row k-${m.bucket}` + (m.isRead || m.dismissed ? "" : " unread")}
+                      aria-label={`${m.from.name || m.from.address}, ${m.subject}, ${when(m.receivedAt)}${m.isRead ? "" : ", unread"}${m.important ? ", important" : ""}`}
+                      onClick={() => (useMail.setState({ selectedId: m.id }), setReading(true))}
+                      onKeyDown={(e) => e.key === "Enter" && (useMail.setState({ selectedId: m.id }), setReading(true))}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        useMail.setState({ selectedId: m.id });
+                        setCtx({ m, x: e.clientX, y: e.clientY });
+                      }}
+                    >
+                      <span className={"avatar tone" + tone(m.from.address)} aria-hidden="true">
+                        {initials(m.from.name, m.from.address)}
+                      </span>
+                      <span className="mail-from ellipsis">{m.from.name || m.from.address}</span>
+                      <span className="when faint mono" style={{ fontSize: 11 }}>
+                        {when(m.receivedAt)}
+                      </span>
+                      <span className="mail-subject ellipsis">{m.subject}</span>
+                      <span className="muted ellipsis mail-preview">
+                        {m.bucket !== "inbox" && VIEW_KEY[view] !== m.bucket ? <span className="bk">{BUCKET_LABEL[m.bucket]}</span> : null}{" "}
+                        {m.preview}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              {!shown.length && (
+                <div className="empty">
+                  {messages.length
+                    ? "Nothing here."
+                    : all.length
+                      ? "No mail in this date range. Move the From date back."
+                      : syncing
+                        ? "Fetching your mail…"
+                        : "No mail yet. Press Sync now."}
+                </div>
+              )}
+            </div>
+            <div
+              className="mail-resize"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize message list (drag, or use Left and Right arrows)"
+              aria-valuemin={MAIL_W_MIN}
+              aria-valuemax={MAIL_W_MAX}
+              aria-valuenow={listW}
+              tabIndex={0}
+              onPointerDown={startResize}
+              onKeyDown={resizeKey}
+              onDoubleClick={() => saveListW(MAIL_W_DEFAULT)}
+            />
           </div>
           <article className="mail-reader card" aria-live="polite">
             <button className="btn sm ghost reader-back" onClick={() => setReading(false)}>

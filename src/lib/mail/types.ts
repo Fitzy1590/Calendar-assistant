@@ -87,6 +87,14 @@ export interface MailFolder {
   name: string;
 }
 
+/** A file attached to a message. Listed and downloaded on demand; never cached or synced. */
+export interface MailAttachment {
+  id: string; // the provider's id for it
+  name: string;
+  mime: string;
+  size: number; // bytes
+}
+
 /** A message as the provider adapter returns it, before sorting. */
 export type RawMail = Omit<MailMessage, "bucket" | "important" | "reasons">;
 

@@ -107,6 +107,30 @@ export async function saveFile(name: string, text: string, type = "application/j
   return `Downloaded ${name}.`;
 }
 
+/** Save raw bytes (a mail attachment) where the person chooses: "Save as" in the apps, a download in a browser. "" = cancelled. */
+export async function saveBytes(name: string, data: Uint8Array, mime = "application/octet-stream"): Promise<string> {
+  if (isTauri()) {
+    try {
+      const { save } = await import("@tauri-apps/plugin-dialog");
+      const { writeFile } = await import("@tauri-apps/plugin-fs");
+      const ext = name.includes(".") ? name.split(".").pop()! : "";
+      const path = await save({ defaultPath: name, filters: ext ? [{ name: ext.toUpperCase(), extensions: [ext] }] : undefined });
+      if (!path) return "";
+      await writeFile(path, data);
+      return `Saved ${name}.`;
+    } catch (e) {
+      throw new Error(`Couldn't save the file: ${(e as Error)?.message ?? String(e)}`.slice(0, 200));
+    }
+  }
+  const url = URL.createObjectURL(new Blob([data as BlobPart], { type: mime }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return `Downloaded ${name}.`;
+}
+
 export const backupFileName = () => `calendar-assistant-backup-${format(new Date(), "yyyy-MM-dd")}.json`;
 
 /** Every collection and your settings, as one file you choose the place for. Keys and secrets are blanked (see makeBackup). */

@@ -306,3 +306,5 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - "Due today" group at the top of Reminders and a daily "due today" notification (`lib/dailyDigest.ts`, `settings.digest`, per device, default 10:00-14:00 local). Windows sends it when the app is open inside the window. Android also schedules the next 7 days with the OS (`@tauri-apps/plugin-notification` `Schedule.at`, inexact so no exact-alarm permission), refreshed every 15 min while the app runs.
 - Tests: `dailyDigest.test.ts` (4), `topBar.test.ts`, `driveSyncApp.test.ts`. Playwright at 412 px with an Android user agent: nav has no Finance, theme sheet and Reminders render.
 - NOT VERIFIED: scheduled notifications on a real Android device (permission prompt, delivery with the app closed), Drive sync PC<->phone with real Google.
+
+- Received attachments (Outlook Graph + Gmail): listed under the message with name and size, saved on press (`Attachments.tsx`, `saveBytes`). Fetched on demand, never cached or synced. IMAP not done (needs Rust MIME parsing in `imap_core.rs`). Inline `cid:` pictures not shown yet.

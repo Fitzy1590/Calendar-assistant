@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyOf, GMAIL, htmlOf, gmailProvider, mapGmail, syncGmail, type GmailApi } from "./gmail";
+import { attachmentsOf, bodyOf, GMAIL, htmlOf, gmailProvider, mapGmail, syncGmail, type GmailApi } from "./gmail";
 
 const b64 = (s: string) =>
   btoa(String.fromCharCode(...new TextEncoder().encode(s)))
@@ -137,5 +137,27 @@ describe("Gmail sync", () => {
   it("bodyText reads the full message", async () => {
     const api: GmailApi = async () => ({ payload: { mimeType: "text/plain", body: { data: b64("Amount due $12") } } });
     expect(await gmailProvider(api).bodyText("1")).toBe("Amount due $12");
+  });
+});
+
+describe("attachmentsOf", () => {
+  it("finds named parts with an attachment id and skips inline pictures", () => {
+    const payload = {
+      mimeType: "multipart/mixed",
+      parts: [
+        { mimeType: "text/plain", body: { data: "aGk" } },
+        { mimeType: "application/pdf", filename: "bill.pdf", body: { attachmentId: "x1", size: 1234 } },
+        {
+          mimeType: "image/png",
+          filename: "logo.png",
+          headers: [
+            { name: "Content-Disposition", value: "inline" },
+            { name: "Content-ID", value: "<c1>" },
+          ],
+          body: { attachmentId: "x2", size: 5 },
+        },
+      ],
+    };
+    expect(attachmentsOf(payload)).toEqual([{ id: "x1", name: "bill.pdf", mime: "application/pdf", size: 1234 }]);
   });
 });

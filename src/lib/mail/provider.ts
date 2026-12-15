@@ -1,4 +1,4 @@
-import type { RawMail } from "./types";
+import type { MailAttachment, RawMail } from "./types";
 
 /** What a provider hands the engine after looking at one account. */
 export interface InboxSync {
@@ -19,4 +19,7 @@ export interface MailProvider {
   bodyText(providerId: string): Promise<string>;
   /** The message as text and, when the provider has it, as HTML (for the rich view). IMAP gives text only for now. */
   bodyFull?(providerId: string): Promise<{ text: string; html?: string }>;
+  /** Files attached to the message (not inline pictures). Only providers that can fetch them define this. */
+  attachments?(providerId: string): Promise<MailAttachment[]>;
+  attachmentData?(providerId: string, attachmentId: string): Promise<Uint8Array>;
 }

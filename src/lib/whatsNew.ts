@@ -13,6 +13,11 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.39",
+    title: "PDF viewer",
+    points: ["PDF email attachments now open inside the app, with page and zoom controls and a Save a copy button. Windows only."],
+  },
+  {
     version: "0.3.38",
     title: "Email attachments",
     points: ["Received email now shows its attachments, and you can save them. Works for Outlook, Hotmail and Gmail. Windows only."],

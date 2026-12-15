@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.36",
+    title: "Tighter pages, sync status by the button",
+    points: [
+      "Page headers use less vertical space, so more of each page shows.",
+      "Email sync status now sits next to the sync button, and you can drag to resize the mail list. Windows only.",
+    ],
+  },
+  {
     version: "0.3.35",
     title: "Email folder chips back on top",
     points: ["The email category chips sit above the list and the reader again, so they stay in one place. Windows only."],

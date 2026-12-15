@@ -471,9 +471,11 @@ export function Email() {
             </button>
             {selected ? (
               <div className="stack">
-                <ReaderActions m={selected} />
                 <header className="reader-head">
-                  <h2 style={{ margin: 0 }}>{selected.subject}</h2>
+                  <div className="reader-top">
+                    <h2 style={{ margin: 0 }}>{selected.subject}</h2>
+                    <ReaderActions m={selected} />
+                  </div>
                   <dl className="reader-meta" style={{ margin: 0 }}>
                     <dt>From</dt>
                     <dd>
@@ -501,19 +503,6 @@ export function Email() {
                     imagesAllowed(s.settings.mail.images, s.settings.mail.trustedImageSenders, selected.from.address);
                   return (
                     <>
-                      {mine?.html && (
-                        <div className="seg" role="group" aria-label="How to show this message" style={{ width: "fit-content" }}>
-                          {(["rich", "plain"] as const).map((v) => (
-                            <button
-                              key={v}
-                              aria-pressed={(v === "rich") === rich}
-                              onClick={() => s.updateSettings((x) => void (x.mail.view = v))}
-                            >
-                              {v === "rich" ? "Rich" : "Plain"}
-                            </button>
-                          ))}
-                        </div>
-                      )}
                       {rich ? (
                         <RichBody
                           html={mine!.html!}

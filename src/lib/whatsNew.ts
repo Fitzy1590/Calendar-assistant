@@ -13,6 +13,11 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.38",
+    title: "Email attachments",
+    points: ["Received email now shows its attachments, and you can save them. Works for Outlook, Hotmail and Gmail. Windows only."],
+  },
+  {
     version: "0.3.37",
     title: "Cleaner email reader",
     points: ["The email reader no longer has a Rich/Plain toggle, and the reply buttons moved to the top right. Windows only."],

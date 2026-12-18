@@ -308,3 +308,7 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - NOT VERIFIED: scheduled notifications on a real Android device (permission prompt, delivery with the app closed), Drive sync PC<->phone with real Google.
 
 - Received attachments (Outlook Graph + Gmail): listed under the message with name and size, saved on press (`Attachments.tsx`, `saveBytes`). Fetched on demand, never cached or synced. IMAP not done (needs Rust MIME parsing in `imap_core.rs`). Inline `cid:` pictures not shown yet.
+
+## 14-style visual engine (Windows): Phase 1 done 2026-12-18, awaiting vote
+- Done: audit, `.claude/rules/ui-hud.md` (taste → unslop → impeccable), `theme-engine.md` note, `settings.json` (`model: opusplan`, `.next` deny), SPEC.md section. Subagents already `haiku`; Stop hook already builds and tests.
+- Not done: all 14 themes, picker grouping, tests. Phase 2 starts after the vote in SPEC.md.

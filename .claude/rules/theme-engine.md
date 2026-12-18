@@ -9,3 +9,4 @@ paths: ["src/styles.css", "src/lib/themes.ts", "src/lib/themes.test.ts", "src/co
 - `themes.test.ts` enforces AA text/muted/status contrast and accent button/outline contrast; fix the colour, not the test.
 - Switching is instant: new themes set `transition: none`. The top-bar `ThemeSwitcher` opens the same `ThemePicker` as Settings.
 - Fonts come from the `index.html` Google Fonts link; effect themes fall back to system fonts.
+- 14-style pack (SPEC.md, "14-style visual engine"): same mechanism, no new provider. The `snap()` requirement = `transition: none !important` on `[data-theme]` (see the suite rules in `styles.css`). Active theme persists in `settings.theme` (zustand persist, localStorage; Tauri webview storage), applied by `useTheme()` before first paint.

@@ -299,4 +299,4 @@ Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Corporate Memphis,
 - Not applicable here: `.next`/Next.js; `.github/workflows/**` stays untouched (CLAUDE.md boundary).
 
 ## Vote (record here)
-- [ ] A Build all 14 as new themes (tokens first)  - [ ] B Skip ones that duplicate existing (Tokyo, Nord, Graphite, Arcade)  - [ ] C Tokens-only for 8 colour-led styles; layout styles later
+- [ ] A Build all 14 as new themes (tokens first)  - [x] B (voted 2026-12-18) Skip ones that duplicate existing (Tokyo, Nord, Graphite, Arcade)  - [ ] C Tokens-only for 8 colour-led styles; layout styles later

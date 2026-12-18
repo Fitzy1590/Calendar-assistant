@@ -68,6 +68,16 @@ export const THEMES: { id: ThemeName; name: string; group: "light" | "dark" | "o
   { id: "synthwave", name: "Retro Synthwave", group: "other" },
   { id: "neumorphic", name: "Neumorphic", group: "other" },
   { id: "arcade", name: "Arcade 16-bit", group: "other" },
+  { id: "artdeco", name: "Art Deco", group: "other" },
+  { id: "solarpunk", name: "Solarpunk", group: "other" },
+  { id: "her", name: "Her OS1", group: "other" },
+  { id: "pulsememphis", name: "Pulse Memphis", group: "other" },
+  { id: "pulseisotype", name: "Pulse Isotype", group: "other" },
+  { id: "spaceage", name: "Space Age", group: "other" },
+  { id: "isotype", name: "Isotype", group: "other" },
+  { id: "bento", name: "Bento Grid", group: "other" },
+  { id: "corpmemphis", name: "Corporate Memphis", group: "other" },
+  { id: "swiss", name: "Swiss International", group: "other" },
 ];
 /** The themes offered first: two or three per group, with high contrast for accessibility. The rest sit behind "Show all themes". */
 const CURATED: ThemeName[] = ["paper", "sand", "porcelain", "ink", "dusk", "graphite", "midnight", "contrast"];

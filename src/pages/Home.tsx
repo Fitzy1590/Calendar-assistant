@@ -19,6 +19,7 @@ import { openUrl } from "../lib/platform";
 import { MiniCalendar } from "../components/MiniCalendar";
 import { ICake, IDrop, IPin, WeatherIcon } from "../components/Icons";
 import { PageHead, Toggle } from "../components/ui";
+import { Pictogram } from "../components/Pictogram";
 import { MailWidget } from "../components/mail/MailWidget";
 import { STEP_NAMES } from "./Wizard";
 
@@ -139,6 +140,15 @@ export function Home() {
           </div>
         }
       />
+      {(s.settings.theme === "isotype" || s.settings.theme === "pulseisotype") && (
+        <Pictogram
+          counts={[
+            { label: "Events", total: eventsToday },
+            { label: "Tasks due", total: tasksDue },
+            { label: "Bills", total: bills.length },
+          ]}
+        />
+      )}
       <NextUp />
       {s.settings.setupSkipped.length > 0 && (
         <div className="card row" style={{ marginBottom: 16, justifyContent: "space-between" }}>

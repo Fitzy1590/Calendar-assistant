@@ -213,6 +213,16 @@ export type ThemeName =
   | "terminal"
   | "notion-minimal"
   | "linear-dark"
+  | "artdeco"
+  | "solarpunk"
+  | "her"
+  | "pulsememphis"
+  | "pulseisotype"
+  | "spaceage"
+  | "isotype"
+  | "bento"
+  | "corpmemphis"
+  | "swiss"
   | "warm-editorial"
   | "system";
 export type PageId =

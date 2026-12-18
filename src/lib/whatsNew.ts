@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.40",
+    title: "Ten new looks",
+    points: [
+      "New themes: Art Deco, Solarpunk, Her OS1, Space Age, Isotype, Bento Grid, Corporate Memphis, Pulse Memphis, Pulse Isotype and Swiss. Pick one from the palette button. Windows only.",
+      "Isotype themes show today's events, tasks and bills as rows of marks; Bento rearranges the Home cards.",
+    ],
+  },
+  {
     version: "0.3.39",
     title: "PDF viewer",
     points: ["PDF email attachments now open inside the app, with page and zoom controls and a Save a copy button. Windows only."],

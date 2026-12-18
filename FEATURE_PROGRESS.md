@@ -308,3 +308,10 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - NOT VERIFIED: scheduled notifications on a real Android device (permission prompt, delivery with the app closed), Drive sync PC<->phone with real Google.
 
 - Received attachments (Outlook Graph + Gmail): listed under the message with name and size, saved on press (`Attachments.tsx`, `saveBytes`). Fetched on demand, never cached or synced. IMAP not done (needs Rust MIME parsing in `imap_core.rs`). Inline `cid:` pictures not shown yet.
+
+## 14-style visual engine (Windows): Phase 1 done 2026-12-18, awaiting vote
+- Done: audit, `.claude/rules/ui-hud.md` (taste → unslop → impeccable), `theme-engine.md` note, `settings.json` (`model: opusplan`, `.next` deny), SPEC.md section. Subagents already `haiku`; Stop hook already builds and tests.
+- Not done: all 14 themes, picker grouping, tests. Phase 2 starts after the vote in SPEC.md.
+- Phase 2 (option B, voted 2026-12-18): 10 new themes built as token blocks + small style rules: artdeco, solarpunk, her, pulsememphis, pulseisotype (dark); spaceage, isotype, bento, corpmemphis, swiss (light). Skipped as duplicates: Tokyo, Nordic Slate, Dark Industrial, Neo-Brutalist. Picker group "Other"; assistant `set_theme` enum; 0 ms switching; Pulse themes pulse the today cell only when motion is allowed. Checks: `themes.test.ts` (193), full `npm test` (750), tsc, Prettier; 6 themes screenshot-checked on the setup screen only.
+- NOT DONE: Isotype pictogram arrays, Bento variable-span layout, Pulse live gauges (components, not tokens); full-app screenshots at 412 px; What's new entry (add at release); fonts (Outfit/Inter only; no Space Grotesk/JetBrains per-theme pairing).
+- Layout pieces (2026-12-18): `Pictogram.tsx` + `lib/pictogram.ts` (Isotype/Pulse Isotype Home marks, `pictogram.test.ts`), Bento Home spans in CSS, Pulse pulse on today cell and last mark (motion-safe). Checked with Playwright at 1280/412 px on empty data only. What's new 0.3.40. Live gauges not built.

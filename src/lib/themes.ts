@@ -94,6 +94,16 @@ export const THEME_ACCENTS: Record<string, string> = {
   "notion-minimal": "#e05a47",
   "linear-dark": "#00f2fe",
   "warm-editorial": "#e05a47",
+  artdeco: "#d4af37",
+  solarpunk: "#10b981",
+  her: "#e2725b",
+  pulsememphis: "#ff4da6",
+  pulseisotype: "#22d3a0",
+  spaceage: "#e8410f",
+  isotype: "#c8321e",
+  bento: "#0f766e",
+  corpmemphis: "#3b5bdb",
+  swiss: "#e10600",
 };
 
 /** The accent colour actually drawn: the high-contrast yellow, the person's own pick, or the theme's matching one. */

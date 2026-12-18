@@ -274,3 +274,29 @@ I1 parser (upload only) + I2 Upload tab. No Sync Google button, no token move, n
 ## Vote (record here)
 - [x] 1 Option A (recommended), voted 2026-12-02, no tweaks: plan defaults in "Conflicts to decide" apply
 - [ ] 2 Option B
+
+---
+
+# 14-style visual engine (Windows): Phase 1 spec, awaiting vote
+
+Status: Phase 1 only. No app code written. Requested 2026-12-18.
+
+## Audit
+- Engine exists (see "20-theme suite"): `[data-theme]` token blocks in `styles.css`, `ThemeName`, `THEME_ACCENTS`, `ThemeSwitcher` + `ThemePicker`, contrast tests in `themes.test.ts`, persistence in `settings.theme`. Repo is Vite + React, no Next.js, no Tailwind: **extend, no new provider, no `lib/themeEngine.ts`/`viewSettings.ts` duplicate** unless you want a thin wrapper.
+- 0 ms switching already holds for suite themes (`transition: none`). Reload-free: `useTheme()` sets `dataset.theme`.
+- Existing near-matches: Tokyo Midnight Cyber = `tokyo`; Nordic Slate = `nord`/`slate`; Dark Industrial = `graphite`; Neo-Brutalist = `arcade` (hard shadows). Duplicates are the vote question.
+
+## The 14 styles
+Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Corporate Memphis, Dark Industrial, Pulse Memphis, Pulse Isotype, Swiss International Grid, Nordic Slate Minimal, Tokyo Midnight Cyber, Neo-Brutalist. Hex values as given in the request.
+
+## Conflicts to decide
+- Not themeable by colour alone: Isotype/Pulse Isotype (pictogram arrays), Bento (variable-span layout), Pulse (animated gauges) need components and layout rules, not just tokens. Plan: tokens first, then per-style layout/components in Phase 3.
+- `calendar-ui.md` limits glow/gradients/pulse to named themes: Pulse Memphis, Pulse Isotype, Space Age would be added to that list. Animated pulse must stop under `prefers-reduced-motion`.
+- AA contrast: every style is tested; accent text auto-adjusts (`accentText`) where a spec colour fails.
+- Fonts bundled locally, no CDN.
+- Picker: ~45 themes total, so group by family and add the 14 as a "Styles" group.
+- Requested tooling: `claude plugin install` is not runnable here; skills `unslop`, `taste` (design-taste-frontend) and `impeccable` are already available to Claude in this environment. Rule file: `.claude/rules/ui-hud.md`.
+- Not applicable here: `.next`/Next.js; `.github/workflows/**` stays untouched (CLAUDE.md boundary).
+
+## Vote (record here)
+- [ ] A Build all 14 as new themes (tokens first)  - [x] B (voted 2026-12-18) Skip ones that duplicate existing (Tokyo, Nord, Graphite, Arcade)  - [ ] C Tokens-only for 8 colour-led styles; layout styles later

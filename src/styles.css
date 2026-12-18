@@ -1955,3 +1955,21 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
   @keyframes pack-pulse { 0%, 100% { box-shadow: inset 0 0 0 2px var(--accent); } 50% { box-shadow: inset 0 0 0 2px var(--line-strong); } }
   [data-theme="pulsememphis"] .month .cell.today, [data-theme="pulseisotype"] .month .cell.today { animation: pack-pulse 2.4s ease-in-out infinite; }
 }
+/* Isotype marks (Pictogram.tsx) */
+.picto { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.picto-row { display: flex; align-items: center; gap: var(--sp-3); min-height: 32px; }
+.picto-label { flex: 0 0 96px; color: var(--muted); font: 600 13px var(--font-ui); }
+.picto-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text); font: 600 13px var(--font-num); }
+.picto-marks i { width: 16px; height: 16px; background: var(--accent); border-radius: 2px; }
+.picto-marks em { color: var(--faint); font-style: normal; font-weight: 400; }
+[data-theme="pulseisotype"] .picto-marks i:last-of-type { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="pulseisotype"] .picto-marks i:last-of-type { animation: pack-pulse 2.4s ease-in-out infinite; }
+}
+/* Bento: asymmetric spans on the Home grid (wide + narrow mix) */
+[data-theme="bento"] .home > .w-weather { grid-column: span 8; }
+[data-theme="bento"] .home > .w-agenda { grid-column: span 8; }
+[data-theme="bento"] .home > .w-tasks { grid-column: span 4; }
+[data-theme="bento"] .home > .w-mail { grid-column: span 6; }
+[data-theme="bento"] .home > .w-notes { grid-column: span 6; }
+@media (max-width: 900px) { [data-theme="bento"] .home > [class*="w-"] { grid-column: span 12; } }

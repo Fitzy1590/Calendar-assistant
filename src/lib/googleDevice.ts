@@ -112,7 +112,6 @@ const tauriPost: Post = async (url, form) => {
   });
   return { ok: r.ok, json: await r.json().catch(() => ({})) };
 };
-const sleep = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
 /** Android freezes timers while the browser is in front: also poll the moment the app comes back (or "Check now" is pressed). */
 export const POLL_NOW = "ca-device-poll-now";
 const sleepOrWake = (ms: number) =>

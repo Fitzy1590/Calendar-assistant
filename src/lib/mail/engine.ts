@@ -58,7 +58,10 @@ export const unpaidBills = (msgs: MailMessage[]) =>
 export const paidBills = (msgs: MailMessage[]) => msgs.filter((m) => m.bill && m.paid).sort((a, b) => (b.paidAt ?? 0) - (a.paidAt ?? 0));
 
 export async function refreshMail() {
-  useMail.setState({ messages: await allMessages() });
+  const messages = await allMessages();
+  useMail.setState({ messages });
+  // manual bills (BPAY / transfer) go to the encrypted finance vault so the Calendar can warn; a failure here never blocks mail
+  void import("./billsToFinance").then((m) => m.syncBillsToFinance(messages)).catch(() => undefined);
 }
 
 /** Up to 3 individual alerts; more become one summary. Pure. */

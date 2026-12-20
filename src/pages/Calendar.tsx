@@ -13,6 +13,7 @@ import {
   startOfYear,
   getWeek,
 } from "date-fns";
+import { ManualBillBadge, useManualBills } from "../components/finance/ManualBillCalendarOverlay";
 import { calendarEvents, isBirthdayEvent } from "../lib/birthdays";
 import { isHolidayEvent } from "../lib/holidays";
 import { HolidayList } from "../components/HolidayList";
@@ -276,6 +277,7 @@ function MonthView({
   const start = startOfWeek(startOfMonth(cursor), { weekStartsOn: ws });
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
   const data = useRange(start, addDays(start, 42));
+  const bills = useManualBills(start, addDays(start, 42));
   const wx = useForecast();
   const wxBy = new Map((wx.data?.daily ?? []).map((d) => [d.date, d]));
   const toggleTask = (t: Task) => s.upsert("tasks", { id: t.id, done: !t.done, doneAt: Date.now() });
@@ -323,6 +325,7 @@ function MonthView({
             const cell = data.get(k);
             const w = wxBy.get(k);
             const items = [...(cell?.occ ?? [])];
+            const due = bills.get(k) ?? [];
             return (
               <div
                 key={k}
@@ -359,6 +362,9 @@ function MonthView({
                     </span>
                   )}
                 </div>
+                {due.slice(0, 2).map((w) => (
+                  <ManualBillBadge key={w.id} w={w} />
+                ))}
                 {items.slice(0, 3).map((o) => (
                   <div
                     key={o.key}

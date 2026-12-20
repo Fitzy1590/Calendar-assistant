@@ -13,6 +13,10 @@ import { toast, useStore } from "../../store";
 import { OverviewTile } from "./FinanceOverview";
 import { BalanceTile, ChecksTile, MonthsTile, PeopleTile } from "./FinanceInsights";
 import { FoundTile, GoalsTile, TransactionsTile } from "./FinanceMore";
+import { BillCountdownHUD } from "./BillCountdownHUD";
+import { CommitmentsTile, PriceHikeTile, TaxVaultTile } from "./FinanceMoney";
+import { SpendingBreakdown } from "./SpendingBreakdown";
+import { SubscriptionGrid } from "./SubscriptionGrid";
 
 type Data = ReturnType<typeof useFinanceData>;
 type Form =
@@ -155,6 +159,7 @@ export function FinanceDashboard({ data }: { data: Data }) {
       )}
       <div className="fin-grid">
         <OverviewTile data={data} />
+        <BillCountdownHUD data={data} />
         <section className="card fin-wide" aria-label="Projected balance">
           <div className="fin-head">
             <h2>Projected balance</h2>
@@ -310,6 +315,7 @@ export function FinanceDashboard({ data }: { data: Data }) {
               <b>{a.name}</b> {a.kind === "trial" ? "trial ends" : "renews"} {format(fromYmd(a.date), "EEE d MMM")} for {fmtCents(a.cents)}.
             </div>
           ))}
+          <SubscriptionGrid subs={subs} />
           {subs.length === 0 && (
             <div className="muted">No subscriptions yet. Add one, or copy the ones found by a bank statement scan.</div>
           )}
@@ -426,6 +432,10 @@ export function FinanceDashboard({ data }: { data: Data }) {
         </section>
         <GoalsTile data={data} />
         <FoundTile data={data} />
+        <CommitmentsTile data={data} />
+        <PriceHikeTile data={data} />
+        <SpendingBreakdown rows={data.txns} />
+        <TaxVaultTile data={data} />
         <TransactionsTile data={data} />
         <BalanceTile data={data} />
         <MonthsTile data={data} />

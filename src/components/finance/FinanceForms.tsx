@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Field, Modal } from "../ui";
 import { parseCents } from "../../lib/finance/money";
-import type { BudgetRow, Every, FinAccount, Goal, Schedule } from "../../lib/finance/types";
+import type { BudgetRow, Every, FinAccount, Goal, PayMethod, Schedule } from "../../lib/finance/types";
 import type { SubRecord } from "../../lib/finance/subscriptionTracker";
 import { todayYmd, uid } from "../../lib/util";
 
@@ -102,6 +102,8 @@ export function ScheduleForm({
   const [start, setStart] = useState(existing?.start ?? todayYmd());
   const [every, setEvery] = useState<Every>(existing?.every ?? "monthly");
   const [acct, setAcct] = useState(existing?.accountId ?? accounts[0]?.id ?? "");
+  const [method, setMethod] = useState<PayMethod>(existing?.method ?? "unknown");
+  const [ref, setRef] = useState(existing?.reference ?? "");
   return (
     <Shell
       title={existing ? "Edit" : "Add a bill or payday"}
@@ -112,7 +114,18 @@ export function ScheduleForm({
         if (c === null || c <= 0) return "Enter the amount as a positive number, like 1350.";
         if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return "Pick a date.";
         if (!acct) return "Add an account first.";
-        onSave({ id: existing?.id ?? uid(), accountId: acct, name: name.trim(), kind, cents: c, start, every });
+        onSave({
+          ...existing,
+          id: existing?.id ?? uid(),
+          accountId: acct,
+          name: name.trim(),
+          kind,
+          cents: c,
+          start,
+          every,
+          method: kind === "bill" ? method : undefined,
+          reference: kind === "bill" && ref.trim() ? ref.trim() : undefined,
+        });
         return null;
       }}
     >
@@ -141,6 +154,27 @@ export function ScheduleForm({
           ))}
         </select>
       </Field>
+      {kind === "bill" && (
+        <>
+          <Field label="How you pay it">
+            <select className="input" value={method} onChange={(e) => setMethod(e.target.value as PayMethod)}>
+              <option value="unknown">Not sure</option>
+              <option value="bpay">BPAY (I pay it myself)</option>
+              <option value="transfer">Bank transfer (I pay it myself)</option>
+              <option value="direct_debit">Direct debit (pays itself)</option>
+              <option value="card_autopay">Card auto-pay (pays itself)</option>
+            </select>
+          </Field>
+          {(method === "bpay" || method === "transfer") && (
+            <Field label="Payment reference (optional)">
+              <input className="input" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Biller code and reference" />
+            </Field>
+          )}
+          <div className="faint" style={{ fontSize: 12.5 }}>
+            BPAY and bank transfer bills show as a warning on the calendar. Direct debits and auto-pay never do.
+          </div>
+        </>
+      )}
       <Field label="Account">
         <select className="input" value={acct} onChange={(e) => setAcct(e.target.value)}>
           {accounts.map((a) => (

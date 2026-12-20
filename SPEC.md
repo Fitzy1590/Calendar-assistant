@@ -301,7 +301,7 @@ Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Corporate Memphis,
 ## Vote (record here)
 - [ ] A Build all 14 as new themes (tokens first)  - [x] B (voted 2026-12-18) Skip ones that duplicate existing (Tokyo, Nord, Graphite, Arcade)  - [ ] C Tokens-only for 8 colour-led styles; layout styles later
 
-# Finance overhaul: manual bill warnings (Windows): Phase 1 spec, awaiting vote
+# Finance overhaul: manual bill warnings (Windows): vote A received, Phase 2 built
 
 Status: Phase 1 only (audit, rules, spec). No feature code. Rules: `.claude/rules/finance-engine.md`, `email-scanner.md`, `ui-hud.md`. Windows only; Android keeps Finance hidden.
 
@@ -323,7 +323,7 @@ Status: Phase 1 only (audit, rules, spec). No feature code. Rules: `.claude/rule
 10. UI pass per component: taste, unslop, impeccable, checked in the existing themes.
 
 ## Conflicts to decide
-1. **Zero-egress guard.** `noEgress.test.ts` bars finance importing `mail/ai`, `fetch`, `http`. The scanner needs mail text. Plan: scanner lives in `lib/mail/` (local only) and hands a plain record to the vault; finance imports no mail code.
+1. **Zero-egress guard.** `noEgress.test.ts` bars finance importing `mail/ai`, `fetch`, `http`. The scanner needs mail text. Built: pure text scanner `finance/emailBillScanner.ts` imports only `mail/bills.ts` (pure parsing); the vault write is `mail/billsToFinance.ts`, called from `refreshMail`.
 2. **Calendar overlay vs "amounts never on synced records".** Plan: overlay is render-time only; Drive/relay sync, backups and notifications carry no bill amounts (a notification may say "Manual bill due tomorrow" without vendor or amount, if you want that).
 3. **Theme list.** Brief says 14 styles incl. Tokyo, Nordic Slate, Dark Industrial, Neo-Brutalist. You skipped those on 2026-12-18; plan keeps that.
 4. **Stop hook.** Brief asks build only; repo hook runs build then tests (stricter). Plan: keep.
@@ -332,6 +332,6 @@ Status: Phase 1 only (audit, rules, spec). No feature code. Rules: `.claude/rule
 7. **Auto-cancel.** Only opens the cancel link and shows steps; never cancels for you (CLAUDE.md).
 
 ## Vote (record here)
-- [ ] 1 Option A: build stages 1 to 10 in the order above (recommended)
+- [x] 1 Option A: build stages 1 to 10 in the order above (voted 2026-12-20; the 7 conflicts took the plan defaults)
 - [ ] 2 Option B: only 1, 2, 4 (manual bill warnings from email and statements)
 

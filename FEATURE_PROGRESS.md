@@ -316,7 +316,8 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - NOT DONE: Isotype pictogram arrays, Bento variable-span layout, Pulse live gauges (components, not tokens); full-app screenshots at 412 px; What's new entry (add at release); fonts (Outfit/Inter only; no Space Grotesk/JetBrains per-theme pairing).
 - Layout pieces (2026-12-18): `Pictogram.tsx` + `lib/pictogram.ts` (Isotype/Pulse Isotype Home marks, `pictogram.test.ts`), Bento Home spans in CSS, Pulse pulse on today cell and last mark (motion-safe). Checked with Playwright at 1280/412 px on empty data only. What's new 0.3.40. Live gauges not built.
 
-## Finance overhaul: manual bill warnings (Windows): Phase 1 done 2026-12-20, awaiting vote
-- Done: audit, `SPEC.md` section, `.claude/rules/email-scanner.md`. `ui-hud.md`, `finance-engine.md`, permission denies, haiku subagents, `opusplan` and the Stop hook already existed. Skills already available; none installed.
+## Finance overhaul: manual bill warnings (Windows): Phase 1 done 2026-12-20, voted A, Phase 2 built 2026-12-20
+- Phase 2 (all 10 stages): `paymentClassifier`, calendar badges in the Month view (`ManualBillCalendarOverlay`), `payCalculator`, `billCountdown` + `BillCountdownHUD`, `emailBillScanner` + `mail/billsToFinance.ts`, `taxVault`, `priceHikeAlerts`, `subscriptionEngine` + `SubscriptionGrid` (simple-icons, letter tile for brands the package dropped), `merchantAnalytics` + `SpendingBreakdown`. Bill form has a "How you pay it" field. Tests: 802 pass; Playwright 1280/412 px with a mocked vault, no errors. NOT DONE: badges in Day/Week views, What's new entry (add at release), real Windows vault untested, statement-line method guess not yet wired into the importer.
+- Phase 1 done: audit, `SPEC.md` section, `.claude/rules/email-scanner.md`. `ui-hud.md`, `finance-engine.md`, permission denies, haiku subagents, `opusplan` and the Stop hook already existed. Skills already available; none installed.
 - Not done: all 10 modules. Phase 2 starts after the vote in `SPEC.md`.
 

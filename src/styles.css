@@ -1973,3 +1973,24 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 [data-theme="bento"] .home > .w-mail { grid-column: span 6; }
 [data-theme="bento"] .home > .w-notes { grid-column: span 6; }
 @media (max-width: 900px) { [data-theme="bento"] .home > [class*="w-"] { grid-column: span 12; } }
+
+/* Finance: manual bill warnings on the calendar (amber within 3 days, red within 1 day). Icon + text, never colour alone. */
+.pill.bill-warn { --c: var(--warn); display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.pill.bill-warn.red { --c: var(--bad); }
+.pill.bill-warn.later { --c: var(--muted); font-weight: 500; }
+.pill.bill-warn > span { overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes bill-pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 2px var(--bad); } }
+  .pill.bill-warn.red { animation: bill-pulse 2s ease-in-out infinite; }
+}
+
+/* Finance: subscription logo grid, bill countdown, merchant bars */
+.sub-grid { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-bottom: var(--sp-3); }
+.sub-tile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); padding: var(--sp-2); border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); min-width: 0; }
+.sub-tile b { max-width: 100%; }
+.sub-logo { width: 32px; height: 32px; color: var(--text); flex: none; }
+.sub-letter { display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 8px; font: 700 16px var(--font-num); color: var(--muted); }
+.bill-hud-amt { display: flex; flex-direction: column; align-items: flex-end; }
+.mbars { display: flex; gap: var(--sp-1); align-items: flex-end; height: 72px; }
+.mbar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.mbar > span { display: block; width: 100%; min-height: 2px; background: var(--accent); border-radius: 3px 3px 0 0; }

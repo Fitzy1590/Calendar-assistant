@@ -231,12 +231,12 @@ export function DriveSyncSetup() {
 
 /** Android: shows the code to type at google.com/device, and waits for it. */
 function DeviceCodeModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const [state, setState] = useState<{ code?: DeviceCode; error?: string }>({});
+  const [state, setState] = useState<{ code?: DeviceCode; error?: string; last?: string }>({});
   useTick(1000);
   useEffect(() => {
     let alive = true;
     let cancel = () => {};
-    beginDeviceSignIn().then(
+    beginDeviceSignIn((last) => alive && setState((x) => ({ ...x, last }))).then(
       ({ code, done, cancel: c }) => {
         cancel = c;
         if (!alive) return c();
@@ -291,6 +291,11 @@ function DeviceCodeModal({ onClose, onDone }: { onClose: () => void; onDone: () 
               Choose your Google account and allow “Calendar Assistant” to create and use its own Drive folder. This window closes by itself
               when it's done. The code works for {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}.
             </div>
+            {state.last && (
+              <div className="faint mono" style={{ fontSize: 12 }}>
+                Google says: {state.last}
+              </div>
+            )}
           </>
         )}
       </div>

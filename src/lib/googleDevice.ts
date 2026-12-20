@@ -57,6 +57,7 @@ export async function pollForToken(
   code: DeviceCode,
   cancel: Cancel = { cancelled: false },
   now: () => number = Date.now,
+  onStatus: (s: string) => void = () => {},
 ): Promise<Tokens> {
   let interval = code.interval;
   while (now() < code.expiresAt) {
@@ -71,6 +72,7 @@ export async function pollForToken(
     if (r.ok && r.json?.access_token)
       return { access: r.json.access_token, refresh: r.json.refresh_token, expiresIn: Number(r.json.expires_in ?? 3600) };
     const err = r.json?.error;
+    onStatus(err ?? `HTTP ${r.ok ? "ok" : "error"}`);
     if (err === "authorization_pending") continue;
     if (err === "slow_down") {
       interval += 5; // Google asks us to check less often
@@ -126,14 +128,18 @@ export const deviceConnected = () => {
 };
 
 /** Step 1: get a code to show. `done` resolves once it has been entered and the sign-in saved. */
-export async function beginDeviceSignIn(): Promise<{ code: DeviceCode; done: Promise<void>; cancel: () => void }> {
+export async function beginDeviceSignIn(
+  onStatus?: (s: string) => void,
+): Promise<{ code: DeviceCode; done: Promise<void>; cancel: () => void }> {
   if (!deviceConfigured()) throw new Error("Add the client ID and secret for the “TVs and Limited Input devices” client first.");
   const c = creds();
   const code = await requestDeviceCode(tauriPost, c.clientId);
   const flag: Cancel = { cancelled: false };
-  const done = pollForToken(tauriPost, sleep, c, code, flag).then((t) => {
+  const done = pollForToken(tauriPost, sleep, c, code, flag, Date.now, onStatus).then((t) => {
     access = { value: t.access, expires: Date.now() + t.expiresIn * 1000 };
-    if (t.refresh) localStorage.setItem(KEY, t.refresh);
+    if (!t.refresh)
+      throw new Error("Google signed you in but sent no saved sign-in. Remove the app at myaccount.google.com/permissions and try again.");
+    localStorage.setItem(KEY, t.refresh);
   });
   return { code, done, cancel: () => void (flag.cancelled = true) };
 }

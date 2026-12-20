@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.41",
+    title: "Bill warnings and finance tools",
+    points: [
+      "Bills you pay by BPAY or bank transfer now show on the Calendar: amber 3 days out, red the day before. Direct debits and subscriptions never do.",
+      "Finance has a payday countdown, price-rise alerts, a subscription logo grid with cancel steps, a tax-deductible vault with export, and Uber Eats and Amazon breakdowns.",
+      "Bill emails are read on this PC only. Windows only.",
+    ],
+  },
+  {
     version: "0.3.40",
     title: "Ten new looks",
     points: [

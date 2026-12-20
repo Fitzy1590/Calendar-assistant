@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore, toast } from "../store";
 import { ageLabel, freshness } from "../lib/driveSync";
 import { connectDriveSync, driveSyncAvailable, driveSyncNow, enableDriveSync, useDriveSync } from "../lib/driveSyncApp";
-import { beginDeviceSignIn, deviceConfigured, type DeviceCode } from "../lib/googleDevice";
+import { beginDeviceSignIn, deviceConfigured, POLL_NOW, type DeviceCode } from "../lib/googleDevice";
 import { googleConfigured, googleConnected, googleDisconnect, SCOPES } from "../lib/google";
 import { isAndroid, openUrl } from "../lib/platform";
 import { SetupGuideButton } from "./SetupGuide";
@@ -264,6 +264,11 @@ function DeviceCodeModal({ onClose, onDone }: { onClose: () => void; onDone: () 
           <button className="btn ghost" onClick={onClose}>
             Cancel
           </button>
+          {state.code && (
+            <button className="btn" onClick={() => window.dispatchEvent(new Event(POLL_NOW))}>
+              Check now
+            </button>
+          )}
           {state.code && (
             <button className="btn primary" onClick={() => openUrl(state.code!.url)}>
               Open google.com/device

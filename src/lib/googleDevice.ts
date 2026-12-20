@@ -113,6 +113,24 @@ const tauriPost: Post = async (url, form) => {
   return { ok: r.ok, json: await r.json().catch(() => ({})) };
 };
 const sleep = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
+/** Android freezes timers while the browser is in front: also poll the moment the app comes back (or "Check now" is pressed). */
+export const POLL_NOW = "ca-device-poll-now";
+const sleepOrWake = (ms: number) =>
+  new Promise<void>((res) => {
+    const done = () => {
+      clearTimeout(t);
+      for (const [target, ev] of events) target.removeEventListener(ev, onEv);
+      res();
+    };
+    const onEv = () => document.visibilityState !== "hidden" && done();
+    const events: [EventTarget, string][] = [
+      [document, "visibilitychange"],
+      [window, "focus"],
+      [window, POLL_NOW],
+    ];
+    const t = setTimeout(done, ms);
+    for (const [target, ev] of events) target.addEventListener(ev, onEv);
+  });
 const creds = () => {
   const e = useStore.getState().settings.email;
   return { clientId: e.googleDeviceClientId.trim(), clientSecret: e.googleDeviceClientSecret.trim() };
@@ -135,7 +153,7 @@ export async function beginDeviceSignIn(
   const c = creds();
   const code = await requestDeviceCode(tauriPost, c.clientId);
   const flag: Cancel = { cancelled: false };
-  const done = pollForToken(tauriPost, sleep, c, code, flag, Date.now, onStatus).then((t) => {
+  const done = pollForToken(tauriPost, sleepOrWake, c, code, flag, Date.now, onStatus).then((t) => {
     access = { value: t.access, expires: Date.now() + t.expiresIn * 1000 };
     if (!t.refresh)
       throw new Error("Google signed you in but sent no saved sign-in. Remove the app at myaccount.google.com/permissions and try again.");

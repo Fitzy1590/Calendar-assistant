@@ -114,7 +114,7 @@ export function FollowPanel() {
     <div className="stack">
       <div>
         <div className="eyebrow" style={{ marginBottom: 6 }}>
-          Sports in the left menu
+          Sports in the menu
         </div>
         <div className="row">
           {SPORTS.map((sp) => (

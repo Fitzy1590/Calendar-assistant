@@ -6,8 +6,7 @@ import { runDailyDigest } from "./lib/dailyDigest";
 import { hiddenPages, isTauri } from "./lib/platform";
 import { useStore } from "./store";
 import { Sidebar, useNarrow } from "./components/Sidebar";
-import { BarTool, availableTools } from "./components/BarTools";
-import { barItems } from "./lib/topBar";
+import { PhoneBar } from "./components/PhoneBar";
 import { AssistantDrawer } from "./components/Assistant";
 import { DayPanel } from "./components/DayPanel";
 import { FeedbackModal } from "./components/Feedback";
@@ -232,16 +231,10 @@ export default function App() {
       <Sidebar />
       <main className="main">
         <WindowControls />
-        {narrow && (
-          <div className="topbar">
-            {barItems(s.settings.barOrder, s.settings.sidebar, availableTools(), hiddenPages())
-              .filter((id) => id.startsWith("tool:"))
-              .map((id) => (id === "tool:spacer" ? <span key={id} style={{ flex: 1 }} /> : <BarTool key={id} id={id} />))}
-          </div>
-        )}
+        {narrow && <PhoneBar />}
         <BrowserModeBanner />
         <StaleBanner />
-        <div className="content">
+        <div className="content" data-page={s.page}>
           {/* a crash in one page shows a recovery screen there; the menu keeps working */}
           <ErrorBoundary key={s.page} where={s.page}>
             <Page />

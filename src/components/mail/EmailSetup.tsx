@@ -339,7 +339,7 @@ export function EmailSetup() {
       </span>
       <span className="row">
         <Toggle checked={m.alerts.badge} onChange={(v) => set((x) => void (x.alerts.badge = v))} label="Menu badge" /> Unread count next to
-        Email in the left menu
+        Email in the menu
       </span>
       <span className="row">
         <Toggle checked={m.alerts.dailySummary} onChange={(v) => set((x) => void (x.alerts.dailySummary = v))} label="Daily summary" /> One

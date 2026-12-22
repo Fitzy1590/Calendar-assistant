@@ -45,6 +45,7 @@ function UpdatesButton() {
 export function BarTool({ id }: { id: string }) {
   const setUi = useStore((s) => s.setUi);
   const setPage = useStore((s) => s.setPage);
+  const page = useStore((s) => s.page);
   const toggleAssistant = () => setUi({ assistantOpen: !useStore.getState().assistantOpen });
   switch (id) {
     case "tool:command":
@@ -97,6 +98,8 @@ export function BarTool({ id }: { id: string }) {
         </button>
       );
     case "tool:add":
+      // these pages have their own add button
+      if (page === "calendar" || page === "tasks" || page === "notes") return null;
       return (
         <button
           className="btn primary quick-add"

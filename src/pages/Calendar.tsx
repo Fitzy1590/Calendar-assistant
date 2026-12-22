@@ -443,7 +443,9 @@ function TimeGrid({
     }
     const visible = el.clientHeight - col.offsetTop; // height below the pinned day headers and all-day row
     const third = days.some((d) => isSameDay(d, now)) ? visible / 3 : 0;
-    el.scrollTop = Math.max(0, hour * HOUR_PX - third);
+    // at night, today's view still opens at the start of the day, not midnight
+    const earliest = days.some((d) => isSameDay(d, now)) ? startHour * HOUR_PX : 0;
+    el.scrollTop = Math.max(earliest, hour * HOUR_PX - third);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [days[0].getTime(), days.length, jump]);
   const now = new Date();

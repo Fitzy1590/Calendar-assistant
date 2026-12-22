@@ -10,9 +10,26 @@ import { shortcutLabel } from "../lib/shortcuts";
 import { needsAttention, useMail } from "../lib/mail/engine";
 import { upcomingReminders } from "../lib/reminders";
 import { todayYmd } from "../lib/util";
-import { IBell, ICal, IMail, ICart, ICog, IDown, IHome, INews, INote, IPeople, IRight, ISport, ITasks, IRepeat, IWallet } from "./Icons";
+import {
+  IBell,
+  ICal,
+  IMail,
+  ICart,
+  ICog,
+  IDown,
+  IHome,
+  INews,
+  INote,
+  IPeople,
+  IRight,
+  ISport,
+  ITasks,
+  IMore,
+  IRepeat,
+  IWallet,
+} from "./Icons";
 
-const META: Record<PageId, { label: string; icon: (p: { size?: number }) => React.JSX.Element }> = {
+export const META: Record<PageId, { label: string; icon: (p: { size?: number }) => React.JSX.Element }> = {
   home: { label: "Home", icon: IHome },
   calendar: { label: "Calendar", icon: ICal },
   email: { label: "Email", icon: IMail },
@@ -40,6 +57,7 @@ export function useNarrow() {
   return narrow;
 }
 
+const PHONE_TABS = 4; // then "More"
 const SIDE_MIN = 200;
 const SIDE_MAX = 360;
 const SIDE_RAIL = 64;
@@ -101,7 +119,8 @@ export function Sidebar() {
   const mail = s.settings.mail;
   const mailCount = mail.alerts.badge && mail.accounts.length ? needsAttention(mailMessages).length : 0;
   const counts: Partial<Record<PageId, number>> = { tasks: openTasks, reminders, email: mailCount };
-  const go = (p: PageId) => s.setPage(p);
+  const [more, setMore] = useState(false); // phone only: the pages that don't fit the bottom bar
+  const go = (p: PageId) => (setMore(false), s.setPage(p));
   // The whole row (pages and tools) is one list: drag an item onto another, or Alt+Up / Alt+Down on a focused item
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -127,6 +146,13 @@ export function Sidebar() {
     );
     requestAnimationFrame(() => document.getElementById(`bar-${id}`)?.querySelector<HTMLElement>("button, input")?.focus());
   };
+  const extra = narrow ? items.slice(PHONE_TABS) : [];
+  useEffect(() => {
+    if (!more) return () => {};
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [more]);
   let pageIndex = -1;
   const sideWidth = s.settings.sideWidth ?? 240;
   const rail = sideWidth < SIDE_RAIL_BELOW;
@@ -138,7 +164,7 @@ export function Sidebar() {
 
   return (
     <>
-      <nav className="side" aria-label="Main">
+      <nav className={more ? "side more-open" : "side"} aria-label="Main">
         <div className="side-top">
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">
@@ -159,7 +185,11 @@ export function Sidebar() {
                 const wrap = {
                   id: `bar-${id}`,
                   draggable: typingIn !== id,
-                  className: (overId === id && dragId && dragId !== id ? "nav-drop " : "") + (id === "tool:spacer" ? "bar-gap" : ""),
+                  className: [
+                    overId === id && dragId && dragId !== id ? "nav-drop" : "",
+                    id === "tool:spacer" ? "bar-gap" : "",
+                    extra.includes(id) ? "nav-extra" : "",
+                  ].join(" "),
                   onFocus: (e: React.FocusEvent) => setTypingIn((e.target as HTMLElement).tagName === "INPUT" ? id : null),
                   onBlur: () => setTypingIn(null),
                   onDragStart: (e: React.DragEvent) => {
@@ -257,6 +287,18 @@ export function Sidebar() {
                   </div>
                 );
               })}
+            {!toolGroup && extra.length > 0 && (
+              <div className="nav-more">
+                <button
+                  className="nav-item"
+                  aria-expanded={more}
+                  aria-current={!more && extra.includes(s.page) ? "page" : undefined}
+                  onClick={() => setMore(!more)}
+                >
+                  <IMore size={18} /> <span className="nav-label-text">More</span>
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </nav>

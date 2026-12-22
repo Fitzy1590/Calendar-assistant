@@ -3,6 +3,9 @@
 export type Cents = number;
 export type Every = "once" | "weekly" | "fortnightly" | "monthly" | "yearly";
 
+/** bpay and transfer need you to act; direct_debit and card_autopay happen on their own. */
+export type PayMethod = "bpay" | "transfer" | "direct_debit" | "card_autopay" | "unknown";
+
 export interface FinAccount {
   id: string;
   name: string;
@@ -20,6 +23,10 @@ export interface Schedule {
   start: string;
   every: Every;
   until?: string;
+  method?: PayMethod; // how it is paid; only manual ones warn on the calendar
+  reference?: string; // payment reference or BPAY biller code + ref
+  source?: "email" | "statement" | "manual";
+  tax?: string; // tax-deductible group (see taxVault.ts)
 }
 
 /** One dated cash movement. `due` is the date on the bill or payslip, `effective` the day the balance moves. */
@@ -70,5 +77,6 @@ export interface TxnRow {
   desc: string;
   balanceCents?: Cents; // running balance after this line, when the statement has one
   envelopeId?: string;
+  tax?: string; // tax-deductible group chosen by the person (see taxVault.ts)
   category?: string; // the person's own choice; otherwise guessed from `desc` (categorise.ts)
 }

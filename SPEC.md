@@ -300,3 +300,38 @@ Art Deco, Space Age, Solarpunk, Her OS1, Isotype, Bento Grid, Corporate Memphis,
 
 ## Vote (record here)
 - [ ] A Build all 14 as new themes (tokens first)  - [x] B (voted 2026-12-18) Skip ones that duplicate existing (Tokyo, Nord, Graphite, Arcade)  - [ ] C Tokens-only for 8 colour-led styles; layout styles later
+
+# Finance overhaul: manual bill warnings (Windows): vote A received, Phase 2 built
+
+Status: Phase 1 only (audit, rules, spec). No feature code. Rules: `.claude/rules/finance-engine.md`, `email-scanner.md`, `ui-hud.md`. Windows only; Android keeps Finance hidden.
+
+## Audit (2026-12-20)
+- Exists: vault + `cashflowEngine`, `recurring`, `subscriptionTracker` (3 % hike, 3-day alerts), `categorise`, `statementImport`, `summary`, `insights`, `noEgress.test.ts`; `lib/bankStatement.ts` (CSV/OFX/QIF); `mail/bills.ts` (amount, due); `lib/subscriptions.ts` (cancel guides). 14-style themes shipped in v0.3.40.
+- Not in repo: payment-method classifier, calendar bill overlay, pay-cycle calculator, tax vault, brand logo grid, merchant analytics, countdown HUD. Paths in the brief map to `src/lib/finance/*.ts` and `src/components/finance/*.tsx` (Vite + React, no Next.js or Tailwind).
+- Skills `unslop`, `design-taste-frontend` (taste) and `impeccable` are already available in the session; nothing to install.
+
+## Modules (Phase 2, one stage each, order below)
+1. `finance/paymentClassifier.ts`: parsed bill to `manual (bpay | transfer) | automatic (direct_debit | card_autopay) | unknown`. Pure, tested. Subscriptions and direct debits never produce a warning.
+2. Calendar overlay `components/finance/ManualBillCalendarOverlay.tsx`: amber badge at 3 days, red at 24 h, icon + text (not colour alone). Computed at render from the vault; never a `CalEvent`, so no amount syncs. Use `calendarEvents()` seam, not stored events.
+3. `finance/payCalculator.ts`: net pay per fortnight/month from statement credits; fixed-commitment cards (rent/mortgage, strata, novated lease, utilities).
+4. `finance/emailBillScanner.ts`: see `email-scanner.md`.
+5. `components/finance/BillCountdownHUD.tsx`: manual due dates vs paydays via `cashflowEngine`; overdraft day flagged.
+6. `finance/taxVault.ts`: deductible categories, one-press summary export (user picks the file; local).
+7. `finance/priceHikeAlerts.ts`: extend `subscriptionTracker` (3 % rule) to utility bills vs history.
+8. `components/finance/SubscriptionGrid.tsx`: logos from the `simple-icons` package, bundled (CC0), no runtime fetch; cancel link + playbook from `lib/subscriptions.ts`.
+9. `finance/merchantAnalytics.ts` + `SpendingBreakdown.tsx`: Uber Eats frequency and fees, Amazon monthly volume.
+10. UI pass per component: taste, unslop, impeccable, checked in the existing themes.
+
+## Conflicts to decide
+1. **Zero-egress guard.** `noEgress.test.ts` bars finance importing `mail/ai`, `fetch`, `http`. The scanner needs mail text. Built: pure text scanner `finance/emailBillScanner.ts` imports only `mail/bills.ts` (pure parsing); the vault write is `mail/billsToFinance.ts`, called from `refreshMail`.
+2. **Calendar overlay vs "amounts never on synced records".** Plan: overlay is render-time only; Drive/relay sync, backups and notifications carry no bill amounts (a notification may say "Manual bill due tomorrow" without vendor or amount, if you want that).
+3. **Theme list.** Brief says 14 styles incl. Tokyo, Nordic Slate, Dark Industrial, Neo-Brutalist. You skipped those on 2026-12-18; plan keeps that.
+4. **Stop hook.** Brief asks build only; repo hook runs build then tests (stricter). Plan: keep.
+5. **Fonts.** JetBrains Mono for metrics vs `--font-num`; plan keeps `--font-num`.
+6. **Logos.** `simple-icons` is a new dependency; brand marks only, no network. Some brands (e.g. Netflix) were removed from newer versions [UNCERTAIN]; fallback is a letter tile.
+7. **Auto-cancel.** Only opens the cancel link and shows steps; never cancels for you (CLAUDE.md).
+
+## Vote (record here)
+- [x] 1 Option A: build stages 1 to 10 in the order above (voted 2026-12-20; the 7 conflicts took the plan defaults)
+- [ ] 2 Option B: only 1, 2, 4 (manual bill warnings from email and statements)
+

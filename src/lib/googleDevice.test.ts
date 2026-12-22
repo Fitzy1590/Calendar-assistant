@@ -105,3 +105,14 @@ describe("device code sign-in", () => {
     );
   });
 });
+
+it("keeps polling after a dropped request", async () => {
+  let n = 0;
+  const post = async () => {
+    if (++n === 1) throw new Error("network");
+    return { ok: true, json: { access_token: "a", refresh_token: "r" } };
+  };
+  const code = { deviceCode: "d", userCode: "u", url: "x", expiresAt: Date.now() + 60_000, interval: 1 };
+  const t = await pollForToken(post, async () => {}, { clientId: "c", clientSecret: "s" }, code);
+  expect(t.refresh).toBe("r");
+});

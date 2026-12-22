@@ -228,7 +228,7 @@ export function startSync() {
 /* ---------------- preferences shared between devices ---------------- */
 
 /** Settings that make sense to keep the same everywhere. Theme, layout, keys and device names stay per device. */
-const SHARED_KEYS = [
+export const SHARED_KEYS = [
   "displayName",
   "units",
   "clock24",

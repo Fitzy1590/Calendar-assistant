@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.43",
+    title: "A tidier phone layout",
+    points: [
+      "Phone: the bottom bar shows four pages plus More, and one header holds the page name, search, add and tools.",
+      "Week view opens today at your day start time, and repeated add buttons and reminders are gone.",
+      "Faint text is easier to read in every theme, and some wording is clearer.",
+    ],
+  },
+  {
     version: "0.3.42",
     title: "Bug fixes and phone sync sign-in",
     points: [

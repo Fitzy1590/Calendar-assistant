@@ -64,8 +64,11 @@ export function summarise(i: {
   const upcoming: Upcoming[] = expand(bills, i.today, end).map((c) => ({ date: c.effective, name: c.name, cents: c.cents, kind: "bill" }));
   const billNames = new Set(bills.map((b) => b.name.toLowerCase()));
   for (const r of i.subs) {
-    const date = nextCharge(r, i.today);
-    if (date <= end && !billNames.has(r.name.toLowerCase())) upcoming.push({ date, name: r.name, cents: r.cents, kind: "subscription" });
+    if (billNames.has(r.name.toLowerCase())) continue;
+    // every charge in the window, not just the next one (weekly ones repeat)
+    let d = fromYmd(nextCharge(r, i.today));
+    for (let n = 0; n < 400 && ymd(d) <= end; n++, d = STEP[r.cadence](d))
+      upcoming.push({ date: ymd(d), name: r.name, cents: r.cents, kind: "subscription" });
   }
   upcoming.sort((a, b) => a.date.localeCompare(b.date) || b.cents - a.cents);
   const dueCents = upcoming.reduce((n, u) => n + u.cents, 0);

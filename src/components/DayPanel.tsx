@@ -1,3 +1,4 @@
+import { isHolidayEvent } from "../lib/holidays";
 import { addDays, format } from "date-fns";
 import { calendarEvents, isBirthdayEvent } from "../lib/birthdays";
 import { useState } from "react";
@@ -5,7 +6,7 @@ import { live, useStore } from "../store";
 import { useAsync, useForecast } from "../lib/hooks";
 import { localEventsFor, localSearchLinks } from "../lib/localEvents";
 import { occurrencesOnDay } from "../lib/recurrence";
-import { fromYmd, fmtTime, localIso } from "../lib/util";
+import { fromYmd, fmtTime, localIso, ymd } from "../lib/util";
 import { skyOf, tempUnit } from "../lib/weather";
 import { openUrl } from "../lib/platform";
 import { EventEditor } from "./EventEditor";
@@ -99,7 +100,9 @@ export function DayPanel() {
                 key={o.key}
                 className="agenda-item"
                 style={{ cursor: "pointer" }}
-                onClick={() => (isBirthdayEvent(o.event) ? s.setPage("contacts") : setEdit({ ev: o.event, occ: day }))}
+                onClick={() =>
+                  isBirthdayEvent(o.event) ? s.setPage("contacts") : !isHolidayEvent(o.event) && setEdit({ ev: o.event, occ: ymd(o.start) })
+                }
               >
                 <span className="when">{o.event.allDay ? "all day" : fmtTime(o.start, s.settings.clock24)}</span>
                 <span>

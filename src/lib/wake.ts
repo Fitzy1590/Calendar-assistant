@@ -188,7 +188,10 @@ export async function dictate(onText: (t: string) => void, onFinal: (t: string) 
   await stopWake();
   set({ status: "dictating", interim: "", error: "" });
   let text = "";
+  let done = false; // the flush event and the stop timer can both get here
   const finish = async () => {
+    if (done) return;
+    done = true;
     stopCurrent = null;
     set({ status: "off", interim: "" });
     chime(false);

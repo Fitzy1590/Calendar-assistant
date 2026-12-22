@@ -37,7 +37,7 @@ const FIELDS = ["title", "start", "end", "allDay", "location", "notes", "recurre
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /** Events to write and ids to remove for one refresh of one feed. Pure. */
-export function planFeed(feedId: string, items: IcalItem[], events: Record<string, CalEvent>, color?: string) {
+export function planFeed(feedId: string, items: IcalItem[], events: Record<string, CalEvent>, color?: string, revive = false) {
   const upserts: (Partial<CalEvent> & { id: string })[] = [];
   const seen = new Set<string>();
   for (const it of items) {
@@ -45,12 +45,13 @@ export function planFeed(feedId: string, items: IcalItem[], events: Record<strin
     if (seen.has(id)) continue; // a feed that repeats a UID: first one wins
     seen.add(id);
     const have = events[id];
-    if (have?.deleted) continue;
-    if (have && have.color === color && FIELDS.every((k) => same(have[k], it[k]))) continue;
+    if (have?.deleted && !revive) continue;
+    if (have && !have.deleted && have.color === color && FIELDS.every((k) => same(have[k], it[k]))) continue;
     const { key: _key, ...fields } = it;
-    upserts.push({ id, ...fields, recurrence: it.recurrence, exceptions: it.exceptions, source: "ical", feedId, color });
+    upserts.push({ id, ...fields, recurrence: it.recurrence, exceptions: it.exceptions, source: "ical", feedId, color, deleted: false });
   }
-  const removes = Object.values(events)
+  // an empty answer is usually a broken feed, not an emptied calendar: keep what we have
+  const removes = Object.values(items.length ? events : {})
     .filter((e) => e.feedId === feedId && !e.deleted && !seen.has(e.id))
     .map((e) => e.id);
   return { upserts, removes };
@@ -62,9 +63,9 @@ const patchFeed = (id: string, patch: Partial<IcalFeed>) =>
     if (f) Object.assign(f, patch);
   });
 
-function apply(feedId: string, items: IcalItem[]) {
+function apply(feedId: string, items: IcalItem[], revive = false) {
   const color = useStore.getState().settings.icalFeeds.find((f) => f.id === feedId)?.color;
-  const { upserts, removes } = planFeed(feedId, items, useStore.getState().events, color);
+  const { upserts, removes } = planFeed(feedId, items, useStore.getState().events, color, revive);
   for (const u of upserts) useStore.getState().upsert("events", u);
   for (const id of removes) useStore.getState().remove("events", id);
   return { added: upserts.length, removed: removes.length };
@@ -99,7 +100,7 @@ export async function subscribeFeed(p: {
     count: p.items.length,
   };
   useStore.getState().updateSettings((s) => void s.icalFeeds.push(feed));
-  return apply(id, p.items);
+  return apply(id, p.items, true); // subscribing again brings back what unsubscribing removed
 }
 
 /** Change a feed's colour and recolour its events straight away. */

@@ -17,6 +17,7 @@ export function Sports() {
   // no team or sport picked = the upcoming-games calendar for every team you follow
   const focus = s.sportFocus;
   const [custom, setCustom] = useState(!s.settings.teams.length && !s.settings.sports.length);
+  const team = focus?.kind === "team" ? s.settings.teams.find((t) => t.id === focus.id) : undefined;
   return (
     <>
       <PageHead
@@ -61,9 +62,9 @@ export function Sports() {
         </select>
         {s.settings.teams.length > 0 && <AutoCalendarToggle />}
       </div>
-      {focus?.kind === "team" && <TeamView team={s.settings.teams.find((t) => t.id === focus.id)!} />}
+      {team && <TeamView team={team} />}
       {focus?.kind === "sport" && <SportView sport={focus.id} />}
-      {!focus && <SportsUpcoming />}
+      {(!focus || (focus.kind === "team" && !team)) && <SportsUpcoming />}
     </>
   );
 }
@@ -197,7 +198,7 @@ export function FollowPanel() {
 }
 
 function addToCalendar(m: Match) {
-  useStore.getState().upsert("events", sportsEvent(m));
+  useStore.getState().upsert("events", { deleted: false, ...sportsEvent(m) });
   toast("Added to calendar");
 }
 

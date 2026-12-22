@@ -3,7 +3,7 @@ import { calendarEvents } from "./birthdays";
 import type { CalEvent, PageId, Priority, Recurrence, ThemeName } from "../types";
 import { findContact, live, useStore } from "../store";
 import { conflictsForEvent, planWeek } from "./planner";
-import { occurrencesInRange } from "./recurrence";
+import { occurrencesInRange, occurrencesOnDay } from "./recurrence";
 import { fromYmd, localIso, todayYmd, ymd } from "./util";
 import { describeDay, getForecast } from "./weather";
 import { placeCall, sendSms } from "./phone";
@@ -193,7 +193,13 @@ export function cleanUpEvents(query?: string, from?: string, to?: string): Actio
   let dupes = 0;
   let joined = 0;
 
-  for (const e of live(st().events)) if ((e.source === "assistant" || !e.source) && looksLikeCommand(e.title)) (drop(e), junk++);
+  for (const e of live(st().events))
+    if (
+      (e.source === "assistant" || !e.source) &&
+      looksLikeCommand(e.title) &&
+      /\b(calendar|events?|each day|that day|leave)\b/i.test(e.title)
+    )
+      (drop(e), junk++);
   const seen = new Set<string>();
   for (const e of live(st().events).filter(inScope)) {
     if (q && !e.title.toLowerCase().includes(q)) continue;
@@ -291,8 +297,8 @@ export function moveTask(q: string, date: string): ActionResult {
 
 export function deleteEvent(q: string, date?: string): ActionResult {
   const s = q.toLowerCase();
-  const evs = live(st().events).filter((e) => e.title.toLowerCase().includes(s));
-  if (!evs.length) return { text: `No event matching "${q}".` };
+  const evs = live(st().events).filter((e) => e.title.toLowerCase().includes(s) && (!date || occurrencesOnDay([e], fromYmd(date)).length));
+  if (!evs.length) return { text: `No event matching "${q}"${date ? " on that day" : ""}.` };
   const ev = evs[0];
   if (ev.recurrence && date) {
     st().upsert("events", { id: ev.id, exceptions: [...(ev.exceptions ?? []), date] });

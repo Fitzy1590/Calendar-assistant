@@ -131,7 +131,7 @@ export function BirthdaySync({ onClose }: { onClose: () => void }) {
                   className="input"
                   style={{ width: 160 }}
                   aria-label={`Birthday for ${c.name}`}
-                  onChange={(e) => e.target.value && s.upsert("contacts", { id: c.id, birthday: e.target.value })}
+                  onChange={(e) => e.target.value >= "1900" && s.upsert("contacts", { id: c.id, birthday: e.target.value })}
                 />
               </div>
             ))}

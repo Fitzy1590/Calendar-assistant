@@ -81,7 +81,13 @@ function presence(room) {
 }
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url, "http://x");
+  let url;
+  try {
+    url = new URL(req.url, "http://x");
+  } catch {
+    res.statusCode = 400;
+    return res.end("bad url");
+  }
   res.setHeader("Access-Control-Allow-Origin", "*");
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Headers", "X-Pairing-Code");
@@ -131,7 +137,7 @@ function isPrivate(ip) {
 /** Fetch a public product page for a paired device. Not an open proxy: needs a known pairing code. */
 async function fetchPage(req, res, url) {
   const code = req.headers["x-pairing-code"];
-  if (!code || !rooms.has(String(code))) {
+  if (!code || !rooms.get(String(code))?.records.size) {
     res.statusCode = 403;
     return res.end("pair this device first");
   }
@@ -298,6 +304,7 @@ wss.on("connection", (ws, req) => {
     } catch {
       return;
     }
+    if (!msg || typeof msg !== "object") return;
     if (msg.type === "ping") {
       ws.send('{"type":"pong"}');
     } else if (msg.type === "hello") {

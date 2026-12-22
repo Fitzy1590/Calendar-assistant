@@ -1,6 +1,6 @@
 import { addDays } from "date-fns";
 import { fromYmd, ymd } from "../util";
-import { project } from "./cashflowEngine";
+import { project, shiftWeekend } from "./cashflowEngine";
 import { manualBillsInRange, type BillWarning } from "./paymentClassifier";
 import { nextPaydays } from "./payCalculator";
 import type { Cents, FinAccount, Schedule } from "./types";
@@ -26,11 +26,11 @@ export function billCountdown(
   horizonDays = 30,
 ): CountdownRow[] {
   const end = ymd(addDays(fromYmd(today), horizonDays));
-  const days = new Map(project(accounts, schedules, today, end, bufferCents).map((d) => [d.date, d]));
+  const days = new Map(project(accounts, schedules, today, ymd(addDays(fromYmd(end), 2)), bufferCents).map((d) => [d.date, d]));
   const paydays = nextPaydays(schedules, today, horizonDays);
   const diff = (a: string) => Math.round((fromYmd(a).getTime() - fromYmd(today).getTime()) / 864e5);
   return manualBillsInRange(schedules, today, end).map((bill) => {
-    const effectiveDay = days.get(bill.due) ?? days.get(end);
+    const effectiveDay = days.get(shiftWeekend(bill.due, "bill")) ?? days.get(end);
     const bal = effectiveDay?.balanceCents ?? 0;
     const pd = paydays[0];
     return {

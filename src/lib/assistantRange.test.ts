@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useStore } from "../store";
 import { forgetRange } from "./actions";
 import { runAssistant, runLocal } from "./assistant";
@@ -37,6 +37,10 @@ describe("parseUndo", () => {
 });
 
 describe("assistant: days in a range", () => {
+  // runLocal reads the real clock, so pin it
+  beforeEach(() => void vi.useFakeTimers({ now, toFake: ["Date"] }));
+  afterEach(() => void vi.useRealTimers());
+
   it("adds ONE all-day event that spans the dates", async () => {
     const r = await runLocal("add annual leave days to calendar from 19th of December to 3rd of Jan 2027");
     expect(r.text).toMatch(/"Annual leave" as one event.*16 days/);

@@ -602,7 +602,9 @@ export function GoogleSetup({ compact }: { compact?: boolean }) {
     run("restore", async () => {
       const json = await restoreFromDrive();
       if (!json) return "No backup found in your Google Drive yet.";
-      return restoreBackup(json, { settings: true });
+      const r = restoreBackup(json, { settings: true });
+      forceSync(); // restored records don't trigger sync by themselves
+      return r;
     });
   if (!googleSignInAvailable()) {
     return (

@@ -15,10 +15,13 @@ export function Modal({
   wide?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  // callers pass a new onClose every render; the effect must only run once or focus jumps while typing
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return onClose();
+      if (e.key === "Escape") return close.current();
       if (e.key !== "Tab" || !box.current) return;
       const f = [
         ...box.current.querySelectorAll<HTMLElement>(
@@ -39,7 +42,7 @@ export function Modal({
       window.removeEventListener("keydown", k);
       if (opener?.isConnected) opener.focus();
     };
-  }, [onClose]);
+  }, []);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} className={"modal" + (wide ? " wide" : "")} role="dialog" aria-modal="true" aria-label={title}>

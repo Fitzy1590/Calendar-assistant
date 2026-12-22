@@ -111,6 +111,7 @@ export const sortMail = (raw: RawMail, ctx: ClassifyContext, old?: MailMessage):
   override: old?.override,
   linked: old?.linked,
   reminded: old?.reminded,
+  snoozedUntil: old?.snoozedUntil,
 });
 
 type Notifier = (title: string, body: string) => void | Promise<void>;
@@ -153,7 +154,9 @@ export async function syncAccountWithProvider(
       }
     }
     await putMessages(sorted, settings.cacheText);
-    await deleteMessages(r.removedIds);
+    // an IMAP mailbox reset reuses ids: never delete what was just saved
+    const saved = new Set(sorted.map((m) => m.id));
+    await deleteMessages(r.removedIds.filter((id) => !saved.has(id)));
     if (r.readStates?.length) {
       const have = await getMessages(r.readStates.map((x) => x.id));
       const changed = r.readStates.flatMap((x) => {

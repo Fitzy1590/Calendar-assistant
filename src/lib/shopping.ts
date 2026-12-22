@@ -243,15 +243,18 @@ export function extractPrice(html: string): { price: number; currency: string } 
     html.match(new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${prop}["'][^>]+content=["']([^"']+)["']`, "i"))?.[1] ??
     html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name|itemprop)=["']${prop}["']`, "i"))?.[1];
   const amount = meta("product:price:amount") ?? meta("og:price:amount") ?? meta("price");
-  if (amount && !isNaN(parseFloat(amount)))
+  if (amount && !isNaN(num(amount)))
     return {
-      price: parseFloat(amount),
+      price: num(amount),
       currency: meta("product:price:currency") ?? meta("og:price:currency") ?? meta("priceCurrency") ?? "AUD",
     };
   const ip = html.match(/itemprop=["']price["'][^>]*content=["']([\d.,]+)["']/i)?.[1];
   if (ip) return { price: parseFloat(ip.replace(/,/g, "")), currency: "AUD" };
   return null;
 }
+
+/** "1,299.00" -> 1299 */
+const num = (v: unknown) => parseFloat(String(v).replace(/,/g, ""));
 
 function findOffer(node: any): { price: number; currency: string } | null {
   if (!node || typeof node !== "object") return null;
@@ -263,8 +266,8 @@ function findOffer(node: any): { price: number; currency: string } | null {
     return null;
   }
   const price = node.price ?? node.lowPrice ?? node.priceSpecification?.price;
-  if ((node["@type"] === "Offer" || node["@type"] === "AggregateOffer" || node.priceCurrency) && price != null && !isNaN(parseFloat(price)))
-    return { price: parseFloat(price), currency: node.priceCurrency ?? node.priceSpecification?.priceCurrency ?? "AUD" };
+  if ((node["@type"] === "Offer" || node["@type"] === "AggregateOffer" || node.priceCurrency) && price != null && !isNaN(num(price)))
+    return { price: num(price), currency: node.priceCurrency ?? node.priceSpecification?.priceCurrency ?? "AUD" };
   for (const k of ["offers", "@graph", "mainEntity", "itemOffered"]) {
     const f = findOffer(node[k]);
     if (f) return f;

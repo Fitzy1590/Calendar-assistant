@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { useStore } from "../store";
+import { toast, useStore } from "../store";
 import { isAndroid, isTauri, openUrl } from "./platform";
 
 /**
@@ -180,6 +180,12 @@ export async function installUpdate() {
     const { relaunch } = await import("@tauri-apps/plugin-process");
     await relaunch();
   } catch (e) {
+    // declining the Windows permission prompt: keep the update on offer
+    if (/os error 1223/i.test(String((e as Error)?.message ?? e))) {
+      set(st);
+      toast("Update not installed: Windows permission was declined. Press Update to try again.");
+      return;
+    }
     set({ kind: "error", message: friendly(e) });
   }
 }

@@ -61,6 +61,9 @@ Releases page instead of installing it.
 
 ## Android signing key (one-time, recommended)
 
+**Windows, easiest:** download `scripts/setup-android-signing.cmd` and double-click it. It makes the key, copies each
+secret for you and opens the GitHub page to paste it into. The manual steps below do the same.
+
 Android only installs an update over an existing app if both were signed with the **same key**. Without a
 key the workflow signs with a throwaway test key, so each test build must be uninstalled before the next.
 

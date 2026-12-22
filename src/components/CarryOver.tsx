@@ -60,7 +60,7 @@ export function CarryOver() {
                 style={{ width: 150, padding: "3px 8px" }}
                 min={today}
                 aria-label="Reschedule to"
-                onChange={(e) => e.target.value && act(t.id, { due: e.target.value })}
+                onChange={(e) => e.target.value >= today && act(t.id, { due: e.target.value })}
               />
               <button className="btn sm ghost" onClick={() => act(t.id, { ignored: true })}>
                 Ignore for now

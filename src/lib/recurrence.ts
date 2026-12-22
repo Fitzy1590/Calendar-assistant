@@ -1,4 +1,16 @@
-import { addDays, addMonths, addWeeks, addYears, differenceInMinutes, getDay, isAfter, isBefore, startOfDay, startOfWeek } from "date-fns";
+import {
+  addDays,
+  addMonths,
+  addWeeks,
+  addYears,
+  differenceInCalendarDays,
+  differenceInMinutes,
+  getDay,
+  isAfter,
+  isBefore,
+  startOfDay,
+  startOfWeek,
+} from "date-fns";
 import type { CalEvent } from "../types";
 import { fromYmd, localIso, ymd } from "./util";
 
@@ -17,10 +29,12 @@ export function occurrences(ev: CalEvent, from: Date, to: Date): Occurrence[] {
   const start0 = fromYmd(ev.start);
   const end0 = fromYmd(ev.end);
   const dur = Math.max(differenceInMinutes(end0, start0), 0);
+  // all-day events span whole calendar days, so a 23 or 25 hour DST day can't spill into the next one
+  const days = ev.allDay ? differenceInCalendarDays(end0, start0) : 0;
   const make = (s: Date): Occurrence => ({
     event: ev,
     start: s,
-    end: new Date(s.getTime() + dur * 60000),
+    end: days > 0 ? addDays(s, days) : new Date(s.getTime() + dur * 60000),
     key: `${ev.id}@${ymd(s)}`,
   });
   const overlaps = (s: Date) => {

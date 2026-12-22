@@ -85,7 +85,14 @@ export async function processOutbox(
   if (processing) return out;
   processing = true;
   try {
-    const due = (await run<OutboxItem[]>("readonly", (s) => s.getAll())).filter((i) => i.status === "queued" && i.sendAt <= now);
+    const all = await run<OutboxItem[]>("readonly", (s) => s.getAll());
+    // nothing is in flight here, so "sending" means the app closed mid-send: show it, never resend by itself
+    for (const item of all.filter((i) => i.status === "sending")) {
+      const error = "It may not have been sent. Check your Sent folder before retrying.";
+      await run("readwrite", (s) => s.put({ ...item, status: "failed", error }));
+      await refreshOutbox();
+    }
+    const due = all.filter((i) => i.status === "queued" && i.sendAt <= now);
     for (const item of due) {
       await run("readwrite", (s) => s.put({ ...item, status: "sending" }));
       try {

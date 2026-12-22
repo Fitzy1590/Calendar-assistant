@@ -1,4 +1,4 @@
-import { addDays } from "date-fns";
+import { addDays, addYears } from "date-fns";
 import type { Subscription } from "../subscriptions";
 import { fromYmd, ymd } from "../util";
 import type { Cents } from "./types";
@@ -68,7 +68,11 @@ export function dueAlerts(records: SubRecord[], today: string): SubAlert[] {
   };
   for (const r of records) {
     if (r.trialEnds) add(r, "trial", r.trialEnds);
-    if (r.cadence === "yearly") add(r, "renewal", r.nextDate);
+    if (r.cadence === "yearly") {
+      let d = fromYmd(r.nextDate); // roll a stored date from an earlier year forward
+      while (ymd(d) < today) d = addYears(d, 1);
+      add(r, "renewal", ymd(d));
+    }
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

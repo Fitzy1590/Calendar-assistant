@@ -50,7 +50,7 @@ export function buildThreadContext(msgs: MailMessage[], me: string, opts: { keep
     const clean = redact(raw);
     if (clean !== raw) hidden += (clean.match(/\[(card number|number|code)\]|BSB \[hidden\]|\?…/g) ?? []).length;
     const who = m.from.address.toLowerCase() === me.toLowerCase() ? "Me" : m.from.name || m.from.address;
-    return `From: ${who}\nSubject: ${m.subject}\n\n${clip(clean, per)}`;
+    return `From: ${who}\nSubject: ${redact(m.subject)}\n\n${clip(clean, per)}`;
   });
   return { text: parts.join("\n\n---\n\n"), count: chosen.length, hidden };
 }

@@ -62,13 +62,14 @@ export function parseWhen(input: string, now = new Date()): When {
   });
 
   // dates
+  let evening = false;
+  take(/\bday after tomorrow\b/, () => (res.date = addDays(today, 2)));
   take(/\b(today|tonight|this evening|this morning|this afternoon)\b/, (m) => {
     res.date = today;
-    if (m[1] === "tonight" || m[1] === "this evening") res.hour ??= 19;
+    if (m[1] === "tonight" || m[1] === "this evening") evening = true;
   });
   take(/\b(tomorrow|tmrw|tmr)\b/, () => (res.date = addDays(today, 1)));
   take(/\byesterday\b/, () => (res.date = addDays(today, -1)));
-  take(/\bday after tomorrow\b/, () => (res.date = addDays(today, 2)));
   take(/\bin (\d+) (day|days|week|weeks|month|months)\b/, (m) => {
     const n = +m[1];
     res.date = m[2].startsWith("day") ? addDays(today, n) : m[2].startsWith("week") ? addWeeks(today, n) : addMonths(today, n);
@@ -121,6 +122,10 @@ export function parseWhen(input: string, now = new Date()): When {
       res.minute = m[2] ? +m[2] : 0;
     });
   if (res.hour === undefined) take(/\b([01]?\d|2[0-3]):([0-5]\d)\b/, (m) => ((res.hour = +m[1]), (res.minute = +m[2])));
+  if (evening) {
+    if (res.hour === undefined) res.hour = 19;
+    else if (res.hour >= 8 && res.hour < 12) res.hour += 12; // "tonight at 8"
+  }
   take(/\b(in the )?(morning|afternoon|evening)\b/, (m) => {
     res.hour ??= m[2] === "morning" ? 9 : m[2] === "afternoon" ? 14 : 18;
     res.minute ??= 0;
@@ -186,6 +191,12 @@ export function parseDateRange(input: string, now = new Date()): DateRange | und
       from = new Date(to.getFullYear(), from.getMonth(), from.getDate());
       if (from > to) from = new Date(from.getFullYear() - 1, from.getMonth(), from.getDate());
     } else if (to < from) {
+      // a span we are already inside ("21 to 25 Dec" said on the 22nd) is this year's, not next year's
+      const earlier = new Date(from.getFullYear() - 1, from.getMonth(), from.getDate());
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (!yr.test(input) && earlier <= to && to >= today) from = earlier;
+    }
+    if (to < from) {
       to = new Date(to);
       if (/\d/.test(right)) to.setFullYear(to.getFullYear() + 1);
       else while (to < from) to.setDate(to.getDate() + 7); // "friday to monday"

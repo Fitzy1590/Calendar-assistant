@@ -17,7 +17,7 @@ export interface StatementSummary {
   inCents?: number; // total deposits, positive
 }
 
-const MONEY = /^[-+]?\(?\$?\s?\d{1,3}(?:,\d{3})*\.\d{2}\)?$/;
+const MONEY = /^[-+]?\(?\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\)?$/;
 const OUT_HEAD = /^(withdrawals?|debits?|paid out|money out)$/i;
 const IN_HEAD = /^(deposits?|credits?|paid in|money in)$/i;
 const DESC_HEAD = /^(description|details|narrative)$/i;

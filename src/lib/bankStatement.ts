@@ -91,7 +91,10 @@ export function parseCsv(text: string): Txn[] {
   let amountCol = find("amount");
   if (amountCol < 0 && debitCol < 0) amountCol = cols.find((c) => c !== dateCol && share(c, isMoney) > 0.8) ?? -1; // first money column (balance comes later)
 
-  let descCol = find("description", "narrative", "details", "transaction", "merchant", "payee", "particulars", "memo");
+  // one name at a time, so "Transaction Details" beats "Transaction Type"
+  let descCol = -1;
+  for (const n of ["description", "narrative", "details", "merchant", "payee", "particulars", "memo", "transaction"])
+    if (descCol < 0 || descCol === dateCol) descCol = find(n);
   if (descCol < 0 || descCol === dateCol) {
     const texty = cols.filter((c) => c !== dateCol && c !== amountCol && share(c, (s) => /[A-Za-z]{3}/.test(s)) > 0.5);
     const avg = (c: number) => body.reduce((n, r) => n + (r[c]?.length ?? 0), 0);
@@ -150,8 +153,9 @@ export function parseQif(text: string): Txn[] {
 }
 
 const PDF_DATE = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{1,2}[ -][A-Za-z]{3}[A-Za-z]*(?:[ -]\d{2,4})?)\s+/;
-const PDF_MONEY = /-?\(?\$?\s?\d{1,3}(?:,\d{3})*\.\d{2}\)?(?:\s?(?:CR|DR))?-?/gi;
-const PDF_SKIP = /opening balance|closing balance|brought forward|carried forward|balance b\/f|balance c\/f|total|statement period/i;
+const PDF_MONEY = /-?\(?\$?\s?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\)?(?:\s?(?:CR|DR))?-?/gi;
+const PDF_SKIP =
+  /opening balance|closing balance|brought forward|carried forward|balance b\/f|balance c\/f|\btotals?\s+(?:debits?|credits?|withdrawals?|deposits?)\b|statement period/i;
 const PDF_CREDIT = /\b(salary|wages|payroll|deposit|refund|interest|transfer in|credit|reversal)\b/i;
 
 /** Bank-statement PDF text, one string per visual line, into transactions. Pure. */

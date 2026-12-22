@@ -102,7 +102,12 @@ export async function syncInbox(
     res = (await run(fresh())) ?? { items: [] };
   }
   const removedIds = res.items.filter((g) => g["@removed"]).map((g) => `${acct.id}:${g.id}`);
-  const upserts = res.items.filter((g) => !g["@removed"]).map((g) => mapMessage(g, acct.id));
+  // delta sends changed messages as id + changed fields only: those must not overwrite the cached mail
+  const changed = res.items.filter((g) => !g["@removed"]);
+  const upserts = changed.filter((g) => g.receivedDateTime).map((g) => mapMessage(g, acct.id));
+  const readStates = changed
+    .filter((g) => !g.receivedDateTime && typeof g.isRead === "boolean")
+    .map((g) => ({ id: `${acct.id}:${g.id}`, isRead: g.isRead as boolean }));
   try {
     const hdrs = await fetchHeaders(
       api,
@@ -113,7 +118,7 @@ export async function syncInbox(
   } catch {
     /* headers only sharpen the sorting; a failure here must not lose the messages */
   }
-  return { upserts, removedIds, deltaLink: res.deltaLink, initial };
+  return { upserts, removedIds, readStates, deltaLink: res.deltaLink, initial };
 }
 
 /** Full message text (plain). */

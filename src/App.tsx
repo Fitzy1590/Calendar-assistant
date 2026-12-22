@@ -268,13 +268,5 @@ export default function App() {
 }
 
 function WizardOverlay({ steps }: { steps: string[] }) {
-  // Wizard calls finish() which sets onboarded=true; we close the overlay when setupSkipped changes.
-  const setUi = useStore((s) => s.setUi);
-  useEffect(() => {
-    const unsub = useStore.subscribe((st, prev) => {
-      if (st.settings.setupSkipped !== prev.settings.setupSkipped) setUi({ wizardSteps: null });
-    });
-    return () => unsub();
-  }, [setUi]);
   return <Wizard only={steps} />;
 }

@@ -98,6 +98,11 @@ export function connect() {
   disconnect();
   if (!enabled || !serverUrl || !pairingCode) return;
   setStatus("connecting");
+  // the saved position belongs to one server and pairing code: a different one needs a full resync
+  const roomKey = `${serverUrl}|${pairingCode}`;
+  const lastRoom = localStorage.getItem("ca-sync-room");
+  if (lastRoom && lastRoom !== roomKey) fullResync = true;
+  localStorage.setItem("ca-sync-room", roomKey);
   const url = new URL(serverUrl.replace(/^http/, "ws"));
   url.pathname = url.pathname.replace(/\/$/, "") + "/sync";
   url.searchParams.set("room", pairingCode);

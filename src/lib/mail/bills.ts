@@ -15,7 +15,8 @@ export function parseAmount(text: string): number | undefined {
   }
   if (!found.length) return undefined;
   // prefer an amount that follows or sits near words like "amount due" / "total"
-  const near = found.find((f) => CUE.test(text.slice(Math.max(0, f.at - 40), f.at + 4)));
+  const due = found.find((f) => /(amount|total|balance) due\W*\S{0,4}$/i.test(text.slice(Math.max(0, f.at - 30), f.at)));
+  const near = due ?? found.find((f) => CUE.test(text.slice(Math.max(0, f.at - 40), f.at + 4)));
   return (near ?? found[0]).value;
 }
 

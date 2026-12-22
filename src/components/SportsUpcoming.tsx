@@ -15,7 +15,7 @@ const label = (f: Fixture) => `${f.home} v ${f.away}`;
 const when = (f: Fixture) => format(kickoff(f), "EEE d MMM, h:mm a");
 
 function addToCalendar(f: Fixture) {
-  useStore.getState().upsert("events", sportsEvent(f));
+  useStore.getState().upsert("events", { deleted: false, ...sportsEvent(f) });
   toast("Added to calendar");
 }
 

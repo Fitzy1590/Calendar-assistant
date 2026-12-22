@@ -19,10 +19,12 @@ export interface LocalEvent {
 export async function localEventsFor(place: Place, day: string, apiKey: string): Promise<LocalEvent[]> {
   if (!apiKey) return [];
   return cached(`le:${place.lat},${place.lon}:${day}`, 60 * 60e3, async () => {
+    // the API wants UTC: send the start and end of the local day
+    const utc = (t: string) => new Date(`${day}T${t}`).toISOString().replace(".000Z", "Z");
     const url =
       `https://app.ticketmaster.com/discovery/v2/events.json?apikey=${apiKey}` +
       `&latlong=${place.lat},${place.lon}&radius=30&unit=km&size=20&sort=date,asc` +
-      `&startDateTime=${day}T00:00:00Z&endDateTime=${day}T23:59:59Z`;
+      `&startDateTime=${utc("00:00:00")}&endDateTime=${utc("23:59:59")}`;
     const j = await getJson<any>(url);
     return (j._embedded?.events ?? []).map((e: any) => ({
       id: e.id,

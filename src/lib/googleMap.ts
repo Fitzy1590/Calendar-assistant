@@ -109,8 +109,8 @@ export function fromGoogle(g: any): Partial<CalEvent> | null {
 export function toGoogle(e: CalEvent, tz = Intl.DateTimeFormat().resolvedOptions().timeZone) {
   return {
     summary: e.title,
-    location: e.location,
-    description: e.notes,
+    location: e.location ?? "", // "" clears it on Google; undefined would be dropped
+    description: e.notes ?? "",
     start: e.allDay ? { date: e.start.slice(0, 10) } : { dateTime: fromYmd(e.start).toISOString(), timeZone: tz },
     end: e.allDay ? { date: e.end.slice(0, 10) } : { dateTime: fromYmd(e.end).toISOString(), timeZone: tz },
     recurrence: toRecurrenceLines(e, tz) ?? null,

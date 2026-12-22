@@ -207,7 +207,10 @@ export function takeSnapshot() {
     const records = (["events", "tasks", "contacts", "notes", "shopping"] as const).reduce((n, c) => n + Object.keys(s[c]).length, 0);
     if (!records && all.length) return;
     all.unshift({ at: new Date().toISOString(), json: backupJson() });
-    localStorage.setItem(SNAP_KEY, JSON.stringify(all.slice(0, 14)));
+    // 14 copies at most, and about 1.5 MB in total so snapshots can't crowd out the live data
+    let size = 0;
+    const keep = all.slice(0, 14).filter((x, i) => (size += x.json.length) <= 1_500_000 || i === 0);
+    localStorage.setItem(SNAP_KEY, JSON.stringify(keep));
     useStore.getState().updateSettings((s) => void (s.backup.lastLocal = Date.now()));
   } catch {
     /* storage full: the file export is still available */

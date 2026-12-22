@@ -83,8 +83,8 @@ export function dueNow(now = new Date()) {
   const snoozed = useStore.getState().snoozedReminders;
   return upcomingReminders(14, now).filter((r) => {
     const due = Math.max(r.at.getTime(), snoozed[r.key] ?? 0);
-    if (due > now.getTime() || now.getTime() - due > 6 * 3600e3 || fired.has(r.key)) return false;
-    fired.add(r.key);
+    if (due > now.getTime() || now.getTime() - due > 6 * 3600e3 || fired.has(`${r.key}|${due}`)) return false;
+    fired.add(`${r.key}|${due}`); // a snooze moves `due`, so it notifies again
     return true;
   });
 }

@@ -321,3 +321,7 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - Phase 1 done: audit, `SPEC.md` section, `.claude/rules/email-scanner.md`. `ui-hud.md`, `finance-engine.md`, permission denies, haiku subagents, `opusplan` and the Stop hook already existed. Skills already available; none installed.
 - Not done: all 10 modules. Phase 2 starts after the vote in `SPEC.md`.
 
+
+## Code audit fixes (0.3.42)
+- Fixed: modal focus jumps, setup wizard closing, date/range parsing, delete-by-date, snooze re-alert, DST all-day spill, iCal re-subscribe, sync room change, sync-server crash, Outlook delta blanking, PDF amounts, subscription totals, weekend bills, mail privacy (subject redacted), stuck outbox. `npm audit fix` (vite, ws, dompurify).
+- Open: Google Calendar push watermark is taken at the end of a run, so an edit made during a sync can be missed; 29 Feb birthdays show only in leap years on the calendar but 1 Mar in Reminders.

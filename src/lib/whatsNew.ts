@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.42",
+    title: "Bug fixes and phone sync sign-in",
+    points: [
+      "Google sign-in on Android now copes with dropped connections and the app restarting, so PC and phone sync can be set up.",
+      'Fixed: typing in pop-ups jumping to another box, setup closing early, reminders staying silent after snooze, and "cancel on Friday" removing the wrong event.',
+      "Fixed money reading and totals: PDF amounts without commas, weekly subscriptions, weekend bills, and Outlook mail going blank after an update.",
+    ],
+  },
+  {
     version: "0.3.41",
     title: "Bill warnings and finance tools",
     points: [

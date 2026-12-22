@@ -63,12 +63,19 @@ export async function pollForToken(
   while (now() < code.expiresAt) {
     await sleep(interval * 1000);
     if (cancel.cancelled) throw new Error("Sign-in cancelled.");
-    const r = await post(TOKEN_URL, {
-      client_id: creds.clientId,
-      client_secret: creds.clientSecret,
-      device_code: code.deviceCode,
-      grant_type: GRANT,
-    });
+    let r: Awaited<ReturnType<Post>>;
+    try {
+      r = await post(TOKEN_URL, {
+        client_id: creds.clientId,
+        client_secret: creds.clientSecret,
+        device_code: code.deviceCode,
+        grant_type: GRANT,
+      });
+    } catch (e) {
+      // the phone drops requests while the app is in the background: keep the code and ask again
+      onStatus(`no answer (${(e as Error).message ?? e}), trying again`);
+      continue;
+    }
     if (r.ok && r.json?.access_token)
       return { access: r.json.access_token, refresh: r.json.refresh_token, expiresIn: Number(r.json.expires_in ?? 3600) };
     const err = r.json?.error;
@@ -105,12 +112,18 @@ let access: { value: string; expires: number } | null = null;
 const tauriPost: Post = async (url, form) => {
   // native HTTP in the app: no CORS problems
   const { fetch: tfetch } = await import("@tauri-apps/plugin-http");
-  const r = await tfetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(form).toString(),
-  });
-  return { ok: r.ok, json: await r.json().catch(() => ({})) };
+  const send = async () => {
+    const r = await tfetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(form).toString(),
+    });
+    return { ok: r.ok, json: await r.json().catch(() => ({})) };
+  };
+  // a request frozen by Android may never settle, which would stall the whole poll loop
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, rej) => (timer = setTimeout(() => rej(new Error("timed out")), 15_000)));
+  return Promise.race([send(), late]).finally(() => clearTimeout(timer));
 };
 /** Android freezes timers while the browser is in front: also poll the moment the app comes back (or "Check now" is pressed). */
 export const POLL_NOW = "ca-device-poll-now";
@@ -135,6 +148,17 @@ const creds = () => {
   return { clientId: e.googleDeviceClientId.trim(), clientSecret: e.googleDeviceClientSecret.trim() };
 };
 
+const PENDING = "google-device-pending"; // the code on screen, until Google answers or it expires
+function pendingCode(clientId: string): DeviceCode | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING) ?? "null");
+    return p?.clientId === clientId && p.code.expiresAt > Date.now() + 60e3 ? p.code : null;
+  } catch {
+    return null;
+  }
+}
+export const deviceSignInPending = () => !deviceConnected() && !!pendingCode(creds().clientId);
+
 export const deviceConfigured = () => !!(creds().clientId && creds().clientSecret);
 export const deviceConnected = () => {
   try {
@@ -150,14 +174,19 @@ export async function beginDeviceSignIn(
 ): Promise<{ code: DeviceCode; done: Promise<void>; cancel: () => void }> {
   if (!deviceConfigured()) throw new Error("Add the client ID and secret for the “TVs and Limited Input devices” client first.");
   const c = creds();
-  const code = await requestDeviceCode(tauriPost, c.clientId);
+  // Android may restart the app while you are in the browser: carry on with the code you already typed in
+  const code = pendingCode(c.clientId) ?? (await requestDeviceCode(tauriPost, c.clientId));
+  localStorage.setItem(PENDING, JSON.stringify({ clientId: c.clientId, code }));
   const flag: Cancel = { cancelled: false };
   const done = pollForToken(tauriPost, sleepOrWake, c, code, flag, Date.now, onStatus).then((t) => {
     access = { value: t.access, expires: Date.now() + t.expiresIn * 1000 };
     if (!t.refresh)
       throw new Error("Google signed you in but sent no saved sign-in. Remove the app at myaccount.google.com/permissions and try again.");
     localStorage.setItem(KEY, t.refresh);
+    localStorage.removeItem(PENDING);
   });
+  // a refused or expired code is no use again; a closed window (cancelled) keeps it
+  done.catch(() => flag.cancelled || localStorage.removeItem(PENDING));
   return { code, done, cancel: () => void (flag.cancelled = true) };
 }
 
@@ -185,5 +214,6 @@ export function deviceDisconnect() {
   const r = localStorage.getItem(KEY);
   access = null;
   localStorage.removeItem(KEY);
+  localStorage.removeItem(PENDING);
   if (r) fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(r)}`, { method: "POST" }).catch(() => {});
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore, toast } from "../store";
 import { ageLabel, freshness } from "../lib/driveSync";
 import { connectDriveSync, driveSyncAvailable, driveSyncNow, enableDriveSync, useDriveSync } from "../lib/driveSyncApp";
-import { beginDeviceSignIn, deviceConfigured, POLL_NOW, type DeviceCode } from "../lib/googleDevice";
+import { beginDeviceSignIn, deviceConfigured, deviceSignInPending, POLL_NOW, type DeviceCode } from "../lib/googleDevice";
 import { googleConfigured, googleConnected, googleDisconnect, SCOPES } from "../lib/google";
 import { isAndroid, openUrl } from "../lib/platform";
 import { SetupGuideButton } from "./SetupGuide";
@@ -65,7 +65,7 @@ export function DriveSyncSetup() {
     }
   };
   const android = isAndroid();
-  const [code, setCode] = useState(false);
+  const [code, setCode] = useState(() => isAndroid() && deviceSignInPending());
   const email = useStore((s) => s.settings.email);
   const connected = googleConnected(SCOPES.drive);
   const ready = android ? deviceConfigured() : googleConfigured();
@@ -236,7 +236,7 @@ function DeviceCodeModal({ onClose, onDone }: { onClose: () => void; onDone: () 
   useEffect(() => {
     let alive = true;
     let cancel = () => {};
-    beginDeviceSignIn((last) => alive && setState((x) => ({ ...x, last }))).then(
+    beginDeviceSignIn((last) => alive && setState((x) => ({ ...x, last: `${last} (${new Date().toLocaleTimeString()})` }))).then(
       ({ code, done, cancel: c }) => {
         cancel = c;
         if (!alive) return c();

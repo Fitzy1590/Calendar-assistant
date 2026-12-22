@@ -18,10 +18,12 @@ export function Reminders() {
   const setDg = (p: Partial<typeof dg>) => s.updateSettings((st) => void Object.assign(st.digest, p));
   const hours = Array.from({ length: 24 }, (_, h) => h);
   const hourLabel = (h: number) => format(new Date(2000, 0, 1, h), s.settings.clock24 ? "HH:00" : "h a");
+  const today = dueOn(upcomingReminders(1), new Date(), new Date());
+  const later = list.filter((x) => !today.some((t) => t.key === x.key)); // each reminder is listed once
   const groups: [string, Reminder[]][] = [
-    ["Due today", dueOn(upcomingReminders(1), new Date(), new Date())],
-    ["Due now", list.filter((x) => x.at.getTime() <= Date.now())],
-    ["Coming up", list.filter((x) => x.at.getTime() > Date.now())],
+    ["Due today", today],
+    ["Due now", later.filter((x) => x.at.getTime() <= Date.now())],
+    ["Coming up", later.filter((x) => x.at.getTime() > Date.now())],
   ];
   const turnOff = (x: Reminder) => {
     if (x.kind === "event") s.upsert("events", { id: x.refId, reminderMins: [] });

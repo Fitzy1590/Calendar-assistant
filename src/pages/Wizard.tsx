@@ -64,7 +64,7 @@ export function Wizard({ only }: { only?: string[] }) {
     {
       id: "sports",
       title: "Sports & teams",
-      lead: "Sports appear in the left menu; followed teams show results, highlights and fixtures.",
+      lead: "Sports appear in the menu; followed teams show results, highlights and fixtures.",
       body: () => <FollowPanel />,
     },
     {

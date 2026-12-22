@@ -1994,3 +1994,24 @@ div.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .mbars { display: flex; gap: var(--sp-1); align-items: flex-end; height: 72px; }
 .mbar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
 .mbar > span { display: block; width: 100%; min-height: 2px; background: var(--accent); border-radius: 3px 3px 0 0; }
+
+/* ---------- UI review fixes ---------- */
+/* faint text failed AA contrast: use the muted colour, which themes.test.ts checks */
+:root, [data-theme] { --faint: var(--muted); }
+@media (max-width: 760px) {
+  .topbar { position: relative; gap: 6px; padding: 6px 8px 6px 14px; }
+  .topbar .btn { min-width: 44px; min-height: 44px; }
+  .topbar-title { flex: 1; font: 600 19px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar:has(.command) .topbar-title { display: none; }
+  .phone-tools { position: absolute; top: 100%; right: 8px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  /* the header already names the page; the heading stays for screen readers (Sports shows the team there) */
+  .content:not([data-page="sports"]) > .page-head > div:first-child, .content:not([data-page="sports"]) > .home > .page-head > div:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .content:not([data-page="sports"]) .page-head .spacer { display: none; }
+  .content:not([data-page="sports"]) .page-head:not(:has(button, select, input)) { margin: 0; padding: 0; border: 0; }
+  .side > .side-pages:not(.side-top):not(.side-foot) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1; }
+  .side-pages > div { min-width: 0; }
+  .side-pages .nav-item { width: 100%; min-width: 0; margin: 0; padding: 4px 2px; }
+  .nav-more { order: 1; }
+  .side-pages > .nav-extra { order: 2; display: none; }
+  .side.more-open .side-pages > .nav-extra { display: block; }
+}

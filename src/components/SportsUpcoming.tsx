@@ -80,7 +80,7 @@ export function SportsUpcoming() {
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   if (!teams.length)
-    return <div className="empty">Follow a team (Customise, top right) to see its upcoming games here, as a calendar or a list.</div>;
+    return <div className="empty">Follow a team (under Customise) to see its upcoming games here, as a calendar or a list.</div>;
 
   const grid = range === "week" ? [weekDays(anchor, wk)] : monthGrid(anchor, wk);
   const heads = weekDays(anchor, wk);

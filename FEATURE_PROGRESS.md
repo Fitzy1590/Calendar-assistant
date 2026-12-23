@@ -330,7 +330,7 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - Fixed: modal focus jumps, setup wizard closing, date/range parsing, delete-by-date, snooze re-alert, DST all-day spill, iCal re-subscribe, sync room change, sync-server crash, Outlook delta blanking, PDF amounts, subscription totals, weekend bills, mail privacy (subject redacted), stuck outbox. `npm audit fix` (vite, ws, dompurify).
 - Open: Google Calendar push watermark is taken at the end of a run, so an edit made during a sync can be missed; 29 Feb birthdays show only in leap years on the calendar but 1 Mar in Reminders.
 
-## Whole-app audit and upgrade (2026-12-23), not yet released
+## Whole-app audit and upgrade (2026-12-23, v0.3.44)
 - Fixed: Google Calendar sync missing edits made mid-run and losing skipped dates when several occurrences were deleted; 29 Feb birthdays; long-running daily/weekly series; `.ics` backslash escaping; CSV formula text; restore of damaged backup records; relay crash and damaged-file cases.
 - Touch screens: 44 px targets. Added `ARCHITECTURE.md`, `.claude/rules/sync.md`, `upgrade.test.ts`.
 - Open: no Content-Security-Policy in `tauri.conf.json` (needs testing in the real Windows app); large voice-engine chunks; WebView2 not checked.

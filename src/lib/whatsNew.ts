@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.44",
+    title: "Fixes and bigger touch targets",
+    points: [
+      "Google Calendar sync no longer misses changes you make while it is syncing, or brings back deleted repeats.",
+      "29 February birthdays now show on 1 March in other years, and very old repeating events stay on the calendar.",
+      "Buttons and boxes are bigger on touch screens.",
+    ],
+  },
+  {
     version: "0.3.43",
     title: "A tidier phone layout",
     points: [

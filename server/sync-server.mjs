@@ -17,7 +17,7 @@
  * so the apps connect with wss://. The pairing code is the shared secret: keep it private.
  */
 import { createServer } from "node:http";
-import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
@@ -43,7 +43,8 @@ const rooms = new Map();
 const tokens = new Map();
 function indexRecord(roomName, key, change) {
   if (change.collection !== "events") return;
-  for (const a of change.record?.attendees ?? []) if (a?.token && /^[a-f0-9]{32}$/.test(a.token)) tokens.set(a.token, { room: roomName, key });
+  const list = change.record?.attendees;
+  for (const a of Array.isArray(list) ? list : []) if (a?.token && /^[a-f0-9]{32}$/.test(a.token)) tokens.set(a.token, { room: roomName, key });
 }
 
 function roomFile(name) {
@@ -55,11 +56,17 @@ function getRoom(name) {
   r = { seq: 0, records: new Map(), clients: new Set(), dirty: false };
   const f = roomFile(name);
   if (existsSync(f)) {
-    const saved = JSON.parse(readFileSync(f, "utf8"));
-    r.seq = saved.seq;
-    for (const [k, v] of saved.records) {
-      r.records.set(k, v);
-      indexRecord(name, k, v.change);
+    try {
+      const saved = JSON.parse(readFileSync(f, "utf8"));
+      r.seq = saved.seq;
+      for (const [k, v] of saved.records) {
+        r.records.set(k, v);
+        indexRecord(name, k, v.change);
+      }
+    } catch (e) {
+      // one damaged room file must not stop the relay: set it aside, devices send their records again
+      renameSync(f, `${f}.damaged`);
+      console.error(`Couldn't read ${f}, moved aside: ${e.message}`);
     }
   }
   rooms.set(name, r);
@@ -70,7 +77,9 @@ for (const f of readdirSync(DATA)) if (f.endsWith(".json")) getRoom(f.slice(0, -
 setInterval(() => {
   for (const [name, r] of rooms) {
     if (!r.dirty) continue;
-    writeFileSync(roomFile(name), JSON.stringify({ seq: r.seq, records: [...r.records] }));
+    // write then rename, so a power cut can't leave half a file
+    writeFileSync(`${roomFile(name)}.tmp`, JSON.stringify({ seq: r.seq, records: [...r.records] }));
+    renameSync(`${roomFile(name)}.tmp`, roomFile(name));
     r.dirty = false;
   }
 }, 2000);
@@ -80,7 +89,16 @@ function presence(room) {
   for (const c of room.clients) c.send(JSON.stringify({ type: "presence", devices }));
 }
 
-const server = createServer(async (req, res) => {
+const server = createServer((req, res) => {
+  // a request that fails (e.g. the guest's connection drops mid-answer) must not take the relay down
+  handle(req, res).catch((e) => {
+    console.error(e.message);
+    if (!res.headersSent) res.statusCode = 500;
+    res.end();
+  });
+});
+
+async function handle(req, res) {
   let url;
   try {
     url = new URL(req.url, "http://x");
@@ -124,12 +142,13 @@ const server = createServer(async (req, res) => {
   }
   res.statusCode = 404;
   res.end();
-});
+}
 
 /* ---------------- product pages for price tracking (browser build only) ---------------- */
 
 function isPrivate(ip) {
-  if (ip.includes(":")) return /^(::1|fc|fd|fe80|::ffff:(127|10|192\.168|169\.254)\.)/i.test(ip) || ip === "::";
+  // IPv6: loopback, unique-local, link-local, and anything that wraps an IPv4 address
+  if (ip.includes(":")) return /^(::|fc|fd|fe[89ab]|64:ff9b:)/i.test(ip);
   const [a, b] = ip.split(".").map(Number);
   return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
 }

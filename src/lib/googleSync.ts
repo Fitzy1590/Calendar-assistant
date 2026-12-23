@@ -58,7 +58,20 @@ export function syncCalendarWith(api: GoogleApi): Promise<string> {
 }
 
 async function runSync(api: GoogleApi): Promise<string> {
+  const startedAt = Date.now();
   const st = useStore.getState();
+  // the stored record now, not as it was when this run started (the person can edit while Google answers)
+  const fresh = (e?: CalEvent) => e && useStore.getState().events[e.id];
+  const written = new Map<string, number>(); // id -> updatedAt of what this run wrote itself
+  const write = (rec: Parameters<typeof st.upsert<"events">>[1]) => {
+    const r = useStore.getState().upsert("events", rec);
+    written.set(r.id, r.updatedAt);
+    return r;
+  };
+  const drop = (id: string) => {
+    useStore.getState().remove("events", id);
+    written.set(id, useStore.getState().events[id].updatedAt);
+  };
   const { calendarId, lastCalendarSync = 0, syncToken } = st.settings.google;
   const { items, nextSyncToken } = await fetchChanges(api, calendarId, syncToken);
 
@@ -73,8 +86,8 @@ async function runSync(api: GoogleApi): Promise<string> {
       const [keep, dup] = have.deleted && !e.deleted ? [e, have] : [have, e];
       byGid.set(e.googleId, keep);
       if (!dup.deleted) {
-        st.upsert("events", { id: dup.id, googleId: undefined, googleEtag: undefined });
-        st.remove("events", dup.id);
+        write({ id: dup.id, googleId: undefined, googleEtag: undefined });
+        drop(dup.id);
       }
     }
   }
@@ -88,10 +101,10 @@ async function runSync(api: GoogleApi): Promise<string> {
   // 1. whole events and series first, then single occurrences (they need their series to exist)
   const instances = items.filter((g) => instanceInfo(g));
   for (const g of items.filter((x) => !instanceInfo(x))) {
-    const local = byGid.get(g.id);
+    const local = fresh(byGid.get(g.id));
     if (g.status === "cancelled") {
       if (local && !local.deleted) {
-        useStore.getState().remove("events", local.id);
+        drop(local.id);
         touched.add(local.id);
         removed++;
       }
@@ -100,29 +113,29 @@ async function runSync(api: GoogleApi): Promise<string> {
     const mapped = fromGoogle(g);
     if (!mapped) continue;
     if (!local) {
-      const rec = useStore.getState().upsert("events", { ...mapped, reminderMins: [st.settings.reminders.defaultEventMins] });
+      const rec = write({ ...mapped, reminderMins: [st.settings.reminders.defaultEventMins] });
       byGid.set(g.id, rec);
       touched.add(rec.id);
       pulled++;
     } else if (!local.deleted && local.googleEtag !== g.etag && new Date(g.updated).getTime() > local.updatedAt) {
       // keep dates already skipped here (from single deleted occurrences) alongside any Google lists in the series itself
       const exceptions = [...new Set([...(local.exceptions ?? []), ...(mapped.exceptions ?? [])])];
-      useStore.getState().upsert("events", { id: local.id, ...mapped, exceptions: exceptions.length ? exceptions : undefined });
+      write({ id: local.id, ...mapped, exceptions: exceptions.length ? exceptions : undefined });
       touched.add(local.id);
       pulled++;
     }
   }
   for (const g of instances) {
     const info = instanceInfo(g)!;
-    const master = byGid.get(info.masterId);
+    const master = fresh(byGid.get(info.masterId));
     if (master && !master.deleted && !(master.exceptions ?? []).includes(info.date)) {
-      useStore.getState().upsert("events", { id: master.id, exceptions: [...(master.exceptions ?? []), info.date] });
+      write({ id: master.id, exceptions: [...(master.exceptions ?? []), info.date] });
       touched.add(master.id);
     }
-    const local = byGid.get(g.id);
+    const local = fresh(byGid.get(g.id));
     if (g.status === "cancelled") {
       if (local && !local.deleted) {
-        useStore.getState().remove("events", local.id);
+        drop(local.id);
         touched.add(local.id);
       }
       continue;
@@ -131,12 +144,12 @@ async function runSync(api: GoogleApi): Promise<string> {
     const mapped = fromGoogle(g);
     if (!mapped) continue;
     if (!local) {
-      const rec = useStore.getState().upsert("events", { ...mapped, reminderMins: [st.settings.reminders.defaultEventMins] });
+      const rec = write({ ...mapped, reminderMins: [st.settings.reminders.defaultEventMins] });
       byGid.set(g.id, rec);
       touched.add(rec.id);
       pulled++;
     } else if (!local.deleted && local.googleEtag !== g.etag && new Date(g.updated).getTime() > local.updatedAt) {
-      useStore.getState().upsert("events", { id: local.id, ...mapped });
+      write({ id: local.id, ...mapped });
       touched.add(local.id);
       pulled++;
     }
@@ -145,7 +158,14 @@ async function runSync(api: GoogleApi): Promise<string> {
   // 2. push local changes
   const now = new Date();
   const base = `${CAL}/${encodeURIComponent(calendarId)}/events`;
-  for (const e of Object.values(useStore.getState().events)) {
+  for (const id of Object.keys(useStore.getState().events)) {
+    const e = useStore.getState().events[id];
+    // the link written back after a push must not hide an edit made while the request was in flight
+    const link = (googleId?: string, googleEtag?: string) => {
+      const edited = useStore.getState().events[id].updatedAt !== e.updatedAt;
+      const r = useStore.getState().upsert("events", { id, googleId, googleEtag });
+      if (!edited) written.set(id, r.updatedAt);
+    };
     // subscribed iCal feed events are read-only copies of someone else's calendar: never copy them into Google
     if (touched.has(e.id) || (e.source === "google" && !e.googleId) || e.source === "ical") continue;
     try {
@@ -160,27 +180,32 @@ async function runSync(api: GoogleApi): Promise<string> {
         if (fromYmd(e.end) < addDays(now, -60)) continue;
         const g = await api(base, { method: "POST", body: JSON.stringify(toGoogle(e)) });
         // upsert (not applyRemote) so the link also syncs to the phone and it doesn't push a duplicate
-        useStore.getState().upsert("events", { id: e.id, googleId: g.id, googleEtag: g.etag });
+        link(g.id, g.etag);
         pushed++;
       } else if (e.updatedAt > lastCalendarSync) {
         const g = await api(`${base}/${e.googleId}`, { method: "PATCH", body: JSON.stringify(toGoogle(e)) });
-        if (g) useStore.getState().upsert("events", { id: e.id, googleEtag: g.etag });
-        else useStore.getState().upsert("events", { id: e.id, googleId: undefined, googleEtag: undefined });
+        if (g) link(e.googleId, g.etag);
+        else link();
         pushed++;
       }
     } catch (err) {
       if (e.googleId && !e.deleted && isGone(err)) {
         // not in this calendar (other account, or purged): unlink, so it's created again next time instead of lost
-        useStore.getState().upsert("events", { id: e.id, googleId: undefined, googleEtag: undefined });
+        link();
       } else if (/Google (401|403)\b|sign in/i.test((err as Error).message)) {
         throw err; // not a one-event problem: stop and tell the user
       } else failed++;
     }
   }
 
+  // the watermark stays just behind anything edited while this run was going, so the next run pushes it
+  let watermark = Date.now();
+  for (const e of Object.values(useStore.getState().events))
+    if (e.updatedAt >= startedAt && written.get(e.id) !== e.updatedAt) watermark = Math.min(watermark, e.updatedAt - 1);
+
   useStore.getState().updateSettings((s) => {
     if (nextSyncToken) s.google.syncToken = nextSyncToken;
-    if (!failed) s.google.lastCalendarSync = Date.now(); // failed pushes are retried because the watermark stays put
+    if (!failed) s.google.lastCalendarSync = watermark; // failed pushes are retried because the watermark stays put
     s.google.lastCalendarSyncAt = Date.now();
   });
   return `Google Calendar synced: ${pulled} in, ${pushed} out${removed ? `, ${removed} removed` : ""}${failed ? `, ${failed} failed (will retry)` : ""}.`;

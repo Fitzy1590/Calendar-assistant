@@ -62,7 +62,7 @@ export function occurrences(ev: CalEvent, from: Date, to: Date): Occurrence[] {
 
   if (r.freq === "weekly" && r.byWeekday?.length) {
     const days = [...r.byWeekday].sort();
-    let week = startOfWeek(start0, { weekStartsOn: 0 });
+    let week = addWeeks(startOfWeek(start0, { weekStartsOn: 0 }), skipTo(r, start0, from, dur, interval) * interval);
     for (let i = 0; i < MAX_ITER; i++) {
       for (const wd of days) {
         const d = addDays(week, wd);
@@ -75,13 +75,26 @@ export function occurrences(ev: CalEvent, from: Date, to: Date): Occurrence[] {
   }
 
   const step = { daily: addDays, weekly: addWeeks, monthly: addMonths, yearly: addYears }[r.freq];
-  for (let i = 0; i < MAX_ITER; i++) {
-    const s = step(start0, i * interval);
+  const first = skipTo(r, start0, from, dur, interval);
+  for (let i = first; i < first + MAX_ITER; i++) {
+    let s = step(start0, i * interval);
+    // a 29 February birthday is marked on 1 March in other years, the same day Reminders uses
+    if (ev.id.startsWith("bday:") && start0.getDate() === 29 && s.getDate() === 28) s = addDays(s, 1);
     // addMonths clamps the 31st to month end; skip clamped dates so "31st monthly" behaves like calendars do.
-    if ((r.freq === "monthly" || r.freq === "yearly") && s.getDate() !== start0.getDate()) continue;
+    if ((r.freq === "monthly" || r.freq === "yearly") && s.getDate() !== start0.getDate() && !ev.id.startsWith("bday:")) continue;
     if (!consider(s)) return out;
   }
   return out;
+}
+
+/**
+ * Index of the first step worth looking at, so an old daily or weekly series isn't walked from its first day on every
+ * redraw (and doesn't run out of iterations after about 13 years). A series with a count has to be counted from the start.
+ */
+function skipTo(r: NonNullable<CalEvent["recurrence"]>, start0: Date, from: Date, durMins: number, interval: number) {
+  if (r.count || (r.freq !== "daily" && r.freq !== "weekly")) return 0;
+  const days = differenceInCalendarDays(from, start0) - Math.ceil(durMins / 1440);
+  return Math.max(0, Math.floor(days / ((r.freq === "weekly" ? 7 : 1) * interval)) - 1);
 }
 
 export function occurrencesInRange(events: CalEvent[], from: Date, to: Date): Occurrence[] {

@@ -51,7 +51,9 @@ export function restoreBackup(json: string, opts: { settings: boolean }): string
   const b = JSON.parse(json) as Backup;
   if (b.app !== "calendar-assistant") throw new Error("That file isn't a Calendar Assistant backup.");
   const changes: Change[] = COLLECTIONS.flatMap((c) =>
-    ((b.data[c] ?? []) as Change["record"][]).map((record) => ({ collection: c, record })),
+    ((b.data?.[c] ?? []) as Change["record"][])
+      .filter((record) => typeof record?.id === "string") // a damaged or hand-edited file must not add broken records
+      .map((record) => ({ collection: c, record })),
   );
   const st = useStore.getState();
   st.applyRemote(changes);
@@ -142,7 +144,7 @@ export function exportIcs(): Promise<string> {
   const s = useStore.getState();
   const dt = (iso: string, allDay: boolean) =>
     allDay ? `;VALUE=DATE:${iso.slice(0, 10).replace(/-/g, "")}` : `:${format(fromYmd(iso), "yyyyMMdd'T'HHmmss")}`;
-  const esc = (v = "") => v.replace(/[\;,]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
+  const esc = (v = "") => v.replace(/[\\;,]/g, (m) => "\\" + m).replace(/\r?\n|\r/g, "\\n");
   const days = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Calendar Assistant//EN"];
   for (const e of live(s.events)) {
@@ -169,16 +171,15 @@ export function exportIcs(): Promise<string> {
   return saveFile(`calendar-${format(new Date(), "yyyy-MM-dd")}.ics`, lines.join("\r\n"), "text/calendar");
 }
 
+// a title that starts like a formula (tasks can come from an email) is kept as text by Excel
+const csvCell = (c: string) => `"${(/^[=+\-@\t\r]/.test(c) ? "'" + c : c).replace(/"/g, '""')}"`;
+
 export function exportCsvTasks(): Promise<string> {
   const rows = [
     ["title", "due", "time", "priority", "done", "notes"],
     ...live(useStore.getState().tasks).map((t) => [t.title, t.due ?? "", t.time ?? "", t.priority, String(t.done), t.notes ?? ""]),
   ];
-  return saveFile(
-    `tasks-${format(new Date(), "yyyy-MM-dd")}.csv`,
-    rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n"),
-    "text/csv",
-  );
+  return saveFile(`tasks-${format(new Date(), "yyyy-MM-dd")}.csv`, rows.map((r) => r.map(csvCell).join(",")).join("\n"), "text/csv");
 }
 
 /* ---- rolling local snapshots ---- */

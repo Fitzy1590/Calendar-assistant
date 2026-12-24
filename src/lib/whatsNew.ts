@@ -13,6 +13,14 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.45",
+    title: "Day Ribbon theme",
+    points: [
+      "New optional theme, Day Ribbon: pick it from the theme list to see today on one timeline above each page.",
+      "The ribbon shows your timed events, the time now, likely rain and bills due. Your current look stays as it is.",
+    ],
+  },
+  {
     version: "0.3.44",
     title: "Fixes and bigger touch targets",
     points: [

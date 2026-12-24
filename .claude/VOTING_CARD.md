@@ -1,15 +1,10 @@
-# Voting card: Calendar sync follow-up (6 votes)
+# Voting card: signature identity (Phase 1)
 
-Visual version: `VOTING_CARD.html` (real-app screenshots in `docs/voting-cards/img/`). Reply "all recommended" or list picks, e.g. `1A 2A 3B 4A 5A 6A`. Earlier card (Sync Google + Add iCal, voted A) is in `docs/voting-cards/calendar-sync.{html,md}`.
+Visual version: `VOTING_CARD.html`. Reply with a number or a mix. Earlier cards are in `docs/voting-cards/`.
 
-| # | Question | Options (recommended first) |
-|---|---|---|
-| 1 | Where events live | [ ] **1A keep the existing store** · [ ] 1B add a SQLite events table |
-| 2 | Google sign-in redirect | [ ] **2A loopback random port + PKCE** · [ ] 2B fixed `localhost:1420/callback/gcal` |
-| 3 | Look of the buttons | [ ] **3A follow the theme** · [ ] 3B opt-in "HUD" theme · [ ] 3C hard-coded HUD colours |
-| 4 | Subscribed-link events | [ ] **4A read-only + Hide this event** · [ ] 4B editable as built |
-| 5 | Colour per link | [ ] **5A add a colour picker** · [ ] 5B none |
-| 6 | PR #46 | [ ] **6A apply votes, you test on Windows, then merge on your word** · [ ] 6B merge now · [ ] 6C merge and release |
-
-## Vote (record here)
-Voted 2026-12-02: all recommended (1A 2A 3A 4A 5A 6A). 4A and 5A built; 6A: waiting for your Windows test before any merge.
+- [ ] 0. Keep the current look (Paper: warm neutrals, serif titles, card grid)
+- [ ] 1. **Day Ribbon** (recommended): Outfit / Inter / JetBrains Mono. `#0F172A` `#1B2740` `#00F2FE` `#10B981` `#F59E0B`. One day timeline on every screen.
+- [ ] 2. **Departures**: Barlow Condensed / Inter / Space Mono. `#F4F4F0` `#111111` `#FFCC00` `#0B5C3B`. Timetable rows, square corners.
+- [ ] 3. **Almanac**: Lora / Source Sans 3 / IBM Plex Mono. `#F6F1E4` `#FFFCF4` `#2B241B` `#8E2F25` `#3F5B45`. Tear-off date, ruled page.
+- [ ] 4. **Field Tabs**: Bricolage Grotesque / Inter / DM Mono. `#20242A` `#FBF8F1` `#FF8A5B` `#5BC8AF` `#F2C14E` `#8FA8FF`. Coloured index tabs as navigation.
+- [ ] 5. **Daylight**: Syne / Noto Sans / Space Mono. `#FFF9EF` `#FFE3A8` `#BFE3F2` `#2E2A5C` `#C2410C`. Morning, afternoon, evening bands.

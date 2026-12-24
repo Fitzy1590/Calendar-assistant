@@ -11,3 +11,6 @@ Run in order. Skills: `design-taste-frontend` (taste), `unslop:unslop`, `impecca
 3. **impeccable**: hover, `:focus-visible`, active press, `1px solid rgba(255,255,255,0.08)` borders on dark themes, empty states, loading skeletons.
 
 Colour, gradient and glow limits stay in `calendar-ui.md`; theme mechanics in `theme-engine.md`. Check 1280 px and 412 px.
+
+## Signature identity
+Vote pending (SPEC.md, "Signature identity overhaul"). Do not restyle layouts until a concept is picked; then record its fonts, tokens and geometry here.

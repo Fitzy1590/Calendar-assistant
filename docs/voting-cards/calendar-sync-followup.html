@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar sync follow-up votes</title>
+<style>
+:root{--bg:#0B0E14;--card:#121722;--card2:#161C29;--line:#243044;--text:#E8EEF5;--muted:#9AA7BA;--cyan:#00F2FE;--em:#10B981;--amber:#F59E0B;--red:#F87171;
+--ui:Inter,Outfit,"Segoe UI",system-ui,sans-serif;--num:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 4px}h3{font-size:15px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 8px}
+.tag{display:inline-block;font:600 12px var(--num);padding:2px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.q{margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.q .n{font:700 13px var(--num);color:var(--cyan)}
+.why{color:var(--muted);margin:0 0 16px;max-width:860px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column}
+.opt.rec{border-color:var(--em)}
+.k{font:700 13px var(--num);color:var(--amber);margin-bottom:4px}
+.opt.rec .k{color:var(--em)}
+.opt ul{margin:8px 0 0;padding-left:18px}.opt li{margin:3px 0}
+.pro{color:var(--em)}.con{color:var(--red)}
+.shot{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.shot img{display:block;width:100%;height:auto}
+.cap{font-size:12px;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line)}
+.rec-line{margin-top:auto;padding-top:12px;font-size:13px;color:var(--muted)}
+.mock{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg);font-size:13px}
+.hud{background:#0B0E14;border-color:#243044}
+.hud .b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #243044;border-radius:8px;background:#121722;color:#E8EEF5;font:600 13px var(--ui);margin:0 6px 6px 0}
+.hud .b.cy{border-color:#00F2FE;color:#00F2FE}.hud .b .e{color:#10B981;font:500 12px var(--num)}
+.diag{font:12px/1.6 var(--num);color:var(--muted);white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.sum{margin-top:40px;padding:16px;border:1px solid var(--em);border-radius:12px;background:var(--card)}
+code{font-family:var(--num);font-size:12px;color:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calendar sync: follow-up votes</h1>
+  <p class="sub">The Sync Google + Add iCal suite (Option A) is built and in PR #46. Six choices are left. Screenshots are the real app with sample data; grey-bordered mocks show an alternative. <b style="color:var(--em)">Green border = recommended.</b></p>
+  <span class="tag">Windows first</span> <span class="tag">CI green on 1c4e777</span>
+
+  <section class="q" aria-labelledby="q1">
+    <div class="n">VOTE 1 OF 6</div><h2 id="q1">Where do calendar events live?</h2>
+    <p class="why">Your brief said a SQLite <code>events</code> table via <code>tauri-plugin-sql</code>. Today events are in the app's synced store, which feeds phone sync, backups, repeats and the assistant.</p>
+    <div class="grid">
+      <div class="opt rec"><div class="k">1A · RECOMMENDED</div><h3>Keep the existing store</h3>
+        <ul><li class="pro">Nothing to migrate; phone sync, backups and the assistant keep working</li><li class="pro">Already built and tested (633 tests)</li><li class="con">Not a SQL table, so no SQL queries</li></ul>
+        <div class="mock diag">Google / .ics / feeds
+   ↓
+ store.upsert("events")  →  device sync · backup · calendar view</div>
+        <div class="rec-line">Smallest change, lowest risk.</div></div>
+      <div class="opt"><div class="k">1B</div><h3>Add a SQLite events table</h3>
+        <ul><li class="pro">Real SQL storage on the PC</li><li class="con">Adds a plugin and a Rust build (Windows CI only)</li><li class="con">Must keep the table and the store in step, or events split between them</li><li class="con">Android and browser mode need a fallback</li></ul>
+        <div class="mock diag">Google / .ics / feeds
+   ↓
+ SQLite events  ⇄  store (mirror)  →  sync · backup · view</div>
+        <div class="rec-line">Not recommended: two copies of every event.</div></div>
+    </div>
+  </section>
+
+  <section class="q" aria-labelledby="q2">
+    <div class="n">VOTE 2 OF 6</div><h2 id="q2">Google sign-in redirect</h2>
+    <p class="why">You asked for <code>http://localhost:1420/callback/gcal</code>. Port 1420 is only the development server; the installed Windows app serves nothing there.</p>
+    <div class="grid">
+      <div class="opt rec"><div class="k">2A · RECOMMENDED</div><h3>Keep the loopback listener (random port, PKCE)</h3>
+        <ul><li class="pro">Works in the installed app, already signing in</li><li class="pro">Google allows any loopback port for desktop clients</li><li class="con">The redirect address isn't a fixed path</li></ul></div>
+      <div class="opt"><div class="k">2B</div><h3>Fixed <code>localhost:1420/callback/gcal</code></h3>
+        <ul><li class="con">Only works while running <code>npm run dev</code></li><li class="con">Needs a new fixed-port server in the app and may clash with other software on that port</li><li class="pro">Matches your brief literally</li></ul></div>
+    </div>
+  </section>
+
+  <section class="q" aria-labelledby="q3">
+    <div class="n">VOTE 3 OF 6</div><h2 id="q3">Look of the new buttons</h2>
+    <p class="why">The built buttons follow each theme. Your brief named a fixed Obsidian palette (#0B0E14, cyan #00F2FE, emerald #10B981). The repo's UI rules ban new hard-coded colours.</p>
+    <div class="grid">
+      <div class="opt rec"><div class="k">3A · RECOMMENDED</div><h3>Follow the theme (as built)</h3>
+        <div class="shot"><img src="img/toolbar.png" alt="Calendar toolbar in the light theme with Sync Google, Add iCal, Sync birthdays, Scan email, New event"><div class="cap">Real app, light theme</div></div>
+        <div class="shot"><img src="img/subscribe-dark.png" alt="Add iCal dialog on the Subscribe tab in the Midnight dark theme"><div class="cap">Real app, Midnight (dark) theme</div></div>
+        <ul><li class="pro">Looks right in all 20+ themes and meets contrast rules</li></ul></div>
+      <div class="opt"><div class="k">3B</div><h3>New opt-in "HUD" theme</h3>
+        <div class="mock hud"><span class="b cy">⟳ Sync Google <span class="e">● 2m ago</span></span><span class="b">Add iCal</span><span class="b">New event</span></div>
+        <ul><li class="pro">Your exact palette, as one more theme you can pick</li><li class="pro">Other themes unchanged</li><li class="con">One more theme to test for contrast (small extra work)</li></ul></div>
+      <div class="opt"><div class="k">3C</div><h3>Hard-code the HUD colours on these buttons</h3>
+        <div class="mock hud"><span class="b cy">⟳ Sync Google <span class="e">● 2m ago</span></span><span class="b">Add iCal</span></div>
+        <ul><li class="con">Dark colours on a light theme: poor contrast, looks out of place</li><li class="con">Breaks the repo's design rule</li></ul></div>
+    </div>
+  </section>
+
+  <section class="q" aria-labelledby="q4">
+    <div class="n">VOTE 4 OF 6</div><h2 id="q4">Events from a subscribed link</h2>
+    <p class="why">Right now you can edit or delete them; an edit is replaced at the next refresh if the link's version differs.</p>
+    <div class="grid">
+      <div class="opt rec"><div class="k">4A · RECOMMENDED</div><h3>Read-only, with "Hide this event"</h3>
+        <ul><li class="pro">No surprise lost edits</li><li class="pro">Hiding keeps it off your calendar across refreshes</li><li class="con">Can't tweak a title or time locally</li></ul></div>
+      <div class="opt"><div class="k">4B</div><h3>Keep as built (editable, may be overwritten)</h3>
+        <ul><li class="pro">No more work</li><li class="con">An edit can vanish at refresh; the note in the editor explains it</li></ul></div>
+    </div>
+  </section>
+
+  <section class="q" aria-labelledby="q5">
+    <div class="n">VOTE 5 OF 6</div><h2 id="q5">Colour per subscribed link</h2>
+    <p class="why">The first design had a colour for each feed so holidays and family stand out. It was left out of the build.</p>
+    <div class="grid">
+      <div class="opt rec"><div class="k">5A · RECOMMENDED</div><h3>Add a colour picker per link</h3>
+        <ul><li class="pro">Feeds are easy to tell apart on the calendar</li><li class="pro">Uses the existing event colour setting; small change</li></ul>
+        <div class="shot"><img src="img/subscribe-phone.png" alt="Add iCal Subscribe tab at phone width with a list of calendar links"><div class="cap">Real app, phone width: a colour dot would sit beside each link name</div></div></div>
+      <div class="opt"><div class="k">5B</div><h3>No colours</h3>
+        <ul><li class="pro">Nothing to build</li><li class="con">Feed events look like your own</li></ul></div>
+    </div>
+  </section>
+
+  <section class="q" aria-labelledby="q6">
+    <div class="n">VOTE 6 OF 6</div><h2 id="q6">What happens to PR #46</h2>
+    <p class="why">Real Google, the Windows Credential Manager and real iCloud/Outlook links haven't been tried yet; only tests and the browser preview.</p>
+    <div class="grid">
+      <div class="opt rec"><div class="k">6A · RECOMMENDED</div><h3>Apply votes 1–5, then you test on Windows before I merge</h3>
+        <ul><li class="pro">A real sign-in and a real iCloud link get checked first</li><li class="pro">Nothing is merged or released without your word</li></ul>
+        <div class="shot"><img src="img/upload.png" alt="Add iCal upload tab with three events and a clash tag"><div class="cap">Real app: upload preview with a clash flagged</div></div></div>
+      <div class="opt"><div class="k">6B</div><h3>Merge #46 now, fix later</h3>
+        <ul><li class="pro">Fastest</li><li class="con">Token move is untested against the real Windows store</li></ul></div>
+      <div class="opt"><div class="k">6C</div><h3>Apply votes, merge and release (Windows only)</h3>
+        <ul><li class="con">Ships untested sign-in storage to the installed app</li></ul></div>
+    </div>
+  </section>
+
+  <div class="sum">
+    <h2>Recommended ballot</h2>
+    <table>
+      <tr><th>Vote</th><th>Pick</th><th>Effect</th></tr>
+      <tr><td>1</td><td>1A</td><td>No change (already built)</td></tr>
+      <tr><td>2</td><td>2A</td><td>No change</td></tr>
+      <tr><td>3</td><td>3A (3B later if you want the HUD look)</td><td>No change</td></tr>
+      <tr><td>4</td><td>4A</td><td>Small build: read-only plus Hide</td></tr>
+      <tr><td>5</td><td>5A</td><td>Small build: colour per link</td></tr>
+      <tr><td>6</td><td>6A</td><td>You test on Windows, then say merge</td></tr>
+    </table>
+    <p style="margin:12px 0 0"><b>Reply</b> "all recommended", or list your picks (for example <code>1A 2A 3B 4A 5A 6A</code>), or type a tweak.</p>
+  </div>
+</div>
+</body>
+</html>

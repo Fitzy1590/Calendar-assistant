@@ -5,11 +5,11 @@ Package manager is **npm** (`package-lock.json`, CI runs `npm ci`); commands bel
 
 ## Signature identity (2026-12-24)
 
-Built (unreleased): Day Ribbon as an optional theme (Settings, theme picker, dark group), Windows and Android. Needs a What's new entry at the next release. Fonts still load from the Google Fonts link.
+Released in v0.3.45: Day Ribbon as an optional theme (Settings, theme picker, dark group), Windows and Android. Fonts still load from the Google Fonts link.
 
 ## UI review fixes (2026-12-22, unreleased)
 
-Phone: Home/Calendar/Email/Tasks + More bar, one header (`components/PhoneBar.tsx`). Week view opens no earlier than day start, duplicate + buttons and duplicate reminders removed, faint text uses the muted colour, "left menu" wording fixed. Needs a What's new entry at the next release.
+Phone: Home/Calendar/Email/Tasks + More bar, one header (`components/PhoneBar.tsx`). Week view opens no earlier than day start, duplicate + buttons and duplicate reminders removed, faint text uses the muted colour, "left menu" wording fixed.
 
 ## Checkpoint (2026-11-11): resume here after `/clear`
 

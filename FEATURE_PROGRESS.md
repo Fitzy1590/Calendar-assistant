@@ -7,6 +7,10 @@ Package manager is **npm** (`package-lock.json`, CI runs `npm ci`); commands bel
 
 Released in v0.3.45: Day Ribbon as an optional theme (Settings, theme picker, dark group), Windows and Android. Fonts still load from the Google Fonts link.
 
+## Android date widget (2026-12-24, unreleased)
+
+`scripts/android/DateWidget.kt` + `scripts/android/res/`, wired by `scripts/android-widget.mjs`. TextClocks keep the date current. CI compiles it; NOT VERIFIED on a real phone.
+
 ## UI review fixes (2026-12-22, unreleased)
 
 Phone: Home/Calendar/Email/Tasks + More bar, one header (`components/PhoneBar.tsx`). Week view opens no earlier than day start, duplicate + buttons and duplicate reminders removed, faint text uses the muted colour, "left menu" wording fixed.

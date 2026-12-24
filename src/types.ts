@@ -195,6 +195,7 @@ export type ThemeName =
   | "ocean"
   | "glass"
   | "tokyo"
+  | "ribbon"
   | "solarized"
   | "synthwave"
   | "editorial"

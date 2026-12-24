@@ -335,3 +335,28 @@ Status: Phase 1 only (audit, rules, spec). No feature code. Rules: `.claude/rule
 - [x] 1 Option A: build stages 1 to 10 in the order above (voted 2026-12-20; the 7 conflicts took the plan defaults)
 - [ ] 2 Option B: only 1, 2, 4 (manual bill warnings from email and statements)
 
+
+---
+
+# Signature identity overhaul: Phase 1 spec, awaiting vote
+
+Requested 2026-12-24. No app code written. Card: `VOTING_CARD.html` / `.claude/VOTING_CARD.md`.
+
+## Audit (main @ 19d96aa)
+- One React + TS codebase in Tauri 2 (Windows, Android). Next.js, Tailwind, WinUI, Compose and Android TV do not apply.
+- Audience: one person running their household: dates, tasks, shopping, bills, mail, weather, sport.
+- About 45 colour themes exist, but layout is the same in all: equal-weight cards on Home, sidebar (desktop), five-item bar (phone). The gap is a signature layout, not more colours.
+- Home already has a small day timeline on "Today & tomorrow"; option 1 promotes it.
+- Fonts load from the Google Fonts CDN (`index.html`), so an offline desktop falls back to system fonts.
+- `.claude/settings.json` already has the deny list and a Stop hook (build + test). Kept as is: the proposed `npm test || gradlew || exit 2` hook skips the build and masks a failing test behind `head`.
+
+## Phase 2 (after the vote)
+- Ship the pick as the new default layout and theme. Existing themes keep working and remain selectable.
+- Bundle the chosen fonts locally (open licence), no CDN.
+- 44 px minimum touch targets, 4/8/16/24/32 spacing, no transitions on tab or screen changes.
+- Passes in order: spacing, color, icons, copy, type, layout, details, visuals, motion.
+- Screens in order: shell and Home, Calendar, Tasks, then the rest. Check 1280 px and 412 px; `themes.test.ts` contrast must pass.
+- Windows release only until Luke says otherwise.
+
+## Vote (record here)
+- [x] 1 Day Ribbon, as an optional theme (voted 2026-12-24); the current look stays the default. Built as theme `ribbon`, so the Phase 2 line "new default layout" above does not apply.

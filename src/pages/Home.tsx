@@ -411,7 +411,7 @@ function AgendaWidget() {
   return (
     <>
       <CardTitle title="Today & tomorrow" count={occ.length} onAll={() => s.setPage("calendar")} allLabel="See all events in Calendar" />
-      <DayBar events={occ.filter((o) => !o.event.allDay && ymd(o.start) === todayYmd())} />
+      {s.settings.theme !== "ribbon" && <DayBar events={occ.filter((o) => !o.event.allDay && ymd(o.start) === todayYmd())} />}
       <div className="list">
         {occ.slice(0, 8).map((o) => (
           <button key={o.key} className={cx("agenda-item", o.key === nextKey && "next")} onClick={() => s.selectDay(ymd(o.start))}>

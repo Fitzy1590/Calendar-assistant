@@ -448,6 +448,7 @@ const TOOLS: Anthropic.Tool[] = [
           "glass",
           "contrast",
           "tokyo",
+          "ribbon",
           "solarized",
           "synthwave",
           "editorial",

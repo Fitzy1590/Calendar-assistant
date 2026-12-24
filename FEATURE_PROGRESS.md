@@ -5,7 +5,7 @@ Package manager is **npm** (`package-lock.json`, CI runs `npm ci`); commands bel
 
 ## Signature identity (2026-12-24)
 
-Phase 1 done: five concepts in `VOTING_CARD.html`, spec in `SPEC.md`. Waiting for the vote; no app code changed.
+Built (unreleased): Day Ribbon as an optional theme (Settings, theme picker, dark group), Windows and Android. Needs a What's new entry at the next release. Fonts still load from the Google Fonts link.
 
 ## UI review fixes (2026-12-22, unreleased)
 

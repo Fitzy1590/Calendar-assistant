@@ -56,6 +56,7 @@ export const THEMES: { id: ThemeName; name: string; group: "light" | "dark" | "o
   { id: "ocean", name: "Ocean", group: "dark" },
   { id: "glass", name: "Glass", group: "dark" },
   { id: "tokyo", name: "Tokyo Night", group: "dark" },
+  { id: "ribbon", name: "Day Ribbon", group: "dark" },
   { id: "solarized", name: "Solarized Dark", group: "dark" },
   { id: "rosegold", name: "Rose Gold", group: "dark" },
   { id: "crimson", name: "Crimson Eclipse", group: "dark" },

@@ -104,6 +104,7 @@ export const THEME_ACCENTS: Record<string, string> = {
   bento: "#0f766e",
   corpmemphis: "#3b5bdb",
   swiss: "#e10600",
+  ribbon: "#00f2fe",
 };
 
 /** The accent colour actually drawn: the high-contrast yellow, the person's own pick, or the theme's matching one. */

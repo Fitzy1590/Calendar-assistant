@@ -18,6 +18,7 @@ describe("theme tokens (read from styles.css)", () => {
       [
         "arcade",
         "arctic",
+        "ribbon",
         "artdeco",
         "solarpunk",
         "her",

@@ -13,4 +13,4 @@ Run in order. Skills: `design-taste-frontend` (taste), `unslop:unslop`, `impecca
 Colour, gradient and glow limits stay in `calendar-ui.md`; theme mechanics in `theme-engine.md`. Check 1280 px and 412 px.
 
 ## Signature identity
-Vote pending (SPEC.md, "Signature identity overhaul"). Do not restyle layouts until a concept is picked; then record its fonts, tokens and geometry here.
+Day Ribbon, optional theme `ribbon` (never the default). Outfit / Inter / JetBrains Mono, navy tokens, cyan accent, 12px radius, no transitions. `components/DayRibbon.tsx` draws today above every page except Settings; maths in `lib/dayRibbon.ts`.

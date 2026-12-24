@@ -359,4 +359,4 @@ Requested 2026-12-24. No app code written. Card: `VOTING_CARD.html` / `.claude/V
 - Windows release only until Luke says otherwise.
 
 ## Vote (record here)
-- [ ] 0  - [ ] 1  - [ ] 2  - [ ] 3  - [ ] 4  - [ ] 5  - [ ] mix: 
+- [x] 1 Day Ribbon, as an optional theme (voted 2026-12-24); the current look stays the default. Built as theme `ribbon`, so the Phase 2 line "new default layout" above does not apply.

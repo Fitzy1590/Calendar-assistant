@@ -7,6 +7,7 @@ import { hiddenPages, isTauri } from "./lib/platform";
 import { useStore } from "./store";
 import { Sidebar, useNarrow } from "./components/Sidebar";
 import { PhoneBar } from "./components/PhoneBar";
+import { DayRibbon } from "./components/DayRibbon";
 import { AssistantDrawer } from "./components/Assistant";
 import { DayPanel } from "./components/DayPanel";
 import { FeedbackModal } from "./components/Feedback";
@@ -42,7 +43,7 @@ import { startGamz } from "./lib/gamz";
 import { startSportsCalendar } from "./lib/sportsCalendar";
 import { StaleBanner } from "./components/DriveSync";
 import { startMailPolling } from "./lib/mail/engine";
-import { fontStack } from "./lib/fonts";
+import { DEFAULT_FONT, fontStack } from "./lib/fonts";
 import { accentText, readableOn, resolveAccent } from "./lib/themes";
 import { checkTrackedPrices } from "./lib/shopping";
 import { runFinanceAlerts } from "./lib/finance/alerts";
@@ -80,9 +81,10 @@ function useTheme() {
     apply();
     root.dataset.density = density;
     // one family for body, headings and numbers; "theme" lets each theme's own fonts show
-    const stack = fontStack(font);
+    // Day Ribbon brings its own type unless another font was chosen
+    const stack = theme === "ribbon" && font === DEFAULT_FONT ? null : fontStack(font);
     // the standard Plex choice keeps Fraunces for titles and big dates (the "Desk diary" look); other choices are one family
-    const serifTitles = font === "plex";
+    const serifTitles = font === "plex" && theme !== "ribbon";
     for (const v of ["--font-ui", "--font-display", "--font-num"]) {
       if (v === "--font-display" && serifTitles) root.style.removeProperty(v);
       else if (stack) root.style.setProperty(v, stack);
@@ -235,6 +237,11 @@ export default function App() {
         <BrowserModeBanner />
         <StaleBanner />
         <div className="content" data-page={s.page}>
+          {s.settings.theme === "ribbon" && s.page !== "settings" && (
+            <ErrorBoundary where="ribbon">
+              <DayRibbon />
+            </ErrorBoundary>
+          )}
           {/* a crash in one page shows a recovery screen there; the menu keeps working */}
           <ErrorBoundary key={s.page} where={s.page}>
             <Page />

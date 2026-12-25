@@ -338,3 +338,8 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - Fixed: Google Calendar sync missing edits made mid-run and losing skipped dates when several occurrences were deleted; 29 Feb birthdays; long-running daily/weekly series; `.ics` backslash escaping; CSV formula text; restore of damaged backup records; relay crash and damaged-file cases.
 - Touch screens: 44 px targets. Added `ARCHITECTURE.md`, `.claude/rules/sync.md`, `upgrade.test.ts`.
 - Open: no Content-Security-Policy in `tauri.conf.json` (needs testing in the real Windows app); large voice-engine chunks; WebView2 not checked.
+
+## Repo skills and performance pass (2026-12-25), not yet released
+- Added `.claude/skills/react-performance` (Vercel rules, MIT, client-side subset) and `.claude/skills/tauri-architecture` (Apache-2.0). Both read in full; no scripts.
+- Less-used pages load on first visit (main bundle 1,134 kB to 888 kB); toasts no longer redraw the app; long mail lists skip off-screen rows; mail right-click menu keeps keyboard focus; window resize listener cleanup.
+- Not checked: real Windows or Android app. Not done: Content-Security-Policy (needs a real install to test).

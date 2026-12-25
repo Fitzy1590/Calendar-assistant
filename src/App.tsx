@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { isFullscreen, setFullscreen, toggleFullscreen } from "./lib/fullscreen";
 import { isTyping, pageForKey } from "./lib/shortcuts";
 import { MailHost } from "./components/mail/OutboxBar";
 import { runDailyDigest } from "./lib/dailyDigest";
 import { hiddenPages, isTauri } from "./lib/platform";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "./store";
 import { Sidebar, useNarrow } from "./components/Sidebar";
 import { PhoneBar } from "./components/PhoneBar";
@@ -21,17 +22,8 @@ import { BrowserModeBanner } from "./components/BrowserModeBanner";
 import { WindowControls } from "./components/WindowControls";
 import { Home } from "./pages/Home";
 import { Calendar } from "./pages/Calendar";
-import { Email } from "./pages/Email";
-import { Tasks } from "./pages/Tasks";
-import { Contacts } from "./pages/Contacts";
-import { Reminders } from "./pages/Reminders";
-import { News } from "./pages/News";
 import { Sports } from "./pages/Sports";
-import { Subscriptions } from "./pages/Subscriptions";
-import { Finance } from "./pages/Finance";
-import { Settings } from "./pages/Settings";
-import { Notes } from "./pages/Notes";
-import { Shopping } from "./pages/Shopping";
+import { Tasks } from "./pages/Tasks";
 import { Wizard } from "./pages/Wizard";
 import { dueNow } from "./lib/reminders";
 import { notify } from "./lib/platform";
@@ -47,6 +39,17 @@ import { DEFAULT_FONT, fontStack } from "./lib/fonts";
 import { accentText, readableOn, resolveAccent } from "./lib/themes";
 import { checkTrackedPrices } from "./lib/shopping";
 import { runFinanceAlerts } from "./lib/finance/alerts";
+
+// pages opened less often load on first visit, so start-up parses less code
+const Email = lazy(() => import("./pages/Email").then((m) => ({ default: m.Email })));
+const Contacts = lazy(() => import("./pages/Contacts").then((m) => ({ default: m.Contacts })));
+const Reminders = lazy(() => import("./pages/Reminders").then((m) => ({ default: m.Reminders })));
+const News = lazy(() => import("./pages/News").then((m) => ({ default: m.News })));
+const Subscriptions = lazy(() => import("./pages/Subscriptions").then((m) => ({ default: m.Subscriptions })));
+const Finance = lazy(() => import("./pages/Finance").then((m) => ({ default: m.Finance })));
+const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })));
+const Notes = lazy(() => import("./pages/Notes").then((m) => ({ default: m.Notes })));
+const Shopping = lazy(() => import("./pages/Shopping").then((m) => ({ default: m.Shopping })));
 
 const PAGES = {
   home: Home,
@@ -216,7 +219,8 @@ function useMouseNav() {
 }
 
 export default function App() {
-  const s = useStore();
+  // everything but the toast, which has its own component: showing one no longer redraws the whole app
+  const s = useStore(useShallow(({ toast: _toast, ...rest }) => rest));
   const narrow = useNarrow();
   useMouseNav();
   useKeyboardShortcuts();
@@ -244,7 +248,9 @@ export default function App() {
           )}
           {/* a crash in one page shows a recovery screen there; the menu keeps working */}
           <ErrorBoundary key={s.page} where={s.page}>
-            <Page />
+            <Suspense fallback={null}>
+              <Page />
+            </Suspense>
           </ErrorBoundary>
         </div>
       </main>
@@ -258,13 +264,18 @@ export default function App() {
       <UpdatePrompt />
       <WhatsNew />
       <ErrorAlert />
-      {s.toast && (
-        <div className="toast" role="status">
-          {s.toast}
-        </div>
-      )}
+      <Toast />
     </div>
   );
+}
+
+function Toast() {
+  const toast = useStore((s) => s.toast);
+  return toast ? (
+    <div className="toast" role="status">
+      {toast}
+    </div>
+  ) : null;
 }
 
 function WizardOverlay({ steps }: { steps: string[] }) {

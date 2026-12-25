@@ -19,6 +19,7 @@ export function WindowControls() {
       const sync = () => w.isMaximized().then((m) => alive && setMaximized(m));
       await sync();
       off = await w.onResized(() => void sync());
+      if (!alive) off(); // closed while we were still subscribing
     })().catch(() => {});
     return () => {
       alive = false;

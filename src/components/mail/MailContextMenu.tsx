@@ -9,6 +9,15 @@ import { unsubscribeDraft, unsubscribeFor } from "../../lib/mail/unsubscribe";
 import { visibleMenu } from "../../lib/mail/menu";
 import type { MailMessage } from "../../lib/mail/types";
 
+// defined outside the menu: inside it, every re-render made new buttons and keyboard focus was lost
+function Item({ children, onClick, current }: { children: React.ReactNode; onClick: () => void; current?: boolean }) {
+  return (
+    <button role="menuitem" className="ctx-item" aria-current={current ? "true" : undefined} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
 /** Right-click (or the context-menu key / Shift+F10) on an email. The items, their order and which show are yours to change in Settings → Email. */
 export function MailContextMenu({
   m,
@@ -60,12 +69,6 @@ export function MailContextMenu({
   };
   const left = Math.max(8, Math.min(x, window.innerWidth - 270));
   const top = Math.max(8, Math.min(y, window.innerHeight - 440));
-  const Item = ({ children, onClick, current }: { children: React.ReactNode; onClick: () => void; current?: boolean }) => (
-    <button role="menuitem" className="ctx-item" aria-current={current ? "true" : undefined} onClick={onClick}>
-      {children}
-    </button>
-  );
-
   return (
     <div ref={ref} className="ctx-menu" role="menu" aria-label={`Actions for ${m.subject}`} style={{ left, top }}>
       {items.map((it) => {

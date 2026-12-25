@@ -343,3 +343,4 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - Added `.claude/skills/react-performance` (Vercel rules, MIT, client-side subset) and `.claude/skills/tauri-architecture` (Apache-2.0). Both read in full; no scripts.
 - Less-used pages load on first visit (main bundle 1,134 kB to 888 kB); toasts no longer redraw the app; long mail lists skip off-screen rows; mail right-click menu keeps keyboard focus; window resize listener cleanup.
 - Not checked: real Windows or Android app. Not done: Content-Security-Policy (needs a real install to test).
+- Added `.claude/skills/sharp-edges` (Trail of Bits, CC BY-SA 4.0) and path-scoped `.claude/rules/{performance,security}.md`. Fixed with it: synced or restored changes can no longer write outside the record collections.

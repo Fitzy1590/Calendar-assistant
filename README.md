@@ -38,6 +38,7 @@ and an **Android app** ([Tauri 2](https://tauri.app)), and the two stay in sync 
 | **Looks** | Top navigation bar on desktop (bottom bar on phones), rounder cards, ten themes (Paper, Sand, Ink, Slate, Midnight, Ember, Graphite, Nord, High contrast, or match the system; OLED and Forest stay for anyone who already uses them), four preset accents plus any custom colour, three densities (Compact, Comfortable, Spacious) and text size. Text stays readable on every theme. The optional Day Ribbon theme adds a timeline of today above each page. |
 | **Setup wizard** | Theme, location, formats, news, sports, reminders, phone sync, Google, assistant. Skip any step or the whole thing; skipped steps wait on the home page under "Finish setting up". Restore from a backup on the first screen. |
 | **Updates** | Checks for a new version on launch: Windows installs it and restarts (automatically if you like); Android downloads the new APK and asks to install. **Settings → Updates → Check for updates now** forces a check. |
+| **Date widget** | Android: a 1×1 home screen widget showing today's month and day; tap to open the app. Add it from your launcher's Widgets list. |
 | **Feedback** | Suggestions icon at the bottom of the left menu; saves notes and can open a prefilled GitHub issue. |
 
 ## How it fits together

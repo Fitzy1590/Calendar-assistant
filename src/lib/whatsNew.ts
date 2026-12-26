@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.46",
+    title: "Lighter app and an Android date widget",
+    points: [
+      "Android: a new home screen widget shows today's date and opens the app.",
+      "Less code loads at start-up, and the email right-click menu keeps keyboard focus.",
+      "Synced and restored data is checked more strictly before it is saved.",
+    ],
+  },
+  {
     version: "0.3.45",
     title: "Day Ribbon theme",
     points: [

@@ -120,6 +120,8 @@ jobs:
         run: node scripts/android-permissions.mjs
       - name: In-app updater (APK installer)
         run: node scripts/android-installer.mjs
+      - name: Home screen date widget
+        run: node scripts/android-widget.mjs
       - name: Build the APK
         # Gradle downloads its own distribution and the Kotlin compiler; retry when those downloads time out
         run: |

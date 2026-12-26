@@ -152,6 +152,8 @@ export const onLocalChange = (fn: (c: Change) => void) => {
   return () => listeners.delete(fn);
 };
 
+const REMOTE = new Set<string>(["events", "tasks", "contacts", "notes", "shopping", "prefs", "feedback"]);
+
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
@@ -206,6 +208,8 @@ export const useStore = create<State>()(
         set((s) => {
           const patch: Partial<State> = {};
           for (const { collection, record } of changes) {
+            // these arrive over the network or from a file: never let one pick another part of the state
+            if (!REMOTE.has(collection) || typeof record?.id !== "string" || record.id === "__proto__") continue;
             const coll = { ...((patch[collection] ?? s[collection]) as Record<string, Synced>) };
             const cur = coll[record.id];
             if (!cur || cur.updatedAt <= record.updatedAt) coll[record.id] = record; // last writer wins

@@ -1034,7 +1034,7 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 .mail-folders { display: flex; flex-direction: column; gap: 6px; }
 .mail-folders .chip { text-align: left; }
 .mail-list { padding: 0; max-height: calc(100vh - 170px); overflow: auto; }
-.mail-row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 8px 12px; min-height: var(--row-h); border-bottom: 1px solid var(--line); cursor: pointer; }
+.mail-row { content-visibility: auto; contain-intrinsic-size: auto 72px; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 8px 12px; min-height: var(--row-h); border-bottom: 1px solid var(--line); cursor: pointer; }
 .mail-row .mail-subject, .mail-row .mail-preview { grid-column: 1 / -1; }
 .mail-row.unread { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .mail-row.unread .mail-from, .mail-row.unread .mail-subject { font-weight: 700; }

@@ -19,8 +19,6 @@ const DB = "calendar-assistant-outbox";
 const STORE = "items";
 let dbp: Promise<IDBDatabase> | null = null;
 
-export const resetOutboxConnection = () => void (dbp = null);
-
 const open = () =>
   (dbp ??= new Promise((resolve, reject) => {
     const r = indexedDB.open(DB, 1);

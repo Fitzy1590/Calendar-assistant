@@ -348,3 +348,7 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - Less-used pages load on first visit (main bundle 1,134 kB to 888 kB); toasts no longer redraw the app; long mail lists skip off-screen rows; mail right-click menu keeps keyboard focus; window resize listener cleanup.
 - Not checked: real Windows or Android app. Not done: Content-Security-Policy (needs a real install to test).
 - Added `.claude/skills/sharp-edges` (Trail of Bits, CC BY-SA 4.0) and path-scoped `.claude/rules/{performance,security}.md`. Fixed with it: synced or restored changes can no longer write outside the record collections.
+
+## Repo skills, second pass (2026-12-26)
+- Added `.claude/skills/{diagnosing-bugs,tdd}` (mattpocock/skills, MIT) and `webapp-testing` (anthropics/skills, Apache-2.0), read in full.
+- Left out: vercel-labs/skills (`find-skills` installs more third-party skills), agent-browser (needs its own CLI; Playwright is already here), and skills for Next.js, React Native, Vercel deploys or documents.

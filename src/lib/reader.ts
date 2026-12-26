@@ -192,7 +192,6 @@ export function chunkForSpeech(blocks: string[], max = 240): string[] {
 
 /** What gets read aloud: the headline (block 0), then the article (block i+1 = paragraphs[i]). */
 export const speechBlocks = (a: Article, fallbackTitle: string) => [(a.title || fallbackTitle) + ".", ...a.paragraphs];
-export const speechChunks = (a: Article, fallbackTitle: string) => chunkForSpeech(speechBlocks(a, fallbackTitle));
 
 export interface SpeechPiece {
   text: string;

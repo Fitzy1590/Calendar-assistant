@@ -352,3 +352,7 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 ## Repo skills, second pass (2026-12-26)
 - Added `.claude/skills/{diagnosing-bugs,tdd}` (mattpocock/skills, MIT) and `webapp-testing` (anthropics/skills, Apache-2.0), read in full.
 - Left out: vercel-labs/skills (`find-skills` installs more third-party skills), agent-browser (needs its own CLI; Playwright is already here), and skills for Next.js, React Native, Vercel deploys or documents.
+
+## Second audit pass (2026-12-26)
+- No circular imports found (runtime imports, regex scan); `npm audit` reports 0 vulnerabilities; governance files from the first pass are in place.
+- Removed unused exports and the unused sync command-result handler list. Added `src/lib/inviteMail.test.ts` (invites, .ics/mail extraction, auto-fix storage pruning).

@@ -10,7 +10,6 @@ import { holidayEvents } from "./holidays";
 
 export const BIRTHDAY_COLOR = "#8a3a55";
 export const isBirthdayEvent = (e: Pick<CalEvent, "id">) => e.id.startsWith("bday:");
-export const contactIdOf = (e: Pick<CalEvent, "id">) => e.id.slice(5);
 
 export function birthdayEvent(c: Contact): CalEvent | null {
   if (!c.birthday || c.deleted) return null;
@@ -38,12 +37,6 @@ export function birthdayEvents(contacts = useStore.getState().contacts): CalEven
   return live(contacts)
     .map(birthdayEvent)
     .filter((e): e is CalEvent => !!e);
-}
-
-/** Age someone turns on a given occurrence, when their birth year is known. */
-export function ageOn(e: CalEvent, on: Date) {
-  const y = +e.start.slice(0, 4);
-  return y > 1900 && y !== 2000 ? on.getFullYear() - y : undefined;
 }
 
 /** Calendar events plus birthdays and public holidays (when shown). Use this wherever the calendar is drawn or searched. */

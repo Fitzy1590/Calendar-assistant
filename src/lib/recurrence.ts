@@ -5,14 +5,13 @@ import {
   addYears,
   differenceInCalendarDays,
   differenceInMinutes,
-  getDay,
   isAfter,
   isBefore,
   startOfDay,
   startOfWeek,
 } from "date-fns";
 import type { CalEvent } from "../types";
-import { fromYmd, localIso, ymd } from "./util";
+import { fromYmd, ymd } from "./util";
 
 export interface Occurrence {
   event: CalEvent;
@@ -116,13 +115,3 @@ export function describeRecurrence(r?: CalEvent["recurrence"]) {
   if (r.count) s += `, ${r.count} times`;
   return s;
 }
-
-/** Shift a single occurrence start into the series' time while keeping its weekday; used by drag/move. */
-export function withDate(ev: CalEvent, day: Date): Pick<CalEvent, "start" | "end"> {
-  const s = fromYmd(ev.start);
-  const e = fromYmd(ev.end);
-  const ns = new Date(day.getFullYear(), day.getMonth(), day.getDate(), s.getHours(), s.getMinutes());
-  return { start: localIso(ns), end: localIso(new Date(ns.getTime() + (e.getTime() - s.getTime()))) };
-}
-
-export const weekdayOf = (d: Date) => getDay(d);

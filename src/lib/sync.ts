@@ -50,7 +50,6 @@ let retry = 0;
 let timer: number | undefined;
 const statusListeners = new Set<(s: Status, peers: string[]) => void>();
 const commandHandlers = new Set<(c: DeviceCommand, from: string) => void>();
-const resultHandlers = new Set<(r: { id: string; ok: boolean; message?: string }) => void>();
 let peers: string[] = [];
 const QUEUE_KEY = "sync-queue";
 
@@ -70,10 +69,6 @@ export const onSyncStatus = (fn: (s: Status, peers: string[]) => void) => {
 export const onDeviceCommand = (fn: (c: DeviceCommand, from: string) => void) => {
   commandHandlers.add(fn);
   return () => commandHandlers.delete(fn);
-};
-export const onCommandResult = (fn: (r: { id: string; ok: boolean; message?: string }) => void) => {
-  resultHandlers.add(fn);
-  return () => resultHandlers.delete(fn);
 };
 
 function send(msg: unknown) {
@@ -143,9 +138,6 @@ export function connect() {
         break;
       case "command":
         commandHandlers.forEach((h) => h(msg.command, msg.from));
-        break;
-      case "command-result":
-        resultHandlers.forEach((h) => h(msg.result));
         break;
     }
   };

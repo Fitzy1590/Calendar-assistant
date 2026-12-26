@@ -21,7 +21,6 @@ let stack: Entry[] = [];
 let skip = false;
 let active = 0;
 
-export const journalSize = () => stack.length;
 export const clearJournal = () => void (stack = []);
 
 /** Run one assistant command and remember what it changed. */

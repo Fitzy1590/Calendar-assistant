@@ -286,7 +286,6 @@ export async function addSenderRule(m: MailMessage, action: SenderAction) {
 
 /** Hide an email until `at` (this device only). */
 export const snoozeMail = (id: string, at: number) => updateOne(id, (m) => ({ ...m, snoozedUntil: at }));
-export const unsnoozeMail = (id: string) => updateOne(id, (m) => ({ ...m, snoozedUntil: undefined }));
 
 /** Snoozed mail whose time has come comes back as unread with an alert; follow-ups with no reply raise a reminder. */
 export async function wakeAndRemind(alert: Notifier = mailNotify, now = Date.now()) {

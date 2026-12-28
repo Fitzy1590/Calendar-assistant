@@ -356,3 +356,8 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 ## Second audit pass (2026-12-26)
 - No circular imports found (runtime imports, regex scan); `npm audit` reports 0 vulnerabilities; governance files from the first pass are in place.
 - Removed unused exports and the unused sync command-result handler list. Added `src/lib/inviteMail.test.ts` (invites, .ics/mail extraction, auto-fix storage pruning).
+
+## Superpowers, Frontend Design, Context7 (2026-12-27)
+- Added 13 Superpowers skills (obra/superpowers 522986d, MIT) and `frontend-design` (anthropics/skills 719bc4d) under `.claude/skills/`; Context7 remote server in `.mcp.json`.
+- Vendored, not plugins: plugins named in repo settings are not installed in cloud sessions.
+- Left out: `using-superpowers`, `diagnosing-superpowers` (plugin self-management) and the brainstorming browser scripts (load a remote image).

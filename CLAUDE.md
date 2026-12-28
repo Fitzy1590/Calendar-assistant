@@ -115,6 +115,12 @@ src/lib/ical.ts + icalFeeds.ts + components/AddIcal.tsx   .ics import + iCal lin
 - Google/Outlook sync and OAuth details: `.claude/skills/calendar-api/SKILL.md` and
   `docs/GOOGLE_AND_OUTLOOK.md`.
 
+## Added skills
+
+- Superpowers (workflow skills) and `frontend-design` live in `.claude/skills/`; Context7 (library docs) is in `.mcp.json`.
+- This file and the project's autonomy rules win over any skill step that waits for approval, commits, merges or pushes.
+- `calendar-ui.md` wins over `frontend-design`. `diagnosing-bugs` and `tdd` are preferred over `systematic-debugging` and `test-driven-development`.
+
 ## Surgical guardrails
 
 <!-- Teammate notes go in HTML comments like this one: they cost no tokens when rendered. -->

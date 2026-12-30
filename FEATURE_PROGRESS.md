@@ -365,4 +365,4 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 ## Overhaul pass: search, undo, next free time (2026-12-30)
 - Added: search everything, Undo after delete, "Move to <time>" on overlaps, optional Obsidian theme. Bigger touch areas for task circles, home agenda rows and news topic tabs. The assistant button now shows a mic (search owns the magnifier). Google sync now re-confirms an event whose delete was undone.
 - Checked in the browser build: every page except Finance at 1280 and 412 px.
-- NOT VERIFIED: real Windows or Android app, real Google sync of an undone delete. No What's new entry yet (add at release).
+- NOT VERIFIED: real Windows or Android app, real Google sync of an undone delete. What's new 0.3.47 added.

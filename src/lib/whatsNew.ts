@@ -13,6 +13,15 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.47",
+    title: "Search everything and undo delete",
+    points: [
+      "Press / to search events, tasks, notes, people and shopping.",
+      "Deleted something by mistake? Press Undo. An event that overlaps another can move to the next free time.",
+      "New optional dark theme: Obsidian. Your current look stays as it is.",
+    ],
+  },
+  {
     version: "0.3.46",
     title: "Lighter app and an Android date widget",
     points: [

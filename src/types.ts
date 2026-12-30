@@ -211,6 +211,7 @@ export type ThemeName =
   | "arctic"
   | "dusk"
   | "mocha"
+  | "obsidian"
   | "terminal"
   | "notion-minimal"
   | "linear-dark"

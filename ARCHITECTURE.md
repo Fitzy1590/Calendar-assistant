@@ -30,3 +30,7 @@ Feature specs live in `SPEC.md`; rules per area in `.claude/rules/`. This file m
 - Google Calendar (`googleSync.ts`): pull by sync token, then push records newer than `lastCalendarSync`.
   The watermark must stay behind any edit made while a run is in progress.
 - Drive sync: one file per device, newest edit wins (`docs/DRIVE_SYNC.md`).
+
+## Search and undo
+- `lib/search.ts` is pure; `components/QuickSearch.tsx` draws it.
+- `removeWithUndo` (store.ts) wraps `remove`; Undo is an `upsert` with `deleted: false`.

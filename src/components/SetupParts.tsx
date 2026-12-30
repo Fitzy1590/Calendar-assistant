@@ -46,6 +46,7 @@ export const THEMES: { id: ThemeName; name: string; group: "light" | "dark" | "o
   { id: "ink", name: "Ink", group: "dark" },
   { id: "dusk", name: "Dusk", group: "dark" },
   { id: "mocha", name: "Mocha", group: "dark" },
+  { id: "obsidian", name: "Obsidian", group: "dark" },
   { id: "terminal", name: "Terminal", group: "dark" },
   { id: "linear-dark", name: "Linear Dark", group: "dark" },
   { id: "slate", name: "Slate", group: "dark" },

@@ -1,7 +1,7 @@
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CalEvent, ShoppingItem } from "../types";
-import { live, toast, useStore } from "../store";
+import { live, toast, useStore, removeWithUndo } from "../store";
 import {
   addToList,
   checkPrice,
@@ -474,7 +474,16 @@ function ListView({ onFind }: { onFind: (q: string) => void }) {
                 <IDown size={14} /> Bought <span className="faint">{items.filter((i) => i.done).length}</span>
               </button>
               <span className="spacer" />
-              <button className="btn sm ghost" onClick={() => items.filter((i) => i.done).forEach((i) => s.remove("shopping", i.id))}>
+              <button
+                className="btn sm ghost"
+                onClick={() =>
+                  removeWithUndo(
+                    "shopping",
+                    items.filter((i) => i.done).map((i) => i.id),
+                    "Bought items cleared",
+                  )
+                }
+              >
                 Clear
               </button>
             </h2>
@@ -506,7 +515,7 @@ function ItemRow({ i, onFind }: { i: ShoppingItem; onFind: (q: string) => void }
   const [swiped, setSwiped] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const SWIPE = ((!i.done ? 1 : 0) + (!i.track && !i.done ? 1 : 0) + 1) * 64;
-  const remove = () => s.remove("shopping", i.id);
+  const remove = () => removeWithUndo("shopping", [i.id], "Item removed");
   const startTracking = async () => {
     const url = trackUrl.trim();
     if (!/^https?:\/\//.test(url)) return toast("Paste the product page link");

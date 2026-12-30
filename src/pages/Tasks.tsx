@@ -2,7 +2,7 @@ import type React from "react";
 import { addDays, format, isToday } from "date-fns";
 import { useMemo, useRef, useState } from "react";
 import type { Priority, Task } from "../types";
-import { live, toast, useStore } from "../store";
+import { live, toast, useStore, removeWithUndo } from "../store";
 import { cleanTitle, parseWhen } from "../lib/nlp";
 import { dueLabel } from "../lib/dueLabel";
 import { planWeek, taskBoardEvents, type PlanItem } from "../lib/planner";
@@ -254,7 +254,7 @@ function TaskRow({ t }: { t: Task }) {
   const [open, setOpen] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const SWIPE = 72;
-  const remove = () => s.remove("tasks", t.id);
+  const remove = () => removeWithUndo("tasks", [t.id], "Task deleted");
   return (
     <div className="task-swipe">
       <button
@@ -364,7 +364,11 @@ function BoardCard({ t, onGrab }: { t: Task; onGrab: (e: React.PointerEvent<HTML
           {t.title}
         </span>
       )}
-      <button className="btn ghost icon sm board-del" onClick={() => s.remove("tasks", t.id)} aria-label={`Delete ${t.title}`}>
+      <button
+        className="btn ghost icon sm board-del"
+        onClick={() => removeWithUndo("tasks", [t.id], "Task deleted")}
+        aria-label={`Delete ${t.title}`}
+      >
         <ITrash size={14} />
       </button>
     </div>

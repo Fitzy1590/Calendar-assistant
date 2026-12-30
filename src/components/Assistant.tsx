@@ -4,7 +4,7 @@ import { useStore } from "../store";
 import { EXAMPLES, resetClaude, resetGemini, runAssistant, type ChatTurn } from "../lib/assistant";
 import { speak } from "../lib/voice";
 import { dictate, stopDictation, unsupportedMessage, useVoice, voiceReady } from "../lib/wake";
-import { IChat, IMic, ISearch, ISend, IX } from "./Icons";
+import { IChat, IMic, ISend, IX } from "./Icons";
 
 const useChat = create<{ turns: ChatTurn[]; busy: boolean; push: (t: ChatTurn) => void; setBusy: (b: boolean) => void; clear: () => void }>(
   (set) => ({
@@ -100,7 +100,7 @@ export function CommandBar() {
         aria-label="Ask the assistant"
         title='Ask the assistant (Ctrl+K), or say "Hey Planner"'
       >
-        <ISearch />
+        <IMic />
       </button>
     );
   return (

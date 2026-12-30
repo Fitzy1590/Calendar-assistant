@@ -183,7 +183,7 @@ async function runSync(api: GoogleApi): Promise<string> {
         link(g.id, g.etag);
         pushed++;
       } else if (e.updatedAt > lastCalendarSync) {
-        const g = await api(`${base}/${e.googleId}`, { method: "PATCH", body: JSON.stringify(toGoogle(e)) });
+        const g = await api(`${base}/${e.googleId}`, { method: "PATCH", body: JSON.stringify({ ...toGoogle(e), status: "confirmed" }) }); // confirmed: brings back an undone delete
         if (g) link(e.googleId, g.etag);
         else link();
         pushed++;

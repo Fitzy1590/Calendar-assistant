@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { useState } from "react";
 import type { Contact } from "../types";
-import { live, toast, useStore } from "../store";
+import { live, toast, useStore, removeWithUndo } from "../store";
 import { placeCall, sendSms } from "../lib/phone";
 import { nextBirthday } from "../lib/reminders";
 import { fromYmd } from "../lib/util";
@@ -129,7 +129,7 @@ function ContactEditor({ c, onClose }: { c: Partial<Contact>; onClose: () => voi
       footer={
         <>
           {c.id && (
-            <button className="btn danger" onClick={() => (s.remove("contacts", c.id!), onClose())}>
+            <button className="btn danger" onClick={() => (removeWithUndo("contacts", [c.id!], "Contact deleted"), onClose())}>
               Delete
             </button>
           )}

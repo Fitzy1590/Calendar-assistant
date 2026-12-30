@@ -45,6 +45,7 @@ describe("theme tokens (read from styles.css)", () => {
         "linear-dark",
         "midnight",
         "mocha",
+        "obsidian",
         "moss",
         "neumorphic",
         "nord",

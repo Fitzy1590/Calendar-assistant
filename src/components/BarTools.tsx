@@ -5,13 +5,14 @@ import { toggleFullscreen } from "../lib/fullscreen";
 import { checkForUpdates, installUpdate, updatesSupported, useUpdates } from "../lib/updates";
 import { CommandBar } from "./Assistant";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { IChat, IFullscreen, IIdea, IMail, IPlus, ISync } from "./Icons";
+import { IChat, IFullscreen, IIdea, IMail, IPlus, ISearch, ISync } from "./Icons";
 
 /** Tools that can sit in the top row on this device. */
 export function availableTools(): string[] {
   return [
     "tool:spacer",
     "tool:command",
+    "tool:search",
     "tool:assistant",
     "tool:date",
     ...(updatesSupported() ? ["tool:updates"] : []),
@@ -50,6 +51,17 @@ export function BarTool({ id }: { id: string }) {
   switch (id) {
     case "tool:command":
       return <CommandBar />;
+    case "tool:search":
+      return (
+        <button
+          className="btn ghost icon"
+          onClick={() => setUi({ searchOpen: true })}
+          title="Search everything (press /)"
+          aria-label="Search everything"
+        >
+          <ISearch />
+        </button>
+      );
     case "tool:assistant":
       return (
         <button className="btn ghost icon" onClick={() => toggleAssistant()} title="Assistant" aria-label="Assistant">

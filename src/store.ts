@@ -132,11 +132,17 @@ interface State {
   quickAdd: boolean; // the top-bar + was pressed: the Calendar opens a new-event window
   wizardSteps: string[] | null; // re-open the wizard on just these steps
   toast: string | null;
+  toastUndo: (() => void) | null;
+  searchOpen: boolean;
 
   setPage: (p: PageId) => void;
   selectDay: (d: string | null) => void;
   setSportFocus: (f: State["sportFocus"]) => void;
-  setUi: (p: Partial<Pick<State, "assistantOpen" | "feedbackOpen" | "emailImportOpen" | "quickAdd" | "wizardSteps" | "toast">>) => void;
+  setUi: (
+    p: Partial<
+      Pick<State, "assistantOpen" | "feedbackOpen" | "emailImportOpen" | "quickAdd" | "wizardSteps" | "toast" | "toastUndo" | "searchOpen">
+    >,
+  ) => void;
   updateSettings: (fn: (s: Settings) => Settings | void) => void;
   upsert: <C extends CollectionName>(c: C, rec: Partial<RecordOf<C>> & { id?: string }) => RecordOf<C>;
   remove: (c: CollectionName, id: string) => void;
@@ -178,6 +184,8 @@ export const useStore = create<State>()(
       quickAdd: false,
       wizardSteps: null,
       toast: null,
+      toastUndo: null,
+      searchOpen: false,
 
       setPage: (page) => set({ page }),
       selectDay: (selectedDay) => set({ selectedDay }),
@@ -292,7 +300,15 @@ export const findContact = (name: string): Contact | undefined => {
   );
 };
 
-export const toast = (msg: string) => {
-  useStore.getState().setUi({ toast: msg });
-  setTimeout(() => useStore.getState().toast === msg && useStore.getState().setUi({ toast: null }), 3500);
+export const toast = (msg: string, undo?: () => void) => {
+  useStore.getState().setUi({ toast: msg, toastUndo: undo ?? null });
+  // an undo stays up longer, so there is time to reach it
+  setTimeout(() => useStore.getState().toast === msg && useStore.getState().setUi({ toast: null, toastUndo: null }), undo ? 8000 : 3500);
+};
+
+/** Delete records and offer Undo. Undo re-saves them with a newer time, so it also wins on other devices. */
+export const removeWithUndo = (c: CollectionName, ids: string[], msg: string) => {
+  const st = useStore.getState();
+  ids.forEach((id) => st.remove(c, id));
+  toast(msg, () => ids.forEach((id) => useStore.getState().upsert(c, { id, deleted: false })));
 };

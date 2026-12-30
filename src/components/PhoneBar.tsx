@@ -17,7 +17,7 @@ export function PhoneBar() {
   const tools = barItems(s.settings.barOrder, s.settings.sidebar, availableTools(), hiddenPages()).filter(
     (id) => id.startsWith("tool:") && id !== "tool:spacer" && id !== "tool:date",
   );
-  useEffect(() => setOpen(false), [s.page, s.feedbackOpen, s.emailImportOpen, s.assistantOpen]);
+  useEffect(() => setOpen(false), [s.page, s.feedbackOpen, s.emailImportOpen, s.assistantOpen, s.searchOpen]);
   useEffect(() => {
     if (!open) return () => {};
     const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);

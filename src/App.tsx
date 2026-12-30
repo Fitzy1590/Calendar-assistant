@@ -6,6 +6,7 @@ import { runDailyDigest } from "./lib/dailyDigest";
 import { hiddenPages, isTauri } from "./lib/platform";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "./store";
+import { QuickSearch } from "./components/QuickSearch";
 import { Sidebar, useNarrow } from "./components/Sidebar";
 import { PhoneBar } from "./components/PhoneBar";
 import { DayRibbon } from "./components/DayRibbon";
@@ -137,6 +138,12 @@ function useBackground() {
 function useKeyboardShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        const cur = useStore.getState();
+        if (cur.settings.onboarded && !cur.wizardSteps) cur.setUi({ searchOpen: true });
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       if (e.key === "F11" && isTauri()) {
         e.preventDefault(); // a browser already has its own F11
@@ -154,6 +161,11 @@ function useKeyboardShortcuts() {
       const st = useStore.getState();
       if (!st.settings.onboarded || st.wizardSteps) return;
       if (isTyping(document.activeElement as HTMLElement | null) || document.querySelector('[role="dialog"]')) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        st.setUi({ searchOpen: true });
+        return;
+      }
       if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         toggleFullscreen().catch(() => {});
@@ -220,7 +232,7 @@ function useMouseNav() {
 
 export default function App() {
   // everything but the toast, which has its own component: showing one no longer redraws the whole app
-  const s = useStore(useShallow(({ toast: _toast, ...rest }) => rest));
+  const s = useStore(useShallow(({ toast: _toast, toastUndo: _undo, ...rest }) => rest));
   const narrow = useNarrow();
   useMouseNav();
   useKeyboardShortcuts();
@@ -258,6 +270,7 @@ export default function App() {
       {s.assistantOpen && <AssistantDrawer />}
       {s.feedbackOpen && <FeedbackModal />}
       {s.emailImportOpen && <EmailImport />}
+      {s.searchOpen && <QuickSearch />}
       <CarryOver />
       <NewsPlayerBar />
       <MailHost />
@@ -271,9 +284,16 @@ export default function App() {
 
 function Toast() {
   const toast = useStore((s) => s.toast);
+  const undo = useStore((s) => s.toastUndo);
+  const setUi = useStore((s) => s.setUi);
   return toast ? (
     <div className="toast" role="status">
       {toast}
+      {undo && (
+        <button className="toast-undo" onClick={() => (undo(), setUi({ toast: null, toastUndo: null }))}>
+          Undo
+        </button>
+      )}
     </div>
   ) : null;
 }

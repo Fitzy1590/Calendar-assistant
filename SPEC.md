@@ -360,3 +360,16 @@ Requested 2026-12-24. No app code written. Card: `VOTING_CARD.html` / `.claude/V
 
 ## Vote (record here)
 - [x] 1 Day Ribbon, as an optional theme (voted 2026-12-24); the current look stays the default. Built as theme `ribbon`, so the Phase 2 line "new default layout" above does not apply.
+
+# Everyday actions: search, undo, next free time (2026-12-30)
+
+Asked for as part of an all-in-one overhaul. No vote step: the request said to pick the full option and build.
+
+| Feature | Behaviour | Check |
+|---|---|---|
+| Search everything | `/` or Ctrl+Shift+F, or the magnifier button. Events, tasks, notes, people, shopping on this device. Mail and finance are not searched. | `search.test.ts`, Playwright 1280/412 px |
+| Undo delete | 8 s Undo after deleting an event, task, contact or shopping item. Undo writes a newer `updatedAt`, so it wins on sync. Finance records are not covered. | `quickActions.test.ts` |
+| Next free time | When an event overlaps, one press moves it to the next gap that day. Not offered for repeating events. | `quickActions.test.ts` |
+| Obsidian theme | Optional dark theme (#0B0E14). No existing theme or default changed. | `themes.test.ts` contrast |
+
+Not built: a TV/D-pad focus mode (there is no TV build), new header fonts, a Content-Security-Policy (needs a real Windows install to test).

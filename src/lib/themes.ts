@@ -90,6 +90,7 @@ export const THEME_ACCENTS: Record<string, string> = {
   arctic: "#0e7490",
   dusk: "#d58cff",
   mocha: "#e0a15a",
+  obsidian: "#00f2fe",
   terminal: "#39ff7a",
   "notion-minimal": "#e05a47",
   "linear-dark": "#00f2fe",

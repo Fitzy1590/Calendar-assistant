@@ -1,9 +1,9 @@
 import { addDays, addHours, format } from "date-fns";
 import { useMemo, useState } from "react";
 import type { CalEvent, Freq } from "../types";
-import { toast, useStore } from "../store";
+import { removeWithUndo, toast, useStore } from "../store";
 import { describeRecurrence } from "../lib/recurrence";
-import { conflictsForEvent } from "../lib/planner";
+import { conflictsForEvent, nextFreeSlot } from "../lib/planner";
 import { fromYmd, localIso } from "../lib/util";
 import { Field, Modal, Toggle } from "./ui";
 import { InvitePanel } from "./InvitePanel";
@@ -34,6 +34,8 @@ export function EventEditor({
   });
   const set = (p: Partial<CalEvent>) => setEv((e) => ({ ...e, ...p }));
   const conflicts = useMemo(() => (ev.start && ev.end ? conflictsForEvent(ev as CalEvent) : []), [ev.start, ev.end, ev.allDay]);
+  // a repeating event's start is the start of the whole series, so no one-click move for those
+  const free = conflicts.length && !ev.recurrence ? nextFreeSlot(fromYmd(ev.start!), fromYmd(ev.end!), ev.id) : null;
   const r = ev.recurrence;
   const feedName = s.settings.icalFeeds.find((f) => f.id === ev.feedId)?.name;
   const startDate = fromYmd(ev.start!);
@@ -73,8 +75,11 @@ export function EventEditor({
   };
   const del = (scope: "one" | "all") => {
     if (!ev.id) return onClose();
-    if (scope === "one" && occurrenceDate) s.upsert("events", { id: ev.id, exceptions: [...(ev.exceptions ?? []), occurrenceDate] });
-    else s.remove("events", ev.id);
+    if (scope === "one" && occurrenceDate) {
+      const { id, exceptions = [] } = ev;
+      s.upsert("events", { id, exceptions: [...exceptions, occurrenceDate] });
+      toast("Event deleted", () => useStore.getState().upsert("events", { id, exceptions }));
+    } else removeWithUndo("events", [ev.id], r ? "Series deleted" : "Event deleted");
     onClose();
   };
 
@@ -89,8 +94,7 @@ export function EventEditor({
             <button
               className="btn danger"
               onClick={() => {
-                s.remove("events", ev.id!);
-                toast("Event hidden");
+                removeWithUndo("events", [ev.id!], "Event hidden");
                 onClose();
               }}
             >
@@ -176,7 +180,19 @@ export function EventEditor({
         </Field>
       </div>
       {conflicts.length > 0 && (
-        <div className="alert">Overlaps {conflicts.map((c) => `"${c.event.title}" (${format(c.start, "h:mm a")})`).join(", ")}</div>
+        <div className="alert">
+          Overlaps {conflicts.map((c) => `"${c.event.title}" (${format(c.start, "h:mm a")})`).join(", ")}
+          {free && (
+            <button
+              type="button"
+              className="btn sm"
+              style={{ marginLeft: 8 }}
+              onClick={() => set({ start: localIso(free.start), end: localIso(free.end) })}
+            >
+              Move to {format(free.start, "h:mm a")}
+            </button>
+          )}
+        </div>
       )}
       <div className="grid2">
         <Field label="Repeats">

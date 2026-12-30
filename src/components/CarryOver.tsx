@@ -1,6 +1,6 @@
 import { addDays, format } from "date-fns";
 import { useState } from "react";
-import { live, useStore } from "../store";
+import { live, useStore, removeWithUndo } from "../store";
 import { fromYmd, todayYmd, ymd } from "../lib/util";
 import { Modal } from "./ui";
 
@@ -65,7 +65,7 @@ export function CarryOver() {
               <button className="btn sm ghost" onClick={() => act(t.id, { ignored: true })}>
                 Ignore for now
               </button>
-              <button className="btn sm ghost danger" onClick={() => s.remove("tasks", t.id)}>
+              <button className="btn sm ghost danger" onClick={() => removeWithUndo("tasks", [t.id], "Task removed")}>
                 Remove
               </button>
             </div>

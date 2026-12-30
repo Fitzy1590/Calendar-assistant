@@ -464,6 +464,7 @@ const TOOLS: Anthropic.Tool[] = [
           "arctic",
           "dusk",
           "mocha",
+          "obsidian",
           "terminal",
           "notion-minimal",
           "linear-dark",

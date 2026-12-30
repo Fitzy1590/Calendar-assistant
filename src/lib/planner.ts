@@ -20,6 +20,20 @@ export function conflictsForEvent(ev: Pick<CalEvent, "start" | "end" | "allDay" 
   return conflictsFor(fromYmd(ev.start), fromYmd(ev.end), ev.id);
 }
 
+/** The first gap on the same day, at or after `start`, long enough for the event; null when the day has none. */
+export function nextFreeSlot(start: Date, end: Date, ignoreId?: string): { start: Date; end: Date } | null {
+  const length = end.getTime() - start.getTime();
+  if (length <= 0) return null;
+  let at = start;
+  while (ymd(at) === ymd(start)) {
+    const to = new Date(at.getTime() + length);
+    const busy = conflictsFor(at, to, ignoreId);
+    if (!busy.length) return { start: at, end: to };
+    at = new Date(Math.max(...busy.map((o) => o.end.getTime())));
+  }
+  return null;
+}
+
 export interface PlanItem {
   task: Task;
   day: string;

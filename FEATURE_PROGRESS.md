@@ -361,3 +361,8 @@ Left menu resize (v0.3.27): drag the edge to set the width (200-360 px); narrowe
 - Added 13 Superpowers skills (obra/superpowers 522986d, MIT) and `frontend-design` (anthropics/skills 719bc4d) under `.claude/skills/`; Context7 remote server in `.mcp.json`.
 - Vendored, not plugins: plugins named in repo settings are not installed in cloud sessions.
 - Left out: `using-superpowers`, `diagnosing-superpowers` (plugin self-management) and the brainstorming browser scripts (load a remote image).
+
+## Overhaul pass: search, undo, next free time (2026-12-30)
+- Added: search everything, Undo after delete, "Move to <time>" on overlaps, optional Obsidian theme. Bigger touch areas for task circles, home agenda rows and news topic tabs. The assistant button now shows a mic (search owns the magnifier). Google sync now re-confirms an event whose delete was undone.
+- Checked in the browser build: every page except Finance at 1280 and 412 px.
+- NOT VERIFIED: real Windows or Android app, real Google sync of an undone delete. No What's new entry yet (add at release).
